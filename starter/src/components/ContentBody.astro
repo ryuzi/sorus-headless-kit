@@ -34,7 +34,7 @@ function formatBytes(bytes: number) {
     {!!scholarly.co_authors?.length && <div><dt>{japanese ? '共著者' : 'Co-authors'}</dt><dd>{scholarly.co_authors.join(japanese ? '、' : ', ')}</dd></div>}
   </dl>
 )}
-{headings.length > 0 && (
+{headings.length >= 2 && (
   <nav class="toc" aria-label={japanese ? '目次' : 'Contents'}>
     <h2>{japanese ? '目次' : 'Contents'}</h2>
     <ol role="list">
