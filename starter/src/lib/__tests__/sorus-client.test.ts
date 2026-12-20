@@ -9,6 +9,7 @@ import type { TestContext } from 'node:test';
 import { createSorusClient } from '../sorus-client.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
+import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
 
 const fixtures = new URL('../../../../fixtures/sample-site/', import.meta.url);
 
@@ -81,7 +82,7 @@ test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', as
   });
 
   const client = createSorusClient({ dataUrl: origin + '/published/', useFixtures: false });
-  assert.equal(client.getDataOrigin(), origin);
+  assert.equal(client.getDataOrigin(), origin + '/published');
   assert.equal(client.isFixtureMode(), false);
   await client.getSite();
   assert.deepEqual(await client.getArticles(), { schema: 1, items: [] });
@@ -95,6 +96,21 @@ test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', as
     ['/published/api-data/pages.json', 'application/json'],
     ['/published/api-data/pages/a%20b.json', 'application/json'],
   ]);
+});
+
+test('public assets resolve against both a subpath and a site root', () => {
+  const origin = 'https://example.test';
+  const html = '<img src="/uploads/cover.jpg" srcset="/uploads/cover-small.jpg 480w, /uploads/cover.jpg 960w">' +
+    '<a href="/attachments/notes.pdf">Notes</a>';
+
+  for (const base of [origin + '/published', origin]) {
+    const dataOrigin = createSorusClient({ dataUrl: base, useFixtures: false }).getDataOrigin();
+    assert.equal(dataOrigin, base);
+    assert.equal(resolveAssetUrl('/og-image/cover.png', dataOrigin), base + '/og-image/cover.png');
+    assert.equal(resolveHtmlAssets(html, dataOrigin),
+      `<img src="${base}/uploads/cover.jpg" srcset="${base}/uploads/cover-small.jpg 480w, ${base}/uploads/cover.jpg 960w">` +
+      `<a href="${base}/attachments/notes.pdf">Notes</a>`);
+  }
 });
 
 test('public data rejects unsupported schemas and non-success status codes', async (t) => {

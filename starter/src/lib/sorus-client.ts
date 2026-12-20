@@ -141,7 +141,7 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
   }
 
   return {
-    getDataOrigin: () => dataRoot?.origin ?? '',
+    getDataOrigin: () => dataRoot ? dataRoot.href.slice(0, -1) : '',
     isFixtureMode: () => !dataRoot,
     getSite: () => getJson<SiteData>('api-data', 'site.json'),
     getArticles: () => getJson<List<ArticleItem>>('api-data', 'articles.json'),
