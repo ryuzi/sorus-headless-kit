@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "slug": "getting-started",
+  "lang": "ja",
+  "title": "はじめ方",
+  "excerpt": "サイト情報と一覧を読み、スラッグから各詳細を取得します。",
+  "path": "/getting-started",
+  "published_at": "2026-12-16T09:00:00Z",
+  "updated_at": "2026-12-16T09:00:00Z",
+  "parent_slug": "guide",
+  "sort_order": 20,
+  "html": "<h2 id=\"overview\">はじめ方</h2>\n<p>サイト情報と一覧を読み、スラッグから各詳細を取得します。</p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "はじめ方",
+      "id": "overview"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [
+    {
+      "lang": "en",
+      "slug": "getting-started-en",
+      "title": "Getting started",
+      "path": "/en/getting-started-en"
+    }
+  ],
+  "seo": {
+    "description": "サイト情報と一覧を読み、スラッグから各詳細を取得します。",
+    "image": {
+      "path": "/og-image/getting-started.png"
+    }
+  }
+}

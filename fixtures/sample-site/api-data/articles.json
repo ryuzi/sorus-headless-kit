@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "slug": "headless-workflow-en",
+      "lang": "en",
+      "title": "Publish SORUS content to a static site",
+      "excerpt": "Render an article with equations, a Mermaid diagram, and a downloadable attachment using SORUS public data.",
+      "path": "/en/articles/headless-workflow-en",
+      "image": {
+        "src": "/uploads/headless-workflow-800.webp",
+        "srcset": "/uploads/headless-workflow-400.webp 400w, /uploads/headless-workflow-800.webp 800w, /uploads/headless-workflow-1200.webp 960w",
+        "sizes": "(max-width: 960px) 100vw, 960px",
+        "width": 960,
+        "height": 540,
+        "alt": "Publish SORUS content to a static site"
+      },
+      "published_at": "2026-12-18T09:00:00Z",
+      "updated_at": "2026-12-18T09:00:00Z",
+      "category": {
+        "name": "Field notes",
+        "slug": "field-notes",
+        "path": "/en/categories/field-notes"
+      }
+    },
+    {
+      "slug": "headless-workflow",
+      "lang": "ja",
+      "title": "静的サイトに SORUS の記事を届ける",
+      "excerpt": "数式・Mermaid・添付資料を含む記事を、SORUS の公開データで表示する例です。",
+      "path": "/articles/headless-workflow",
+      "image": {
+        "src": "/uploads/headless-workflow-800.webp",
+        "srcset": "/uploads/headless-workflow-400.webp 400w, /uploads/headless-workflow-800.webp 800w, /uploads/headless-workflow-1200.webp 960w",
+        "sizes": "(max-width: 960px) 100vw, 960px",
+        "width": 960,
+        "height": 540,
+        "alt": "静的サイトに SORUS の記事を届ける"
+      },
+      "published_at": "2026-12-17T09:00:00Z",
+      "updated_at": "2026-12-19T09:00:00Z",
+      "category": {
+        "name": "技術ノート",
+        "slug": "field-notes",
+        "path": "/categories/field-notes"
+      }
+    }
+  ]
+}

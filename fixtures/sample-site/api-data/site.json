@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "site": {
+    "name": "SORUS Headless サンプル",
+    "description": "SORUS の公開データから Astro の静的サイトを組み立てるサンプルです。",
+    "copyright": "© 2026 SORUS Headless Sample",
+    "image": {
+      "path": "/og-image/site.png"
+    }
+  },
+  "languages": [
+    {
+      "lang": "ja",
+      "name": "SORUS Headless サンプル",
+      "path": "/"
+    },
+    {
+      "lang": "en",
+      "name": "SORUS Headless Sample",
+      "path": "/en/"
+    }
+  ],
+  "menu": [
+    {
+      "lang": "ja",
+      "label": "ホーム",
+      "path": "/"
+    },
+    {
+      "lang": "ja",
+      "label": "ガイド",
+      "children": [
+        {
+          "label": "導入ガイド",
+          "path": "/guide"
+        },
+        {
+          "label": "はじめ方",
+          "path": "/getting-started"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "label": "記事一覧",
+      "path": "/articles"
+    },
+    {
+      "lang": "en",
+      "label": "Home",
+      "path": "/en/"
+    },
+    {
+      "lang": "en",
+      "label": "Guide",
+      "children": [
+        {
+          "label": "Setup guide",
+          "path": "/en/guide-en"
+        },
+        {
+          "label": "Getting started",
+          "path": "/en/getting-started-en"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "label": "Articles",
+      "path": "/en/articles"
+    }
+  ],
+  "footer_menu": [
+    {
+      "lang": "ja",
+      "label": "ガイド",
+      "children": [
+        {
+          "label": "記事一覧",
+          "path": "/articles"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "label": "Guide",
+      "children": [
+        {
+          "label": "Articles",
+          "path": "/en/articles"
+        }
+      ]
+    }
+  ],
+  "front": {
+    "pages": [
+      {
+        "lang": "ja",
+        "slug": "home"
+      },
+      {
+        "lang": "en",
+        "slug": "home-en"
+      }
+    ],
+    "sections": [
+      {
+        "type": "hero",
+        "link_url": "/guide",
+        "link_label": "導入ガイド",
+        "secondary_url": "/articles",
+        "secondary_label": "記事一覧"
+      },
+      {
+        "type": "cards",
+        "pages": [
+          "guide",
+          "getting-started",
+          "guide-en",
+          "getting-started-en"
+        ]
+      },
+      {
+        "type": "gallery",
+        "tag": "starter",
+        "limit": 4,
+        "title": "サンプル画像",
+        "layout": "justified"
+      },
+      {
+        "type": "article_list",
+        "limit": 4,
+        "title": "最新の記事"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "lang": "ja",
+      "name": "技術ノート",
+      "slug": "field-notes",
+      "path": "/categories/field-notes"
+    },
+    {
+      "lang": "en",
+      "name": "Field notes",
+      "slug": "field-notes",
+      "path": "/en/categories/field-notes"
+    }
+  ],
+  "updated_at": "2026-12-19T09:00:00Z"
+}

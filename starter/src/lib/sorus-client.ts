@@ -1,0 +1,165 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { assertSchema1, isArticle } from './sorus-types.ts';
+import type { Article, ArticleItem, List, Page, PageItem, PreviewDocument, SiteData } from './sorus-types.ts';
+import { validatePreviewUrl } from './sorus-url.ts';
+
+declare const __SORUS_FIXTURE_DIR__: string | undefined;
+
+export type SorusClientOptions = {
+  dataUrl?: string;
+  useFixtures?: boolean;
+};
+
+export type PreviewResult =
+  | { kind: 'article'; data: Article; assetOrigin: string }
+  | { kind: 'page'; data: Page; assetOrigin: string };
+
+export type SorusClient = {
+  getDataOrigin(): string;
+  isFixtureMode(): boolean;
+  getSite(): Promise<SiteData>;
+  getArticles(): Promise<List<ArticleItem>>;
+  getArticle(slug: string): Promise<Article>;
+  getPages(): Promise<List<PageItem>>;
+  getPage(slug: string): Promise<Page>;
+  fetchPreview(rawPreviewUrl: string): Promise<PreviewResult>;
+};
+
+function readDataRoot(dataUrl: string): URL {
+  const url = new URL(dataUrl);
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+      url.search || url.hash) {
+    throw new Error('SORUS_DATA_URL must be an HTTP(S) URL without credentials, a query, or a fragment.');
+  }
+  url.pathname = url.pathname.replace(/\/+$/, '') + '/';
+  return url;
+}
+
+function slugFilename(slug: string): string {
+  if (!slug || /[/\\:\x00-\x1f\x7f]/.test(slug)) {
+    throw new Error('SORUS requires a slug in one URL segment.');
+  }
+  return slug + '.json';
+}
+
+type JsonObject = Record<string, unknown>;
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasStrings(value: JsonObject, ...keys: string[]): boolean {
+  return keys.every((key) => typeof value[key] === 'string');
+}
+
+function optionalStrings(value: JsonObject, ...keys: string[]): boolean {
+  return keys.every((key) => !(key in value) || typeof value[key] === 'string');
+}
+
+function isLink(value: unknown): value is JsonObject {
+  return isObject(value) && optionalStrings(value, 'path', 'url');
+}
+
+function isImage(value: unknown): boolean {
+  return isObject(value) && hasStrings(value, 'src', 'alt') &&
+    optionalStrings(value, 'srcset', 'sizes') &&
+    ['width', 'height'].every((key) => !(key in value) || Number.isInteger(value[key]));
+}
+
+function isObjectList(value: unknown, check: (entry: JsonObject) => boolean): boolean {
+  return Array.isArray(value) && value.every((entry: unknown) => isObject(entry) && check(entry));
+}
+
+function hasPreviewBody(data: JsonObject): boolean {
+  return hasStrings(data, 'html') &&
+    isObject(data.needs) && typeof data.needs.math === 'boolean' &&
+    typeof data.needs.mermaid === 'boolean' &&
+    isObject(data.seo) && hasStrings(data.seo, 'description') && isLink(data.seo.image) &&
+    isObjectList(data.headings, (entry) => hasStrings(entry, 'text', 'id') &&
+      Number.isInteger(entry.level)) &&
+    isObjectList(data.attachments, (entry) => isLink(entry) &&
+      hasStrings(entry, 'filename', 'mime_type') && Number.isInteger(entry.size)) &&
+    isObjectList(data.translations, (entry) => isLink(entry) &&
+      hasStrings(entry, 'lang', 'slug', 'title'));
+}
+
+function hasArticleFields(data: JsonObject): boolean {
+  return (!('category' in data) || (isLink(data.category) && hasStrings(data.category, 'name', 'slug'))) &&
+    (!('author' in data) || (isObject(data.author) && hasStrings(data.author, 'name'))) &&
+    (!('scholarly' in data) || (
+      isObject(data.scholarly) &&
+      optionalStrings(data.scholarly, 'doi', 'doi_url', 'journal_name', 'conference_name') &&
+      (!('co_authors' in data.scholarly) || (Array.isArray(data.scholarly.co_authors) &&
+        data.scholarly.co_authors.every((name: unknown) => typeof name === 'string')))
+    ));
+}
+
+function readPreviewDocument(data: unknown): PreviewDocument {
+  assertSchema1(data, 'SORUS preview response');
+  if (!isLink(data) ||
+      !hasStrings(data, 'slug', 'lang', 'title', 'excerpt', 'published_at', 'updated_at') ||
+      ('image' in data && !isImage(data.image)) || !hasPreviewBody(data)) {
+    throw new Error('Invalid SORUS preview document.');
+  }
+
+  if ('sort_order' in data || 'parent_slug' in data) {
+    if (!Number.isInteger(data.sort_order) || !optionalStrings(data, 'parent_slug')) {
+      throw new Error('Invalid SORUS preview page fields.');
+    }
+  } else if (!hasArticleFields(data)) {
+    throw new Error('Invalid SORUS preview article fields.');
+  }
+  return data as PreviewDocument;
+}
+
+export function createSorusClient(options: SorusClientOptions = {}): SorusClient {
+  const env = import.meta.env;
+  const dataUrl = (options.dataUrl ?? process.env.SORUS_DATA_URL ?? env?.SORUS_DATA_URL ?? '').trim();
+  const useFixtures = options.useFixtures ??
+    ((process.env.SORUS_USE_FIXTURES ?? env?.SORUS_USE_FIXTURES) === '1');
+  const dataRoot = useFixtures || !dataUrl ? undefined : readDataRoot(dataUrl);
+
+  async function getJson<T>(...segments: string[]): Promise<T> {
+    const label = 'SORUS /' + segments.join('/');
+    let data: unknown;
+    if (dataRoot) {
+      const endpoint = new URL(segments.map(encodeURIComponent).join('/'), dataRoot);
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(label + ' returned HTTP ' + response.status + '.');
+      data = await response.json();
+    } else {
+      // Vite may move this module when bundling Astro's static renderer.
+      const dir = typeof __SORUS_FIXTURE_DIR__ === 'undefined'
+        ? fileURLToPath(new URL('../../../fixtures/sample-site/', import.meta.url))
+        : __SORUS_FIXTURE_DIR__;
+      data = JSON.parse(await readFile(join(dir, ...segments), 'utf8'));
+    }
+    assertSchema1(data, label);
+    return data as T;
+  }
+
+  return {
+    getDataOrigin: () => dataRoot?.origin ?? '',
+    isFixtureMode: () => !dataRoot,
+    getSite: () => getJson<SiteData>('api-data', 'site.json'),
+    getArticles: () => getJson<List<ArticleItem>>('api-data', 'articles.json'),
+    getArticle: async (slug) => getJson<Article>('api-data', 'articles', slugFilename(slug)),
+    getPages: () => getJson<List<PageItem>>('api-data', 'pages.json'),
+    getPage: async (slug) => getJson<Page>('api-data', 'pages', slugFilename(slug)),
+    async fetchPreview(rawPreviewUrl) {
+      const url = validatePreviewUrl(rawPreviewUrl);
+      const response = await fetch(url, {
+        redirect: 'error',
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error('SORUS preview returned HTTP ' + response.status + '.');
+      const data = readPreviewDocument(await response.json());
+      const assetOrigin = url.origin;
+      return isArticle(data)
+        ? { kind: 'article', data, assetOrigin }
+        : { kind: 'page', data, assetOrigin };
+    },
+  };
+}

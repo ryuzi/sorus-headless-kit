@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "slug": "guide",
+  "lang": "ja",
+  "title": "導入ガイド",
+  "excerpt": "公開データを取得して、記事と固定ページを表示する手順を紹介します。",
+  "path": "/guide",
+  "published_at": "2026-12-16T09:00:00Z",
+  "updated_at": "2026-12-16T09:00:00Z",
+  "sort_order": 10,
+  "html": "<h2 id=\"overview\">導入ガイド</h2>\n<p>公開データを取得して、記事と固定ページを表示する手順を紹介します。</p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "導入ガイド",
+      "id": "overview"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [
+    {
+      "lang": "en",
+      "slug": "guide-en",
+      "title": "Setup guide",
+      "path": "/en/guide-en"
+    }
+  ],
+  "seo": {
+    "description": "公開データを取得して、記事と固定ページを表示する手順を紹介します。",
+    "image": {
+      "path": "/og-image/guide.png"
+    }
+  }
+}
