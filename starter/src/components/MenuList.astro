@@ -1,0 +1,30 @@
+---
+import type { MenuItem } from '../lib/sorus-types.ts';
+
+interface Props { items: MenuItem[]; dropdowns?: boolean }
+const { items, dropdowns = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+---
+<ul class="menu-list">
+  {items.map((item) => {
+    const href = item.path ?? item.url;
+    const external = href && /^https?:\/\//i.test(href);
+    const current = href && !external && href.replace(/\/$/, '') === currentPath;
+    const hasChildren = !!item.children?.length;
+    return (
+      <li>
+        {dropdowns && hasChildren ? (
+          <details class="menu-dropdown">
+            <summary>{item.label}</summary>
+            <Astro.self items={href ? [{ ...item, children: undefined }, ...item.children!] : item.children!} />
+          </details>
+        ) : (
+          <>
+            {href ? <a href={href} rel={external ? 'noopener noreferrer' : undefined} aria-current={current ? 'page' : undefined}>{item.label}</a> : <span>{item.label}</span>}
+            {hasChildren && <Astro.self items={item.children!} />}
+          </>
+        )}
+      </li>
+    );
+  })}
+</ul>

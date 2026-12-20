@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from './ArticleCard.astro';
+import type { SorusClient } from '../lib/sorus-client.ts';
+import { buildArticlePath, buildCategoryPath, getLangPrefix } from '../lib/sorus-tree.ts';
+import type { SiteData } from '../lib/sorus-types.ts';
+
+interface Props { client: SorusClient; lang: string; site: SiteData; slug?: string }
+const { client, lang, site, slug } = Astro.props;
+const categories = site.categories.filter((category) => category.lang === lang);
+const active = categories.find((category) => category.slug === slug);
+const japanese = lang === 'ja';
+const allLabel = japanese ? 'すべての記事' : 'All articles';
+const title = active?.name ?? (japanese ? '記事一覧' : 'Articles');
+const { items } = await client.getArticles();
+const articles = items.filter((item) => item.lang === lang && (!active || item.category?.slug === active.slug));
+const assetOrigin = client.getDataOrigin();
+---
+<BaseLayout {lang} {site} {title} description={active?.description}>
+  <header class="listing-header">
+    <h1>{title}</h1>
+    {active?.description && <p class="lede">{active.description}</p>}
+    {categories.length > 0 && (
+      <nav class="category-nav" aria-label={japanese ? 'カテゴリ' : 'Categories'}>
+        <a href={`${getLangPrefix(lang)}/articles`} aria-current={!active ? 'page' : undefined}>{allLabel}</a>
+        {categories.map((category) => (
+          <a href={buildCategoryPath(lang, category.slug)} aria-current={category === active ? 'page' : undefined}>{category.name}</a>
+        ))}
+      </nav>
+    )}
+  </header>
+  {articles.length > 0 ? (
+    <section aria-label={title}>
+      <div class="card-grid">
+        {articles.map((article) => <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} heading="h2" />)}
+      </div>
+    </section>
+  ) : <p class="empty">{japanese ? '公開記事はありません。' : 'No articles published.'}</p>}
+</BaseLayout>

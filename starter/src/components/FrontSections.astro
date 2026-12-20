@@ -1,0 +1,101 @@
+---
+import ArticleCard from './ArticleCard.astro';
+import ContentBody from './ContentBody.astro';
+import { buildArticlePath, buildPagePath, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
+import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
+import { resolveFeaturedImage } from '../lib/sorus-url.ts';
+
+interface Props {
+  site: SiteData;
+  lang: string;
+  front?: Page;
+  pages: PageItem[];
+  articles: ArticleItem[];
+  assetOrigin: string;
+}
+const { site, lang, front, pages, articles, assetOrigin } = Astro.props;
+const japanese = lang === 'ja';
+const articlesLabel = japanese ? '記事一覧' : 'Articles';
+const articleIndex = `${getLangPrefix(lang)}/articles`;
+const language = site.languages.find((entry) => entry.lang === lang);
+const hero = site.front.sections.find((section) => section.type === 'hero');
+const title = front?.title ?? language?.name ?? site.site.name;
+const lede = front?.html ? undefined : front?.excerpt || site.site.description;
+const sections: FrontSection[] = site.front.sections.length
+  ? site.front.sections
+  : [{ type: 'article_list' }];
+const pageBySlug = new Map(pages.map((page) => [page.slug, page]));
+const pageHref = (page: PageItem) => buildPagePath(lang, page.slug, isFrontPage(site, lang, page.slug));
+const externalRel = (url: string) => /^https?:\/\//i.test(url) ? 'noopener noreferrer' : undefined;
+const heroImage = resolveFeaturedImage(front?.image, assetOrigin);
+// The schema exposes published cover images. Gallery assets and article tags
+// aren't separate collections in the headless endpoints.
+const galleryImages = [...new Map(
+  [...articles, ...pages].flatMap(({ image }) => image ? [[image.src, image] as const] : []),
+).values()].map((image) => resolveFeaturedImage(image, assetOrigin)!);
+---
+<header class:list={['hero', { 'hero-with-image': heroImage }]}>
+  <div>
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    {hero && (
+      <div class="hero-actions">
+        <a class="button" href={hero.link_url || articleIndex} rel={externalRel(hero.link_url || articleIndex)}>{hero.link_label || (hero.link_url ? hero.link_url : articlesLabel)}</a>
+        {hero.secondary_url && <a class="button secondary" href={hero.secondary_url} rel={externalRel(hero.secondary_url)}>{hero.secondary_label || hero.secondary_url}</a>}
+      </div>
+    )}
+  </div>
+  {heroImage && <img {...heroImage} decoding="async" />}
+</header>
+{front && (front.html || front.translations.length > 0 || front.attachments.length > 0) && (
+  <article class="front-body">
+    <ContentBody content={front} {site} {assetOrigin} />
+  </article>
+)}
+{sections.map((section) => {
+  if (section.type === 'cards') {
+    const cards = (section.pages ?? []).flatMap((slug) => pageBySlug.get(slug) ?? []);
+    return cards.length > 0 && (
+      <section class="front-section">
+        <h2>{section.title || (japanese ? '固定ページ' : 'Pages')}</h2>
+        <div class="card-grid">
+          {cards.map((page) => <ArticleCard item={page} href={pageHref(page)} {assetOrigin} />)}
+        </div>
+      </section>
+    );
+  }
+  if (section.type === 'gallery') {
+    const images = galleryImages.slice(0, section.limit || 6);
+    return images.length > 0 && (
+      <section class="front-section">
+        <div class="section-heading">
+          <h2>{section.title || (japanese ? 'ギャラリー' : 'Gallery')}</h2>
+          {section.link_url && <a href={section.link_url} rel={externalRel(section.link_url)}>{section.link_label || section.link_url}</a>}
+        </div>
+        <div class:list={['gallery', { 'gallery-masonry': section.layout === 'masonry' }]}>
+          {images.map((image) => (
+            <figure>
+              <img {...image} loading="lazy" decoding="async" />
+              {section.layout === 'cards' && image.alt && <figcaption>{image.alt}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    );
+  }
+  if (section.type === 'article_list' && articles.length > 0) {
+    return (
+      <section class="front-section">
+        <div class="section-heading">
+          <h2>{section.title || (japanese ? '最新の記事' : 'Recent articles')}</h2>
+          <a href={articleIndex}>{articlesLabel}</a>
+        </div>
+        <div class="card-grid">
+          {articles.slice(0, section.limit || 6).map((article) => (
+            <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} />
+          ))}
+        </div>
+      </section>
+    );
+  }
+})}

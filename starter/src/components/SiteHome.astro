@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FrontSections from './FrontSections.astro';
+import type { SorusClient } from '../lib/sorus-client.ts';
+import type { SiteData } from '../lib/sorus-types.ts';
+import { resolveAssetUrl } from '../lib/sorus-url.ts';
+
+interface Props { client: SorusClient; lang: string; site: SiteData }
+const { client, lang, site } = Astro.props;
+const assetOrigin = client.getDataOrigin();
+const frontSlug = site.front.pages.find((entry) => entry.lang === lang)?.slug;
+const [front, { items: pageItems }, { items: articleItems }] = await Promise.all([
+  frontSlug ? client.getPage(frontSlug) : undefined,
+  client.getPages(),
+  client.getArticles(),
+]);
+const pages = pageItems.filter((page) => page.lang === lang);
+const articles = articleItems.filter((article) => article.lang === lang);
+const title = front?.title ?? site.languages.find((entry) => entry.lang === lang)?.name ?? site.site.name;
+const description = front?.seo.description || site.site.description;
+const siteImage = front?.seo.image ?? site.site.image;
+const image = siteImage.path ?? siteImage.url;
+---
+<BaseLayout {lang} {site} {title} {description} image={image && resolveAssetUrl(image, assetOrigin)}>
+  <FrontSections {site} {lang} {front} {pages} {articles} {assetOrigin} />
+</BaseLayout>

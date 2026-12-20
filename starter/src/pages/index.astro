@@ -1,0 +1,8 @@
+---
+import SiteHome from '../components/SiteHome.astro';
+import { createSorusClient } from '../lib/sorus-client.ts';
+
+const client = createSorusClient();
+const site = await client.getSite();
+---
+<SiteHome {client} {site} lang="ja" />

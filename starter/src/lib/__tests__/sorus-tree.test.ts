@@ -33,14 +33,14 @@ test('sorts roots and siblings and records the complete ancestry', () => {
   const roots = buildPageTree(pages, 'ja');
   assert.deepEqual(roots.map(({ page }) => page.slug), ['home', 'guide']);
   assert.deepEqual(roots[1].children.map(({ page }) => page.slug), ['child-a', 'child-b', 'child-z']);
-  assert.deepEqual(flattenPageTree(roots).map(({ fullSlug }) => fullSlug), [
-    'home', 'guide', 'guide/child-a', 'guide/child-a/grandchild', 'guide/child-b', 'guide/child-z',
+  assert.deepEqual(flattenPageTree(roots).map(({ page }) => page.slug), [
+    'home', 'guide', 'child-a', 'grandchild', 'child-b', 'child-z',
   ]);
   const grandchild = findPageNodeBySlug(roots, 'grandchild');
   assert.deepEqual(grandchild?.ancestors.map(({ slug }) => slug), ['guide', 'child-a']);
-  assert.equal(findPageNodeBySlug(roots, 'guide/child-a/grandchild'), grandchild);
+  assert.equal(findPageNodeBySlug(roots, 'guide/child-a/grandchild'), undefined);
   assert.equal(findPageNodeBySlug(roots, 'guide-en'), undefined);
-  assert.deepEqual(buildPageTree(pages, 'en').map(({ fullSlug }) => fullSlug), ['guide-en']);
+  assert.deepEqual(buildPageTree(pages, 'en').map(({ page }) => page.slug), ['guide-en']);
 });
 
 test('retains each cyclic, orphaned, or cross-language page exactly once', () => {
@@ -54,21 +54,24 @@ test('retains each cyclic, orphaned, or cross-language page exactly once', () =>
     page('en-parent', { lang: 'en' }),
   ], 'ja');
   assert.deepEqual(roots.map(({ page }) => page.slug), ['a', 'cross', 'orphan', 'self']);
-  assert.deepEqual(flattenPageTree(roots).map(({ fullSlug }) => fullSlug), [
-    'a', 'a/b', 'a/child', 'cross', 'orphan', 'self',
+  assert.deepEqual(flattenPageTree(roots).map(({ page }) => page.slug), [
+    'a', 'b', 'child', 'cross', 'orphan', 'self',
   ]);
 });
 
-test('builds Japanese and English paths and encodes each slug segment', async () => {
+test('builds flat paths and encodes language and slug segments', async () => {
   const site = await createSorusClient({ useFixtures: true }).getSite();
   assert.equal(getLangPrefix('ja'), '');
   assert.equal(getLangPrefix('en'), '/en');
+  assert.equal(getLangPrefix('zh-Hant'), '/zh-Hant');
+  assert.equal(getLangPrefix('a/b'), '/a%2Fb');
   assert.equal(buildArticlePath('ja', '実験'), '/articles/%E5%AE%9F%E9%A8%93');
   assert.equal(buildArticlePath('en', 'entry'), '/en/articles/entry');
   assert.equal(buildCategoryPath('ja', 'journal'), '/categories/journal');
   assert.equal(buildCategoryPath('en', 'field notes'), '/en/categories/field%20notes');
-  assert.equal(buildPagePath('ja', 'guide/導入'), '/guide/%E5%B0%8E%E5%85%A5');
-  assert.equal(buildPagePath('en', 'guide/intro'), '/en/guide/intro');
+  assert.equal(buildPagePath('ja', '導入'), '/%E5%B0%8E%E5%85%A5');
+  assert.equal(buildPagePath('en', 'intro'), '/en/intro');
+  assert.equal(buildPagePath('fr', 'guide/intro'), '/fr/guide%2Fintro');
   assert.equal(buildPagePath('ja', 'home', isFrontPage(site, 'ja', 'home')), '/');
   assert.equal(buildPagePath('en', 'home-en', isFrontPage(site, 'en', 'home-en')), '/en/');
   assert.equal(isFrontPage(site, 'ja', 'home-en'), false);

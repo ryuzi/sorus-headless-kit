@@ -1,0 +1,18 @@
+---
+import { buildPagePath, isFrontPage, type PageTreeNode } from '../lib/sorus-tree.ts';
+import type { SiteData } from '../lib/sorus-types.ts';
+
+interface Props { nodes: PageTreeNode[]; active: string; site: SiteData }
+const { nodes, active, site } = Astro.props;
+---
+<ul role="list">
+  {nodes.map(({ page, children }) => (
+    <li>
+      <a
+        href={buildPagePath(page.lang, page.slug, isFrontPage(site, page.lang, page.slug))}
+        aria-current={page.slug === active ? 'page' : undefined}
+      >{page.title}</a>
+      {children.length > 0 && <Astro.self nodes={children} {active} {site} />}
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,22 @@
+---
+import type { ArticleItem, PageItem } from '../lib/sorus-types.ts';
+import { buildCategoryPath } from '../lib/sorus-tree.ts';
+import { resolveFeaturedImage } from '../lib/sorus-url.ts';
+
+interface Props { item: ArticleItem | PageItem; href: string; assetOrigin: string; heading?: 'h2' | 'h3' }
+const { item, href, assetOrigin, heading: Heading = 'h3' } = Astro.props;
+const image = resolveFeaturedImage(item.image, assetOrigin);
+const category = 'category' in item ? item.category : undefined;
+const date = item.published_at
+  ? new Date(item.published_at).toLocaleDateString(item.lang, { dateStyle: 'medium', timeZone: 'UTC' })
+  : undefined;
+---
+<article class="card">
+  {image && <img {...image} loading="lazy" decoding="async" />}
+  <div class="card-content">
+    {category && <a class="category-link" href={buildCategoryPath(item.lang, category.slug)}>{category.name}</a>}
+    <Heading class="card-title"><a href={href}>{item.title}</a></Heading>
+    {item.excerpt && <p>{item.excerpt}</p>}
+    {date && !('sort_order' in item) && <time datetime={item.published_at}>{date}</time>}
+  </div>
+</article>

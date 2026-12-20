@@ -1,0 +1,12 @@
+---
+import SiteHome from '../../components/SiteHome.astro';
+import { createSorusClient } from '../../lib/sorus-client.ts';
+
+const client = createSorusClient();
+const site = await client.getSite();
+// A bodyless build response leaves the disabled English route out of dist.
+if (!site.languages.some(({ lang }) => lang === 'en')) {
+  return new Response(null, { status: import.meta.env.DEV ? 404 : 204 });
+}
+---
+<SiteHome {client} {site} lang="en" />
