@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "slug": "home-en",
+  "lang": "en",
+  "title": "Connect SORUS and Astro",
+  "excerpt": "Build an Astro site with published articles and pages.",
+  "path": "/en/",
+  "published_at": "2026-12-16T09:00:00Z",
+  "updated_at": "2026-12-16T09:00:00Z",
+  "sort_order": 0,
+  "html": "<h2 id=\"overview\">Connect SORUS and Astro</h2>\n<p>Build an Astro site with published articles and pages.</p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "Connect SORUS and Astro",
+      "id": "overview"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [
+    {
+      "lang": "ja",
+      "slug": "home",
+      "title": "SORUS と Astro をつなぐ",
+      "path": "/"
+    }
+  ],
+  "seo": {
+    "description": "SORUS の公開データから Astro の静的サイトを組み立てるサンプルです。",
+    "image": {
+      "path": "/og-image/site.png"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "slug": "home-en",
+      "lang": "en",
+      "title": "Connect SORUS and Astro",
+      "excerpt": "Build an Astro site with published articles and pages.",
+      "path": "/en/",
+      "published_at": "2026-12-16T09:00:00Z",
+      "updated_at": "2026-12-16T09:00:00Z",
+      "sort_order": 0
+    },
+    {
+      "slug": "home",
+      "lang": "ja",
+      "title": "SORUS と Astro をつなぐ",
+      "excerpt": "公開した記事と固定ページを、Astro で組み立てます。",
+      "path": "/",
+      "published_at": "2026-12-16T09:00:00Z",
+      "updated_at": "2026-12-16T09:00:00Z",
+      "sort_order": 0
+    },
+    {
+      "slug": "guide-en",
+      "lang": "en",
+      "title": "Setup guide",
+      "excerpt": "Fetch public data and render articles and pages from it.",
+      "path": "/en/guide-en",
+      "published_at": "2026-12-16T09:00:00Z",
+      "updated_at": "2026-12-16T09:00:00Z",
+      "sort_order": 10
+    },
+    {
+      "slug": "guide",
+      "lang": "ja",
+      "title": "導入ガイド",
+      "excerpt": "公開データを取得して、記事と固定ページを表示する手順を紹介します。",
+      "path": "/guide",
+      "published_at": "2026-12-16T09:00:00Z",
+      "updated_at": "2026-12-16T09:00:00Z",
+      "sort_order": 10
+    },
+    {
+      "slug": "getting-started-en",
+      "lang": "en",
+      "title": "Getting started",
+      "excerpt": "Read the site and list endpoints, then fetch each detail by slug.",
+      "path": "/en/getting-started-en",
+      "published_at": "2026-12-16T09:00:00Z",
+      "updated_at": "2026-12-16T09:00:00Z",
+      "parent_slug": "guide-en",
+      "sort_order": 20
+    },
+    {
+      "slug": "getting-started",
+      "lang": "ja",
+      "title": "はじめ方",
+      "excerpt": "サイト情報と一覧を読み、スラッグから各詳細を取得します。",
+      "path": "/getting-started",
+      "published_at": "2026-12-16T09:00:00Z",
+      "updated_at": "2026-12-16T09:00:00Z",
+      "parent_slug": "guide",
+      "sort_order": 20
+    }
+  ]
+}

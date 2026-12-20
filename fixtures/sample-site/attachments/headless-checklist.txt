@@ -1,0 +1,1 @@
+SORUS Headless checklist: Verify schema 1, fetch each detail by slug, check local assets, and build the static site.

@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { RequestListener } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { test } from 'node:test';
+import type { TestContext } from 'node:test';
+import { createSorusClient } from '../sorus-client.ts';
+import { assertSchema1, isArticle } from '../sorus-types.ts';
+import type { Article, Page } from '../sorus-types.ts';
+
+const fixtures = new URL('../../../../fixtures/sample-site/', import.meta.url);
+
+async function serve(t: TestContext, handler: RequestListener): Promise<string> {
+  const server = createServer(handler);
+  await once(server.listen(0, '127.0.0.1'), 'listening');
+  t.after(() => new Promise<void>((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+  }));
+  return 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+}
+
+test('fixture client reads all schema 1 documents with paired details and local assets', async () => {
+  const client = createSorusClient({ useFixtures: true, dataUrl: 'https://unused.example.test' });
+  assert.equal(client.isFixtureMode(), true);
+  assert.equal(client.getDataOrigin(), '');
+  assert.equal(createSorusClient({ dataUrl: '', useFixtures: false }).isFixtureMode(), true);
+
+  const [site, articles, pages] = await Promise.all([client.getSite(), client.getArticles(), client.getPages()]);
+  assert.deepEqual(site.languages.map(({ lang }) => lang), ['ja', 'en']);
+  assert.deepEqual(site.front.sections.map(({ type }) => type), ['hero', 'cards', 'gallery', 'article_list']);
+  assert.ok(pages.items.some((item) => item.lang === 'ja' && item.parent_slug === 'guide'));
+  assert.ok(pages.items.some((item) => item.lang === 'en' && item.parent_slug === 'guide-en'));
+  assert.ok(articles.items.every((item, index) => index === 0 ||
+    item.published_at <= articles.items[index - 1].published_at));
+
+  const details: (Article | Page)[] = [
+    ...await Promise.all(articles.items.map(({ slug }) => client.getArticle(slug))),
+    ...await Promise.all(pages.items.map(({ slug }) => client.getPage(slug))),
+  ];
+  const files = (await readdir(new URL('api-data/', fixtures), { recursive: true }))
+    .filter((name) => name.endsWith('.json'));
+  assert.equal(files.length, details.length + 3);
+  for (const file of files) {
+    assertSchema1(JSON.parse(await readFile(new URL('api-data/' + file.replaceAll('\\', '/'), fixtures), 'utf8')), file);
+  }
+
+  const featured = details.find((detail) => detail.slug === 'headless-workflow');
+  assert.ok(featured && isArticle(featured));
+  assert.deepEqual(featured.needs, { math: true, mermaid: true });
+  assert.ok(featured.scholarly?.doi);
+  assert.ok(featured.html.includes(String.raw`<span class="math-inline">\(E=mc^2\)</span>`));
+  assert.ok(featured.html.includes('<pre class="mermaid">flowchart LR\n  A[SORUS] --&gt; B["/api-data/*.json"]\n  B --&gt; C[Astro Starter]\n</pre>'));
+
+  for (const detail of details) {
+    for (const { id } of detail.headings) assert.ok(detail.html.includes('id="' + id + '"'));
+    for (const translation of detail.translations) {
+      assert.ok(details.some((peer) => peer.slug === translation.slug &&
+        peer.lang === translation.lang && peer.path === translation.path));
+    }
+    for (const attachment of detail.attachments) {
+      assert.ok(attachment.path?.startsWith('/attachments/'));
+      assert.equal((await stat(new URL('.' + attachment.path, fixtures))).size, attachment.size);
+    }
+    const paths = [
+      detail.seo.image.path, detail.image?.src,
+      ...detail.image?.srcset?.split(', ').map((item) => item.split(' ')[0]) ?? [],
+    ];
+    for (const path of paths) if (path) assert.ok((await stat(new URL('.' + path, fixtures))).size);
+  }
+  await assert.rejects(client.getPage('../site'), /one URL segment/);
+});
+
+test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', async (t) => {
+  const requested: unknown[] = [];
+  const origin = await serve(t, (request, response) => {
+    requested.push([request.url, request.headers.accept]);
+    response.setHeader('Content-Type', 'application/json');
+    response.end(JSON.stringify({ schema: 1, items: [] }));
+  });
+
+  const client = createSorusClient({ dataUrl: origin + '/published/', useFixtures: false });
+  assert.equal(client.getDataOrigin(), origin);
+  assert.equal(client.isFixtureMode(), false);
+  await client.getSite();
+  assert.deepEqual(await client.getArticles(), { schema: 1, items: [] });
+  await client.getArticle('日本語');
+  await client.getPages();
+  await client.getPage('a b');
+  assert.deepEqual(requested, [
+    ['/published/api-data/site.json', 'application/json'],
+    ['/published/api-data/articles.json', 'application/json'],
+    ['/published/api-data/articles/%E6%97%A5%E6%9C%AC%E8%AA%9E.json', 'application/json'],
+    ['/published/api-data/pages.json', 'application/json'],
+    ['/published/api-data/pages/a%20b.json', 'application/json'],
+  ]);
+});
+
+test('public data rejects unsupported schemas and non-success status codes', async (t) => {
+  const origin = await serve(t, (request, response) => {
+    if (request.url === '/api-data/pages/missing.json') response.statusCode = 404;
+    response.end(JSON.stringify({ schema: 2, items: [] }));
+  });
+  const client = createSorusClient({ dataUrl: origin, useFixtures: false });
+  await assert.rejects(client.getSite(), /SORUS \/api-data\/site.json must have schema: 1/);
+  await assert.rejects(client.getArticles(), /schema: 1/);
+  await assert.rejects(client.getArticle('one'), /schema: 1/);
+  await assert.rejects(client.getPages(), /schema: 1/);
+  await assert.rejects(client.getPage('one'), /schema: 1/);
+  await assert.rejects(client.getPage('missing'), /HTTP 404/);
+  for (const value of [null, [], {}, { schema: '1' }]) {
+    assert.throws(() => assertSchema1(value, 'document'), /document must have schema: 1/);
+  }
+});
+
+test('preview detects both detail types and uses the loopback asset origin', async (t) => {
+  const client = createSorusClient({ useFixtures: true });
+  const article = await client.getArticle('headless-workflow');
+  const page = await client.getPage('home');
+  const { author, scholarly, category, ...minimalArticle } = article;
+  const requests: unknown[] = [];
+  const origin = await serve(t, (request, response) => {
+    requests.push(request.headers.accept);
+    response.end(JSON.stringify(request.url === '/_preview/article.json' ? minimalArticle : page));
+  });
+  assert.deepEqual(await client.fetchPreview(origin + '/_preview/article.json'), {
+    kind: 'article', data: minimalArticle, assetOrigin: origin,
+  });
+  assert.deepEqual(await client.fetchPreview(origin + '/_preview/page.json'), {
+    kind: 'page', data: page, assetOrigin: origin,
+  });
+  assert.deepEqual(requests, ['application/json', 'application/json']);
+});
+
+test('preview rejects redirects before fetching a target and rejects invalid documents', async (t) => {
+  const client = createSorusClient({ useFixtures: true });
+  const article = await client.getArticle('headless-workflow');
+  const page = await client.getPage('getting-started');
+  const requests: unknown[] = [];
+  const origin = await serve(t, (request, response) => {
+    requests.push(request.url);
+    switch (request.url) {
+      case '/_preview/redirect.json':
+        response.writeHead(302, { Location: '/_preview/target.json' }).end();
+        break;
+      case '/_preview/version.json':
+        response.end(JSON.stringify({ ...article, schema: 2 }));
+        break;
+      case '/_preview/list.json':
+        response.end(JSON.stringify({ schema: 1, items: [] }));
+        break;
+      case '/_preview/bad-body.json':
+        response.end(JSON.stringify({ ...article, needs: { math: true } }));
+        break;
+      case '/_preview/bad-page.json':
+        response.end(JSON.stringify({ ...page, sort_order: '1' }));
+        break;
+      default:
+        response.writeHead(404).end();
+    }
+  });
+  await assert.rejects(client.fetchPreview(origin + '/_preview/redirect.json'));
+  assert.deepEqual(requests, ['/_preview/redirect.json']);
+  await assert.rejects(client.fetchPreview(origin + '/_preview/target.json?bad'), /Invalid SORUS preview URL/);
+  assert.deepEqual(requests, ['/_preview/redirect.json']);
+  await assert.rejects(client.fetchPreview(origin + '/_preview/version.json'), /schema: 1/);
+  await assert.rejects(client.fetchPreview(origin + '/_preview/list.json'), /Invalid SORUS preview document/);
+  await assert.rejects(client.fetchPreview(origin + '/_preview/bad-body.json'), /Invalid SORUS preview document/);
+  await assert.rejects(client.fetchPreview(origin + '/_preview/bad-page.json'), /Invalid SORUS preview page/);
+  await assert.rejects(client.fetchPreview(origin + '/_preview/expired.json'), /HTTP 404/);
+});

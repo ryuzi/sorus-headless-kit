@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "slug": "home",
+  "lang": "ja",
+  "title": "SORUS と Astro をつなぐ",
+  "excerpt": "公開した記事と固定ページを、Astro で組み立てます。",
+  "path": "/",
+  "published_at": "2026-12-16T09:00:00Z",
+  "updated_at": "2026-12-16T09:00:00Z",
+  "sort_order": 0,
+  "html": "<h2 id=\"overview\">SORUS と Astro をつなぐ</h2>\n<p>公開した記事と固定ページを、Astro で組み立てます。</p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "SORUS と Astro をつなぐ",
+      "id": "overview"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [
+    {
+      "lang": "en",
+      "slug": "home-en",
+      "title": "Connect SORUS and Astro",
+      "path": "/en/"
+    }
+  ],
+  "seo": {
+    "description": "SORUS の公開データから Astro の静的サイトを組み立てるサンプルです。",
+    "image": {
+      "path": "/og-image/site.png"
+    }
+  }
+}
