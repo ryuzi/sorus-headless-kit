@@ -64,7 +64,46 @@ function fixtureAssets() {
   };
 }
 
+function draftPreview() {
+  let development = false;
+  return {
+    name: 'sorus-draft-preview',
+    hooks: {
+      'astro:config:setup': ({ command, updateConfig }) => {
+        development = command === 'dev';
+        if (!development) return;
+        updateConfig({
+          vite: {
+            plugins: [{
+              name: 'sorus-preview-request-log',
+              configureServer(server) {
+                server.middlewares.use((request, response, next) => {
+                  const url = request.url ?? '';
+                  const queryStart = url.indexOf('?');
+                  if (queryStart >= 0 && new URLSearchParams(url.slice(queryStart + 1)).has('sorus_preview')) {
+                    // Vite's verbose timing logger reads request.url on response.end().
+                    const end = response.end;
+                    response.end = function (...args) {
+                      request.url = url.slice(0, queryStart);
+                      return end.apply(this, args);
+                    };
+                  }
+                  next();
+                });
+              },
+            }],
+          },
+        });
+      },
+      'astro:route:setup': ({ route }) => {
+        // Astro clears the query string when serving a prerendered route.
+        if (development && route.component === 'src/pages/preview.astro') route.prerender = false;
+      },
+    },
+  };
+}
+
 export default defineConfig({
   output: 'static',
-  integrations: [fixtureAssets()],
+  integrations: [fixtureAssets(), draftPreview()],
 });

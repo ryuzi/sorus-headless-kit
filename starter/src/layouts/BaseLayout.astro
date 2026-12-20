@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { SiteData } from '../lib/sorus-types.ts';
+
+interface Props {
+  lang: string;
+  title: string;
+  site?: SiteData;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+}
+const { lang, title, site, description, image, noindex } = Astro.props;
+const siteName = site?.languages.find((language) => language.lang === lang)?.name ?? site?.site.name;
+const pageTitle = siteName && siteName !== title ? `${title} | ${siteName}` : title;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {noindex && <meta name="robots" content="noindex" />}
+    {noindex && <meta name="referrer" content="no-referrer" />}
+    {description && <meta name="description" content={description} />}
+    {image && <meta property="og:image" content={image} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{lang === 'ja' ? '本文へ移動' : 'Skip to content'}</a>
+    <Header {lang} {site} />
+    <main id="main" class="container" tabindex="-1">
+      <slot />
+    </main>
+    <Footer {lang} {site} />
+  </body>
+</html>

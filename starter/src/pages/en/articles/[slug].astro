@@ -1,0 +1,13 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import ContentPage from '../../../components/ContentPage.astro';
+import { articlePaths } from '../../../components/routes.ts';
+import { createSorusClient } from '../../../lib/sorus-client.ts';
+
+export const getStaticPaths = () => articlePaths('en');
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { site, slug } = Astro.props;
+const client = createSorusClient();
+const content = await client.getArticle(slug);
+---
+<ContentPage {content} {site} assetOrigin={client.getDataOrigin()} />

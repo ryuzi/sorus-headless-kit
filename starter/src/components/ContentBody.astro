@@ -1,0 +1,100 @@
+---
+import { buildArticlePath, buildPagePath, isFrontPage } from '../lib/sorus-tree.ts';
+import { isArticle, type PreviewDocument, type SiteData } from '../lib/sorus-types.ts';
+import { resolveAssetUrl, resolveHtmlAssets } from '../lib/sorus-url.ts';
+
+interface Props { content: PreviewDocument; assetOrigin: string; site?: SiteData }
+const { content, assetOrigin, site } = Astro.props;
+const { lang, headings, translations, attachments, needs } = content;
+const article = isArticle(content) ? content : undefined;
+const date = article?.published_at
+  ? new Date(article.published_at).toLocaleDateString(lang, { dateStyle: 'long', timeZone: 'UTC' })
+  : undefined;
+const scholarly = article?.scholarly;
+const doiUrl = scholarly?.doi_url || (scholarly?.doi && `https://doi.org/${scholarly.doi.split('/').map(encodeURIComponent).join('/')}`);
+const japanese = lang === 'ja';
+const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+function formatBytes(bytes: number) {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+  const unit = Math.min(units.length - 1, bytes > 0 ? Math.floor(Math.log2(bytes) / 10) : 0);
+  return `${number.format(bytes / (1024 ** unit))} ${units[unit]}`;
+}
+---
+{(article?.author || date) && (
+  <p class="byline">
+    {article?.author && <span>{article.author.name}</span>}
+    {date && <time datetime={content.published_at}>{date}</time>}
+  </p>
+)}
+{scholarly && (doiUrl || scholarly.journal_name || scholarly.conference_name || scholarly.co_authors?.length) && (
+  <dl class="scholarly">
+    {doiUrl && <div><dt>DOI</dt><dd><a href={doiUrl} rel="noopener noreferrer">{scholarly.doi || doiUrl}</a></dd></div>}
+    {scholarly.journal_name && <div><dt>{japanese ? '掲載誌' : 'Journal'}</dt><dd>{scholarly.journal_name}</dd></div>}
+    {scholarly.conference_name && <div><dt>{japanese ? '学会' : 'Conference'}</dt><dd>{scholarly.conference_name}</dd></div>}
+    {!!scholarly.co_authors?.length && <div><dt>{japanese ? '共著者' : 'Co-authors'}</dt><dd>{scholarly.co_authors.join(japanese ? '、' : ', ')}</dd></div>}
+  </dl>
+)}
+{headings.length > 0 && (
+  <nav class="toc" aria-label={japanese ? '目次' : 'Contents'}>
+    <h2>{japanese ? '目次' : 'Contents'}</h2>
+    <ol role="list">
+      {headings.map(({ id, text, level }) => (
+        <li class={`toc-level-${level}`}><a href={`#${encodeURIComponent(id)}`}>{text}</a></li>
+      ))}
+    </ol>
+  </nav>
+)}
+<div class="prose" data-sorus-body set:html={resolveHtmlAssets(content.html, assetOrigin)} />
+{attachments.some(({ path, url }) => path || url) && (
+  <section class="content-section">
+    <h2>{japanese ? '添付資料' : 'Downloads'}</h2>
+    <ul class="attachments" role="list">
+      {attachments.map(({ filename, mime_type, size, path, url }) => {
+        const source = path || url;
+        return source && (
+          <li>
+            <a href={resolveAssetUrl(source, assetOrigin)} type={mime_type} download={filename}>{filename}</a>
+            <span>{formatBytes(size)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
+{translations.length > 0 && (
+  <nav class="content-section translations" aria-label={japanese ? '翻訳' : 'Translations'}>
+    <h2>{japanese ? '翻訳' : 'Translations'}</h2>
+    <ul role="list">
+      {translations.map(({ lang: targetLang, slug, title, path }) => {
+        const front = site ? isFrontPage(site, targetLang, slug) : path === buildPagePath(targetLang, slug, true);
+        const href = article ? buildArticlePath(targetLang, slug) : buildPagePath(targetLang, slug, front);
+        return <li><a href={href} lang={targetLang} hreflang={targetLang}>{title}</a></li>;
+      })}
+    </ul>
+  </nav>
+)}
+{needs.math === true && (
+  <>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <script is:inline defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script is:inline defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-sorus-body] .math-inline, [data-sorus-body] .math-display').forEach((math) => {
+          window.renderMathInElement?.(math, { throwOnError: false });
+        });
+      });
+    </script>
+  </>
+)}
+{needs.mermaid === true && (
+  <script is:inline type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.13.0/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default',
+    });
+    await mermaid.run({ querySelector: '[data-sorus-body] pre.mermaid', suppressErrors: true });
+  </script>
+)}

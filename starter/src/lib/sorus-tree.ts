@@ -2,7 +2,6 @@ import type { PageItem, SiteData } from './sorus-types.ts';
 
 export type PageTreeNode = {
   page: PageItem;
-  fullSlug: string;
   children: PageTreeNode[];
   ancestors: PageItem[];
 };
@@ -11,7 +10,7 @@ export function buildPageTree(pages: PageItem[], lang: string): PageTreeNode[] {
   const nodes = new Map<string, PageTreeNode>();
   for (const page of pages) {
     if (page.lang !== lang || nodes.has(page.slug)) continue;
-    nodes.set(page.slug, { page, fullSlug: page.slug, children: [], ancestors: [] });
+    nodes.set(page.slug, { page, children: [], ancestors: [] });
   }
 
   const parents = new Map<PageTreeNode, PageTreeNode>();
@@ -51,7 +50,6 @@ export function buildPageTree(pages: PageItem[], lang: string): PageTreeNode[] {
   for (const node of flattenPageTree(roots)) {
     const parent = parents.get(node);
     if (!parent) continue;
-    node.fullSlug = `${parent.fullSlug}/${node.page.slug}`;
     node.ancestors = [...parent.ancestors, parent.page];
   }
   return roots;
@@ -71,11 +69,11 @@ export function flattenPageTree(nodes: PageTreeNode[]): PageTreeNode[] {
 }
 
 export function findPageNodeBySlug(nodes: PageTreeNode[], slug: string): PageTreeNode | undefined {
-  return flattenPageTree(nodes).find((node) => node.page.slug === slug || node.fullSlug === slug);
+  return flattenPageTree(nodes).find((node) => node.page.slug === slug);
 }
 
 export function getLangPrefix(lang: string): string {
-  return lang === 'en' ? '/en' : '';
+  return lang === 'ja' ? '' : `/${encodeURIComponent(lang)}`;
 }
 
 export function buildArticlePath(lang: string, slug: string): string {
@@ -86,11 +84,10 @@ export function buildCategoryPath(lang: string, slug: string): string {
   return `${getLangPrefix(lang)}/categories/${encodeURIComponent(slug)}`;
 }
 
-export function buildPagePath(lang: string, fullSlug: string, isFront = false): string {
+export function buildPagePath(lang: string, slug: string, isFront = false): string {
   const prefix = getLangPrefix(lang);
   if (isFront) return `${prefix}/`;
-  const path = fullSlug.split('/').map(encodeURIComponent).join('/');
-  return `${prefix}/${path}`;
+  return `${prefix}/${encodeURIComponent(slug)}`;
 }
 
 export function isFrontPage(site: SiteData, lang: string, slug: string): boolean {

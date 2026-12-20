@@ -65,7 +65,7 @@ JSON の型、配信ヘッダー、通知、外部表示、下書きプレビュ
 | `starter/` | Astro の静的サイトの作例。トップ、記事一覧・詳細、カテゴリ、固定ページ、日本語・英語の表示を実装 |
 | `starter/src/lib/sorus-types.ts` | `schema: 1` の型定義 |
 | `starter/src/lib/sorus-url.ts` | アセット URL・本文 HTML のパス解決とプレビュー URL の検証 |
-| `starter/src/lib/sorus-tree.ts` | 固定ページの親子ツリーと階層パス |
+| `starter/src/lib/sorus-tree.ts` | 固定ページの親子ツリーとフラットな URL（`/<slug>`、`/en/<slug>`） |
 | `starter/src/lib/sorus-client.ts` | 公開データと下書きプレビュー JSON の取得 |
 | `starter/src/pages/preview.astro` | デスクトップ版から開く下書きプレビュー |
 | `fixtures/sample-site/` | サンプルの JSON、画像、添付資料 |

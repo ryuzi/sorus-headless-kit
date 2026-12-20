@@ -1,0 +1,11 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import ArticleListing from '../../../components/ArticleListing.astro';
+import { categoryPaths } from '../../../components/routes.ts';
+import { createSorusClient } from '../../../lib/sorus-client.ts';
+
+export const getStaticPaths = () => categoryPaths('en');
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { site, slug } = Astro.props;
+---
+<ArticleListing client={createSorusClient()} {site} {slug} lang="en" />

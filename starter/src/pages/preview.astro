@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentPage from '../components/ContentPage.astro';
+import { createSorusClient, type PreviewResult } from '../lib/sorus-client.ts';
+import { validatePreviewUrl } from '../lib/sorus-url.ts';
+
+let preview: PreviewResult | undefined;
+let message = '下書きプレビューは SORUS デスクトップ版から開けます。';
+if (import.meta.env.DEV) {
+  Astro.response.headers.set('Cache-Control', 'no-store');
+  Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+  Astro.response.headers.set('X-Robots-Tag', 'noindex');
+  const urls = Astro.url.searchParams.getAll('sorus_preview');
+  if (urls.length > 0) {
+    let source: URL | undefined;
+    try {
+      if (urls.length !== 1) throw new Error();
+      source = validatePreviewUrl(urls[0]);
+    } catch {
+      Astro.response.status = 400;
+      message = '下書きプレビューの URL が無効です。';
+    }
+    if (source) {
+      try {
+        preview = await createSorusClient({ useFixtures: true }).fetchPreview(source.href);
+      } catch {
+        Astro.response.status = 502;
+        message = '下書きを取得できませんでした。SORUS から開き直してください。';
+      }
+    }
+  }
+}
+---
+{preview ? (
+  <ContentPage content={preview.data} assetOrigin={preview.assetOrigin} draft />
+) : (
+  <BaseLayout lang="ja" title="下書きプレビュー" noindex>
+    <div class="preview-message">
+      <p>{message}</p>
+      <a href="/">トップへ</a>
+    </div>
+  </BaseLayout>
+)}

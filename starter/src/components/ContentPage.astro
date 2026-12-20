@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentBody from './ContentBody.astro';
+import PageNavigation from './PageNavigation.astro';
+import { buildCategoryPath, buildPagePath, findPageNodeBySlug, isFrontPage, type PageTreeNode } from '../lib/sorus-tree.ts';
+import { isArticle, type PreviewDocument, type SiteData } from '../lib/sorus-types.ts';
+import { resolveAssetUrl, resolveFeaturedImage } from '../lib/sorus-url.ts';
+
+interface Props {
+  content: PreviewDocument;
+  site?: SiteData;
+  assetOrigin: string;
+  tree?: PageTreeNode[];
+  draft?: boolean;
+}
+const { content, site, assetOrigin, tree, draft } = Astro.props;
+const { lang, slug, title, excerpt, html, seo } = content;
+const japanese = lang === 'ja';
+const article = isArticle(content) ? content : undefined;
+const category = article?.category;
+const image = resolveFeaturedImage(content.image, assetOrigin);
+const ogImage = seo.image.path ?? seo.image.url;
+const node = tree && findPageNodeBySlug(tree, slug);
+const ancestors = node?.ancestors ?? [];
+const children = node?.children ?? [];
+const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, site && isFrontPage(site, lang, pageSlug));
+---
+<BaseLayout
+  {lang}
+  {title}
+  {site}
+  description={draft ? undefined : seo.description}
+  image={!draft && ogImage ? resolveAssetUrl(ogImage, assetOrigin) : undefined}
+  noindex={draft}
+>
+  <div class:list={['content-layout', { 'with-sidebar': !!(site && tree?.length) }]}>
+    {site && tree && tree.length > 0 && (
+      <aside class="docs-sidebar">
+        <nav aria-label={japanese ? '固定ページ' : 'Pages'}>
+          <PageNavigation nodes={tree} active={slug} {site} />
+        </nav>
+      </aside>
+    )}
+    <article class="document">
+      {draft && <p class="draft-badge">{japanese ? '下書き' : 'Draft'}</p>}
+      {ancestors.length > 0 && (
+        <nav class="breadcrumbs" aria-label={japanese ? 'パンくずリスト' : 'Breadcrumbs'}>
+          <ol role="list">
+            {ancestors.map((page) => <li><a href={pageHref(page.slug)}>{page.title}</a></li>)}
+            <li aria-current="page">{title}</li>
+          </ol>
+        </nav>
+      )}
+      <header class="document-header">
+        {category && <a class="category-link" href={buildCategoryPath(lang, category.slug)}>{category.name}</a>}
+        <h1>{title}</h1>
+        {!html && excerpt && <p class="lede">{excerpt}</p>}
+      </header>
+      {image && <img class="document-image" {...image} decoding="async" />}
+      <ContentBody {content} {assetOrigin} {site} />
+      {children.length > 0 && (
+        <section class="content-section">
+          <h2>{japanese ? '子ページ' : 'Subpages'}</h2>
+          <ul class="subpages" role="list">
+            {children.map(({ page }) => <li><a href={pageHref(page.slug)}>{page.title}</a></li>)}
+          </ul>
+        </section>
+      )}
+    </article>
+  </div>
+</BaseLayout>
