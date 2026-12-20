@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+starter/node_modules/
+
+# Build output
+dist/
+starter/dist/
+.astro/
+starter/.astro/
+
+# Environment
+.env
+.env.*
+!.env.example
+starter/.env
+starter/.env.*
+!starter/.env.example
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Navigator ephemeral
+.navigator/evidence/
+.navigator/plans/
+.navigator/reviews/
