@@ -10,7 +10,7 @@ const copyright = site?.site.copyright;
 {(copyright || menu.length > 0) && (
   <footer class="site-footer">
     <div class="container footer-row">
-      {copyright && <small>{copyright}</small>}
+      {copyright && <small class="footer-copyright">{copyright}</small>}
       {menu.length > 0 && (
         <nav aria-label={lang === 'ja' ? 'サイトマップ' : 'Site map'}><MenuList items={menu} /></nav>
       )}

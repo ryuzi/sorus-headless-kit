@@ -1,0 +1,41 @@
+@layer motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    :where(.card-title, .document-header h1) {
+      view-transition-name: var(--article-title-transition, none);
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .reading-progress {
+        position: fixed;
+        z-index: 4;
+        inset: 0 0 auto;
+        display: block;
+        block-size: 2px;
+        background: var(--accent);
+        pointer-events: none;
+        transform: scaleX(0);
+        transform-origin: left;
+        animation: reading-progress linear both;
+        animation-timeline: scroll(root block);
+      }
+
+      .reveal-in {
+        animation: reveal-in linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% entry 85%;
+      }
+
+      @keyframes reading-progress {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+
+      @keyframes reveal-in {
+        from { opacity: .82; transform: translateY(.55rem); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  }
+}

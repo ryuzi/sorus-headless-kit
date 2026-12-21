@@ -7,6 +7,12 @@ import { validatePreviewUrl } from './sorus-url.ts';
 
 declare const __SORUS_FIXTURE_DIR__: string | undefined;
 
+export function resolveFixtureSet(raw?: string): 'sample-site' | 'minimal-site' {
+  const value = raw?.trim() || 'sample-site';
+  if (value === 'sample-site' || value === 'minimal-site') return value;
+  throw new Error('SORUS_FIXTURE_SET must be sample-site or minimal-site.');
+}
+
 export type SorusClientOptions = {
   dataUrl?: string;
   useFixtures?: boolean;
@@ -132,7 +138,7 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
     } else {
       // Vite may move this module when bundling Astro's static renderer.
       const dir = typeof __SORUS_FIXTURE_DIR__ === 'undefined'
-        ? fileURLToPath(new URL('../../../fixtures/sample-site/', import.meta.url))
+        ? fileURLToPath(new URL(`../../../fixtures/${resolveFixtureSet(process.env.SORUS_FIXTURE_SET ?? env?.SORUS_FIXTURE_SET)}/`, import.meta.url))
         : __SORUS_FIXTURE_DIR__;
       data = JSON.parse(await readFile(join(dir, ...segments), 'utf8'));
     }

@@ -5,7 +5,7 @@ import type { SiteData } from '../lib/sorus-types.ts';
 interface Props { nodes: PageTreeNode[]; active: string; site: SiteData }
 const { nodes, active, site } = Astro.props;
 ---
-<ul role="list">
+<ul class="page-nav-list" role="list">
   {nodes.map(({ page, children }) => (
     <li>
       <a

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "slug": "about",
+      "lang": "ja",
+      "title": "余白の資料室",
+      "excerpt": "建築と印刷物を収集する、小さな資料室です。",
+      "path": "/",
+      "published_at": "2026-12-19T09:00:00Z",
+      "updated_at": "2026-12-19T09:00:00Z",
+      "sort_order": 0
+    },
+    {
+      "slug": "contact",
+      "lang": "ja",
+      "title": "お問い合わせ",
+      "excerpt": "所蔵資料の閲覧についてのお問い合わせ先です。",
+      "path": "/contact",
+      "published_at": "2026-12-19T09:00:00Z",
+      "updated_at": "2026-12-19T09:00:00Z",
+      "sort_order": 10
+    }
+  ]
+}
