@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "site": {
+    "name": "余白の資料室",
+    "description": "建築と印刷物を収集する、小さな資料室です。",
+    "copyright": "© 2026 余白の資料室",
+    "image": { "path": "/og-image/site.png" }
+  },
+  "languages": [
+    { "lang": "ja", "name": "余白の資料室", "path": "/" }
+  ],
+  "menu": [
+    { "lang": "ja", "label": "資料室について", "path": "/" },
+    { "lang": "ja", "label": "お問い合わせ", "path": "/contact" }
+  ],
+  "footer_menu": [],
+  "front": {
+    "pages": [{ "lang": "ja", "slug": "about" }],
+    "sections": [
+      { "type": "hero", "link_url": "/contact", "link_label": "お問い合わせ" },
+      { "type": "article_list" }
+    ]
+  },
+  "categories": [],
+  "updated_at": "2026-12-19T09:00:00Z"
+}

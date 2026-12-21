@@ -6,13 +6,14 @@ import type { SiteData } from '../lib/sorus-types.ts';
 interface Props { lang: string; site?: SiteData }
 const { lang, site } = Astro.props;
 const home = `${getLangPrefix(lang)}/`;
+const isHome = Astro.url.pathname.replace(/\/$/, '') === home.replace(/\/$/, '');
 const siteName = site?.languages.find((language) => language.lang === lang)?.name ?? site?.site.name ?? 'SORUS';
 const menu = site?.menu.filter((item) => !item.lang || item.lang === lang) ?? [];
 const otherLanguages = site?.languages.filter((language) => language.lang !== lang) ?? [];
 ---
 <header class="site-header">
   <div class="container header-row">
-    <a class="site-brand" href={home}>{siteName}</a>
+    <a class="site-brand" href={home} aria-current={isHome ? 'page' : undefined}>{siteName}</a>
     {site && (
       <nav aria-label={lang === 'ja' ? 'メインメニュー' : 'Main menu'} class="header-nav">
         <MenuList items={menu.length ? menu : [

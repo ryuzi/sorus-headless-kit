@@ -22,7 +22,7 @@ function formatBytes(bytes: number) {
 ---
 {(article?.author || date) && (
   <p class="byline">
-    {article?.author && <span>{article.author.name}</span>}
+    {article?.author && <span class="editorial-spine">{article.author.name}</span>}
     {date && <time datetime={content.published_at}>{date}</time>}
   </p>
 )}

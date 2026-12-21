@@ -1,10 +1,11 @@
-import { cp, readdir, readFile } from 'node:fs/promises';
+import { cp, readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
+import { resolveFixtureSet } from './src/lib/sorus-client.ts';
+import { getDesignPreset } from './src/lib/sorus-design.ts';
 
-const fixtureDir = fileURLToPath(new URL('../fixtures/sample-site/', import.meta.url));
 const assetFolders = ['uploads', 'attachments', 'og-image'];
 const contentTypes = new Map([
   ['.png', 'image/png'],
@@ -12,24 +13,38 @@ const contentTypes = new Map([
   ['.txt', 'text/plain; charset=utf-8'],
 ]);
 
-function fixtureAssets() {
-  let enabled = false;
+function sorusSite() {
+  let fixtureDir;
   const assets = {
-    name: 'sorus-fixture-assets',
+    name: 'sorus-site',
     config(config, { mode }) {
       const env = loadEnv(mode, config.envDir ?? config.root ?? process.cwd(), 'SORUS_');
-      enabled = env.SORUS_USE_FIXTURES === '1' || !env.SORUS_DATA_URL?.trim();
-      if (enabled) {
-        return { define: { __SORUS_FIXTURE_DIR__: JSON.stringify(fixtureDir) } };
-      }
+      const preset = getDesignPreset(env.SORUS_DESIGN ?? '');
+      const enabled = env.SORUS_USE_FIXTURES === '1' || !env.SORUS_DATA_URL?.trim();
+      fixtureDir = enabled
+        ? fileURLToPath(new URL(`../fixtures/${resolveFixtureSet(env.SORUS_FIXTURE_SET)}/`, import.meta.url))
+        : undefined;
+      return {
+        define: {
+          'import.meta.env.SORUS_DESIGN': JSON.stringify(preset),
+          ...(fixtureDir && { __SORUS_FIXTURE_DIR__: JSON.stringify(fixtureDir) }),
+        },
+        resolve: {
+          alias: {
+            'sorus-design-preset.css': fileURLToPath(new URL(`./src/styles/designs/${preset}.css`, import.meta.url)),
+          },
+        },
+      };
     },
     async configureServer(server) {
-      if (!enabled) return;
+      if (!fixtureDir) return;
 
       // Serve only files discovered under the three fixture asset directories.
       const files = new Map();
       for (const folder of assetFolders) {
-        const entries = await readdir(join(fixtureDir, folder), { withFileTypes: true, recursive: true });
+        const directory = join(fixtureDir, folder);
+        if (!(await stat(directory, { throwIfNoEntry: false }))) continue;
+        const entries = await readdir(directory, { withFileTypes: true, recursive: true });
         for (const entry of entries) {
           if (!entry.isFile()) continue;
           const file = join(entry.parentPath, entry.name);
@@ -50,15 +65,19 @@ function fixtureAssets() {
   };
 
   return {
-    name: 'sorus-fixture-assets',
+    name: 'sorus-site',
     hooks: {
       'astro:config:setup': ({ updateConfig }) => {
         updateConfig({ vite: { plugins: [assets] } });
       },
       'astro:build:done': async ({ dir }) => {
-        if (!enabled) return;
-        await Promise.all(assetFolders.map((folder) =>
-          cp(join(fixtureDir, folder), new URL(folder + '/', dir), { recursive: true })));
+        if (!fixtureDir) return;
+        await Promise.all(assetFolders.map(async (folder) => {
+          const source = join(fixtureDir, folder);
+          if (await stat(source, { throwIfNoEntry: false })) {
+            await cp(source, new URL(folder + '/', dir), { recursive: true });
+          }
+        }));
       },
     },
   };
@@ -105,5 +124,5 @@ function draftPreview() {
 
 export default defineConfig({
   output: 'static',
-  integrations: [fixtureAssets(), draftPreview()],
+  integrations: [sorusSite(), draftPreview()],
 });

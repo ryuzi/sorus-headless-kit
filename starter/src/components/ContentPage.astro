@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContentBody from './ContentBody.astro';
 import PageNavigation from './PageNavigation.astro';
+import { viewTransitionId } from '../lib/sorus-design.ts';
 import { buildCategoryPath, buildPagePath, findPageNodeBySlug, isFrontPage, type PageTreeNode } from '../lib/sorus-tree.ts';
 import { isArticle, type PreviewDocument, type SiteData } from '../lib/sorus-types.ts';
 import { resolveAssetUrl, resolveFeaturedImage } from '../lib/sorus-url.ts';
@@ -17,6 +18,7 @@ const { content, site, assetOrigin, tree, draft } = Astro.props;
 const { lang, slug, title, excerpt, html, seo } = content;
 const japanese = lang === 'ja';
 const article = isArticle(content) ? content : undefined;
+const transitionName = article && !draft ? viewTransitionId(`article-${lang}`, slug) : undefined;
 const category = article?.category;
 const image = resolveFeaturedImage(content.image, assetOrigin);
 const ogImage = seo.image.path ?? seo.image.url;
@@ -32,6 +34,7 @@ const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, site && isF
   description={draft ? undefined : seo.description}
   image={!draft && ogImage ? resolveAssetUrl(ogImage, assetOrigin) : undefined}
   noindex={draft}
+  readingProgress={!!article && !draft}
 >
   <div class:list={['content-layout', { 'with-sidebar': !!(site && tree?.length) }]}>
     {site && tree && tree.length > 0 && (
@@ -41,7 +44,7 @@ const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, site && isF
         </nav>
       </aside>
     )}
-    <article class="document">
+    <article class:list={['document', { 'document--article': article, 'document--draft': draft }]}>
       {draft && <p class="draft-badge">{japanese ? '下書き' : 'Draft'}</p>}
       {ancestors.length > 0 && (
         <nav class="breadcrumbs" aria-label={japanese ? 'パンくずリスト' : 'Breadcrumbs'}>
@@ -53,7 +56,7 @@ const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, site && isF
       )}
       <header class="document-header">
         {category && <a class="category-link" href={buildCategoryPath(lang, category.slug)}>{category.name}</a>}
-        <h1>{title}</h1>
+        <h1 style={transitionName && { '--article-title-transition': transitionName }}>{title}</h1>
         {!html && excerpt && <p class="lede">{excerpt}</p>}
       </header>
       {image && <img class="document-image" {...image} decoding="async" />}

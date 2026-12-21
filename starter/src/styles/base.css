@@ -1,0 +1,133 @@
+@layer base {
+  :root {
+    color-scheme: light dark;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: clamp(1rem, .97rem + .14vi, 1.125rem);
+    line-height: 1.7;
+    scroll-padding-block-start: 6rem;
+  }
+
+  body { min-block-size: 100vh; }
+
+  :where(:lang(ja)) {
+    font-feature-settings: 'palt';
+    line-break: strict;
+  }
+
+  :where(h1, h2, h3, h4) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  h1 { font-size: clamp(2rem, 1.35rem + 3vi, 4.25rem); }
+  h2 { font-size: clamp(1.375rem, 1.12rem + 1.04vi, 2rem); }
+  h3 { font-size: clamp(1.125rem, 1.03rem + .4vi, 1.375rem); }
+  h4 { font-size: 1.1rem; }
+  p { text-wrap: pretty; }
+
+  a {
+    color: var(--accent);
+    text-decoration-thickness: .06em;
+    text-underline-offset: .22em;
+  }
+
+  a:hover { color: var(--accent-hover); }
+
+  :where(a, button, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: .24rem;
+  }
+
+  :where(code, kbd, pre, samp) {
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+  }
+
+  .lede {
+    max-inline-size: min(var(--measure), 54ch);
+    margin-block-start: 1rem;
+    color: var(--muted);
+    font-size: clamp(1rem, .93rem + .36vi, 1.25rem);
+  }
+
+  .prose {
+    max-inline-size: var(--measure);
+    overflow-wrap: anywhere;
+    line-height: 1.85;
+  }
+
+  .prose > * + * { margin-block-start: 1.25em; }
+
+  .prose :is(h1, h2, h3, h4, h5, h6):not(:first-child) { margin-block-start: 1.8em; }
+  .prose :is(h1, h2, h3, h4, h5, h6) + * { margin-block-start: .55em; }
+  .prose li + li { margin-block-start: .36em; }
+  .prose :is(ul, ol) { padding-inline-start: 1.6em; }
+
+  .prose blockquote {
+    border-inline-start: 2px solid var(--accent);
+    padding-inline-start: 1.15em;
+    color: var(--muted);
+  }
+
+  .prose blockquote > * + * { margin-block-start: .7em; }
+
+  .prose :not(pre) > code {
+    border-radius: .2em;
+    padding: .1em .27em;
+    background: var(--tint);
+    color: var(--text);
+    font-size: .9em;
+  }
+
+  .prose :is(pre, .math-display, .katex-display) { overflow-x: auto; }
+
+  .prose pre {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1em;
+    background: var(--surface);
+    font-size: .88em;
+    line-height: 1.55;
+    white-space: pre;
+  }
+
+  .prose .mermaid svg {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    margin-inline: auto;
+  }
+
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: .94em;
+  }
+
+  .prose :is(th, td) {
+    border-block-end: 1px solid var(--line);
+    padding: .48em .78em;
+    text-align: start;
+  }
+
+  .prose th { background: var(--tint); }
+  .prose img { border-radius: var(--radius); }
+
+  :where(.prose, .gallery) figcaption {
+    margin-block-start: .6em;
+    color: var(--muted);
+    font-size: .875rem;
+  }
+
+  .prose hr {
+    border: 0;
+    border-block-start: 1px solid var(--line);
+    margin-block: 2em;
+  }
+}

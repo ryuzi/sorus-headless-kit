@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "slug": "about",
+  "lang": "ja",
+  "title": "余白の資料室",
+  "excerpt": "建築と印刷物を収集する、小さな資料室です。",
+  "path": "/",
+  "published_at": "2026-12-19T09:00:00Z",
+  "updated_at": "2026-12-19T09:00:00Z",
+  "sort_order": 0,
+  "html": "",
+  "headings": [],
+  "needs": { "math": false, "mermaid": false },
+  "attachments": [],
+  "translations": [],
+  "seo": {
+    "description": "建築と印刷物を収集する、小さな資料室です。",
+    "image": { "path": "/og-image/site.png" }
+  }
+}

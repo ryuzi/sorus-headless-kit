@@ -1,0 +1,54 @@
+@layer tokens {
+  [data-design='architectural'] {
+    --canvas: oklch(.968 .012 86);
+    --surface: oklch(.986 .008 86);
+    --surface-elevated: oklch(.997 .003 86);
+    --tint: oklch(.921 .017 86);
+    --text: oklch(.228 .018 66);
+    --muted: oklch(.425 .024 70);
+    --line: oklch(.785 .024 78);
+    --accent: oklch(.355 .074 247);
+    --accent-hover: oklch(.28 .065 247);
+    --on-accent: oklch(.986 .008 86);
+    --font-display: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --radius: 0;
+    --width: 76rem;
+    --measure: 42rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='architectural'] {
+      --canvas: oklch(.18 .014 247);
+      --surface: oklch(.215 .014 247);
+      --surface-elevated: oklch(.25 .014 247);
+      --tint: oklch(.28 .021 247);
+      --text: oklch(.94 .014 86);
+      --muted: oklch(.72 .024 85);
+      --line: oklch(.405 .026 247);
+      --accent: oklch(.79 .074 234);
+      --accent-hover: oklch(.865 .046 234);
+      --on-accent: oklch(.18 .014 247);
+    }
+  }
+}
+
+@layer design {
+  [data-design='architectural'] .hero--typographic {
+    border-block: 1px solid var(--line);
+  }
+
+  [data-design='architectural'] .hero--typographic h1 {
+    max-inline-size: 15ch;
+    font-size: clamp(2.6rem, 1.2rem + 5.75vi, 6.75rem);
+    letter-spacing: -.045em;
+  }
+
+  [data-design='architectural'] .hero--typographic h1:lang(ja) { max-inline-size: 13em; }
+
+  [data-design='architectural'] .section-heading a {
+    font-family: var(--font-mono);
+    font-size: .875rem;
+  }
+}

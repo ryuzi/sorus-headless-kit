@@ -1,0 +1,19 @@
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body, h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+
+  :where(img, video, canvas) {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  :where(button, input, select, textarea) { font: inherit; }
+
+  :where(ul, ol)[role='list'] {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}

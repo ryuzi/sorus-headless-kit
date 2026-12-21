@@ -18,8 +18,7 @@ const pages = pageItems.filter((page) => page.lang === lang);
 const articles = articleItems.filter((article) => article.lang === lang);
 const title = front?.title ?? site.languages.find((entry) => entry.lang === lang)?.name ?? site.site.name;
 const description = front?.seo.description || site.site.description;
-const siteImage = front?.seo.image ?? site.site.image;
-const image = siteImage.path ?? siteImage.url;
+const image = front?.seo.image.path ?? front?.seo.image.url ?? site.site.image.path ?? site.site.image.url;
 ---
 <BaseLayout {lang} {site} {title} {description} image={image && resolveAssetUrl(image, assetOrigin)}>
   <FrontSections {site} {lang} {front} {pages} {articles} {assetOrigin} />

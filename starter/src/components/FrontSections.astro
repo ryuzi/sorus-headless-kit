@@ -24,6 +24,7 @@ const lede = front?.html ? undefined : front?.excerpt || site.site.description;
 const sections: FrontSection[] = site.front.sections.length
   ? site.front.sections
   : [{ type: 'article_list' }];
+const firstArticleList = sections.findIndex((section) => section.type === 'article_list');
 const pageBySlug = new Map(pages.map((page) => [page.slug, page]));
 const pageHref = (page: PageItem) => buildPagePath(lang, page.slug, isFrontPage(site, lang, page.slug));
 const externalRel = (url: string) => /^https?:\/\//i.test(url) ? 'noopener noreferrer' : undefined;
@@ -34,8 +35,8 @@ const galleryImages = [...new Map(
   [...articles, ...pages].flatMap(({ image }) => image ? [[image.src, image] as const] : []),
 ).values()].map((image) => resolveFeaturedImage(image, assetOrigin)!);
 ---
-<header class:list={['hero', { 'hero-with-image': heroImage }]}>
-  <div>
+<header class:list={['hero', { 'hero-with-image': heroImage, 'hero--typographic': !heroImage }]}>
+  <div class="hero-copy">
     <h1>{title}</h1>
     {lede && <p class="lede">{lede}</p>}
     {hero && (
@@ -52,11 +53,11 @@ const galleryImages = [...new Map(
     <ContentBody content={front} {site} {assetOrigin} />
   </article>
 )}
-{sections.map((section) => {
+{sections.map((section, sectionIndex) => {
   if (section.type === 'cards') {
     const cards = (section.pages ?? []).flatMap((slug) => pageBySlug.get(slug) ?? []);
     return cards.length > 0 && (
-      <section class="front-section">
+      <section class="front-section reveal-in">
         <h2>{section.title || (japanese ? '固定ページ' : 'Pages')}</h2>
         <div class="card-grid">
           {cards.map((page) => <ArticleCard item={page} href={pageHref(page)} {assetOrigin} />)}
@@ -67,7 +68,7 @@ const galleryImages = [...new Map(
   if (section.type === 'gallery') {
     const images = galleryImages.slice(0, section.limit || 6);
     return images.length > 0 && (
-      <section class="front-section">
+      <section class="front-section reveal-in">
         <div class="section-heading">
           <h2>{section.title || (japanese ? 'ギャラリー' : 'Gallery')}</h2>
           {section.link_url && <a href={section.link_url} rel={externalRel(section.link_url)}>{section.link_label || section.link_url}</a>}
@@ -85,14 +86,14 @@ const galleryImages = [...new Map(
   }
   if (section.type === 'article_list' && articles.length > 0) {
     return (
-      <section class="front-section">
+      <section class="front-section reveal-in">
         <div class="section-heading">
           <h2>{section.title || (japanese ? '最新の記事' : 'Recent articles')}</h2>
           <a href={articleIndex}>{articlesLabel}</a>
         </div>
         <div class="card-grid">
           {articles.slice(0, section.limit || 6).map((article) => (
-            <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} />
+            <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} transition={sectionIndex === firstArticleList} />
           ))}
         </div>
       </section>

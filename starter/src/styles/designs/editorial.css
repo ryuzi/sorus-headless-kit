@@ -1,0 +1,59 @@
+@layer tokens {
+  [data-design='editorial'] {
+    --canvas: oklch(.968 .017 76);
+    --surface: oklch(.985 .012 76);
+    --surface-elevated: oklch(.995 .005 76);
+    --tint: oklch(.923 .033 75);
+    --text: oklch(.245 .034 48);
+    --muted: oklch(.424 .037 48);
+    --line: oklch(.786 .046 67);
+    --accent: oklch(.425 .137 32);
+    --accent-hover: oklch(.34 .114 32);
+    --on-accent: oklch(.99 .006 83);
+    --font-display: 'Cormorant Garamond', 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    --font-body: 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
+    --font-mono: ui-monospace, monospace;
+    --radius: 0;
+    --width: 72rem;
+    --measure: 40rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='editorial'] {
+      --canvas: oklch(.185 .024 51);
+      --surface: oklch(.223 .024 51);
+      --surface-elevated: oklch(.255 .025 51);
+      --tint: oklch(.29 .033 51);
+      --text: oklch(.946 .021 78);
+      --muted: oklch(.735 .034 74);
+      --line: oklch(.414 .037 51);
+      --accent: oklch(.78 .106 43);
+      --accent-hover: oklch(.87 .072 53);
+      --on-accent: oklch(.185 .024 51);
+    }
+  }
+}
+
+@layer design {
+  [data-design='editorial'] :is(h1, h2, h3, h4, .site-brand) { font-weight: 600; }
+
+  [data-design='editorial'] .hero--typographic {
+    border-block: 1px solid var(--line);
+    text-align: center;
+  }
+
+  [data-design='editorial'] .hero--typographic :is(h1, .lede) { margin-inline: auto; }
+
+  [data-design='editorial'] .hero--typographic h1 {
+    font-size: clamp(2.8rem, 1.4rem + 5.5vi, 6.25rem);
+  }
+
+  [data-design='editorial'] .hero--typographic .hero-actions { justify-content: center; }
+
+  [data-design='editorial'] .editorial-spine:lang(ja) {
+    writing-mode: vertical-rl;
+    padding-inline: .35rem;
+    border-inline-start: 1px solid var(--line);
+    font-family: var(--font-display);
+  }
+}
