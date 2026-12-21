@@ -30,9 +30,9 @@
       --text: oklch(.942 .013 87);
       --muted: oklch(.732 .019 85);
       --line: oklch(.407 .025 248);
-      --accent: oklch(.821 .068 230);
-      --accent-hover: oklch(.891 .045 230);
-      --on-accent: oklch(.183 .018 248);
+      --accent: oklch(.72 .135 252);
+      --accent-hover: oklch(.81 .105 252);
+      --on-accent: oklch(.15 .02 252);
     }
   }
 }
@@ -103,10 +103,18 @@
     font-size: clamp(2.8rem, 1.4rem + 6vw, 6.8rem);
     line-height: 1.04;
     letter-spacing: -.045em;
-    text-wrap: initial;
   }
 
-  [data-design='architectural'] .hero h1:lang(ja) { max-inline-size: 12em; }
+  [data-design='architectural'] :is(.hero h1, .listing-header h1, .document-header h1):lang(ja) {
+    word-break: auto-phrase;
+  }
+
+  [data-design='architectural'] .hero h1:lang(ja) {
+    max-inline-size: 14em;
+    font-size: clamp(2.25rem, 1.15rem + 4.4vw, 5.2rem);
+    line-height: 1.14;
+    letter-spacing: -.03em;
+  }
 
   [data-design='architectural'] .hero-with-image h1 {
     font-size: clamp(2.6rem, 1.25rem + 4.25vi, 5.75rem);
@@ -128,6 +136,14 @@
   [data-design='architectural'] .hero-actions .button {
     max-inline-size: 100%;
     border-radius: 0;
+    padding: .75em 1.4em;
+    letter-spacing: .04em;
+  }
+
+  [data-design='architectural'] .hero-actions .button:hover { border-color: var(--accent-hover); }
+
+  [data-design='architectural'] .hero-actions .button:focus-visible {
+    outline-offset: .25rem;
   }
 
   [data-design='architectural'] :is(.front-section > h2, .section-heading h2, .content-section h2) {
@@ -143,7 +159,6 @@
     font-size: clamp(2.35rem, 1.45rem + 3.7vi, 5rem);
     line-height: 1.09;
     letter-spacing: -.045em;
-    text-wrap: initial;
   }
 
   [data-design='architectural'] :is(.card-grid, .gallery:not(.gallery-masonry)) {
@@ -175,7 +190,6 @@
   [data-design='architectural'] .card-title {
     font-size: clamp(1.2rem, 1.05rem + .7vi, 1.65rem);
     letter-spacing: -.027em;
-    text-wrap: initial;
   }
 
   [data-design='architectural'] .card time {
