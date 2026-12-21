@@ -14,6 +14,7 @@ const pairs = [
   ['--muted', '--canvas'],
   ['--muted', '--surface'],
   ['--accent', '--canvas'],
+  ['--accent', '--surface'],
   ['--on-accent', '--accent'],
 ];
 const tokens = new Set(pairs.flat());
@@ -183,7 +184,6 @@ function auditStylesheet(source, file, preset) {
   const issues = [];
   const light = new Map();
   const dark = new Map();
-  let hasLayer = false;
   let hasDarkTokens = false;
 
   function visit(items, context) {
@@ -192,14 +192,17 @@ function auditStylesheet(source, file, preset) {
       const atRule = /^@([a-z-]+)\b\s*([\s\S]*)$/i.exec(head);
       const rule = atRule?.[1].toLowerCase();
       const condition = atRule?.[2];
-      if (rule === 'layer') hasLayer = true;
       if (rule === 'view-transition' && !context.motion) {
         issues.push(`${location} @view-transition requires @media (prefers-reduced-motion: no-preference)`);
       }
       if (children) {
+        if (!context.layered && (!rule || /^(?:-[a-z]+-)?keyframes$/.test(rule))) {
+          issues.push(`${location} ${head} must be inside @layer`);
+        }
         const media = rule === 'media' ? condition : '';
         const supports = rule === 'supports' ? condition : '';
         visit(children, {
+          layered: Boolean(context.layered || rule === 'layer'),
           inRule: atRule ? context.inRule : true,
           palette: atRule ? context.palette : Boolean(preset && isPaletteSelector(head, preset, context)),
           darkOnly: context.darkOnly || requiresFeature(media, /^prefers-color-scheme\s*:\s*dark$/i),
@@ -215,6 +218,7 @@ function auditStylesheet(source, file, preset) {
       const [, name, rawValue] = declaration;
       const value = rawValue.replace(important, '').trim();
       const property = name.toLowerCase();
+      if (!context.layered) issues.push(`${location} ${name} must be inside @layer`);
       if (property === 'animation-timeline' && !(context.motion && context.timeline)) {
         issues.push(`${location} animation-timeline requires both @supports (animation-timeline: …) and @media (prefers-reduced-motion: no-preference)`);
       }
@@ -236,7 +240,6 @@ function auditStylesheet(source, file, preset) {
 
   visit(parseCss(source), {});
   if (preset) {
-    if (!hasLayer) issues.push(`${file} Missing @layer`);
     if (!hasDarkTokens) issues.push(`${file} [dark] Missing palette overrides in @media (prefers-color-scheme: dark)`);
     auditContrast(file, 'light', light, issues);
     auditContrast(file, 'dark', dark, issues);
@@ -329,6 +332,9 @@ function selfTest() {
 
   const file = 'synthetic.css';
   const palette = `
+    @charset "UTF-8";
+    @import "other.css" layer(base);
+    @layer base, tokens, motion;
     @layer tokens {
       :root {
         &[data-design="architectural"] {
@@ -350,35 +356,58 @@ function selfTest() {
         }
       }
     }
-    @media screen and (prefers-reduced-motion: no-preference) {
-      @view-transition { navigation: auto }
-      @supports ((animation-timeline: scroll()) and (display: grid)) {
-        .example { animation-timeline: scroll() }
+    @layer motion {
+      @media screen and (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto }
+        @supports ((animation-timeline: scroll()) and (display: grid)) {
+          .example { animation-timeline: scroll() }
+        }
       }
+      /* @view-transition { navigation: auto; } */
+      .example { content: "}; animation-timeline: scroll(); /*"; }
     }
-    /* @view-transition { navigation: auto; } */
-    .example { content: "}; animation-timeline: scroll(); /*"; }
   `;
   check(auditStylesheet(palette, file, 'architectural').length === 0, 'nested light/dark palettes and guarded motion');
   const lowContrast = auditStylesheet(palette.replace('#aaa', '#111'), file, 'architectural');
   check(lowContrast.length === 2 && lowContrast.every((issue) => issue.includes('[dark] --muted on')), 'dark contrast diagnostics');
+  const accentContrast = auditStylesheet(palette
+    .replace('--surface: #ffffff', '--surface: #f5f5f5')
+    .replace('--muted: #767676', '--muted: #123')
+    .replace('--accent: #123', '--accent: #767676')
+    .replace('--surface: #000', '--surface: #111')
+    .replace('--accent: oklch(90% 0 0)', '--accent: #767676'), file, 'architectural');
+  check(accentContrast.length === 2 && ['light', 'dark'].every((mode) =>
+    accentContrast.some((issue) => issue.includes(`[${mode}] --accent on --surface`))), 'accent contrast on light and dark surfaces');
+
+  const layerViolations = auditStylesheet(`
+    @layer base { .layered { color: red } }
+    .unlayered {}
+    @media (width > 0px) { .nested-unlayered {} }
+    @keyframes unlayered {}
+    color: red;
+  `, file);
+  check(layerViolations.length === 4 &&
+    layerViolations.every((issue) => issue.endsWith('must be inside @layer')), 'unlayered rules, keyframes and declarations');
+
   const violations = auditStylesheet(`
-    @media (prefers-reduced-motion: no-preference), screen {
-      @view-transition { navigation: auto }
-    }
-    @supports (animation-timeline: scroll()) {
-      .missing-motion { animation-timeline: scroll() }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      @supports (display: grid) or (animation-timeline: scroll()) {
-        .missing-support { animation-timeline: scroll() }
+    @layer motion {
+      @media (prefers-reduced-motion: no-preference), screen {
+        @view-transition { navigation: auto }
       }
+      @supports (animation-timeline: scroll()) {
+        .missing-motion { animation-timeline: scroll() }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @supports (display: grid) or (animation-timeline: scroll()) {
+          .missing-support { animation-timeline: scroll() }
+        }
+      }
+      *, *::before { animation-duration: 1s, 0.01ms !important }
+      *::after { animation-duration: .001ms; }
     }
-    *, *::before { animation-duration: 1s, 0.01ms !important }
-    *::after { animation-duration: .001ms; }
   `, file);
   check(violations.length === 5, 'motion, feature support and duration violations');
-  check(violations[0].startsWith(`${file}:3 @view-transition`), 'motion diagnostic has the opening line');
+  check(violations[0].startsWith(`${file}:4 @view-transition`), 'motion diagnostic has the opening line');
   check(violations.filter((issue) => issue.includes('animation-timeline requires')).length === 2, 'both timeline guards are required');
   check(violations.filter((issue) => issue.includes('near-zero animation-duration')).length === 2, 'near-zero duration diagnostics');
   console.log('PASS visual audit self-test');

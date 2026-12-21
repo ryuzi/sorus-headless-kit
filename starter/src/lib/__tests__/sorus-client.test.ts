@@ -6,12 +6,21 @@ import type { RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
-import { createSorusClient } from '../sorus-client.ts';
+import { createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
 
 const fixtures = new URL('../../../../fixtures/sample-site/', import.meta.url);
+
+function useFixtureSet(t: TestContext, fixtureSet: ReturnType<typeof resolveFixtureSet>) {
+  const previous = process.env.SORUS_FIXTURE_SET;
+  process.env.SORUS_FIXTURE_SET = fixtureSet;
+  t.after(() => {
+    if (previous === undefined) delete process.env.SORUS_FIXTURE_SET;
+    else process.env.SORUS_FIXTURE_SET = previous;
+  });
+}
 
 async function serve(t: TestContext, handler: RequestListener): Promise<string> {
   const server = createServer(handler);
@@ -22,7 +31,16 @@ async function serve(t: TestContext, handler: RequestListener): Promise<string> 
   return 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
 }
 
-test('fixture client reads all schema 1 documents with paired details and local assets', async () => {
+test('resolveFixtureSet defaults to sample-site and accepts only known fixture sets', () => {
+  assert.equal(resolveFixtureSet(), 'sample-site');
+  assert.equal(resolveFixtureSet(''), 'sample-site');
+  assert.equal(resolveFixtureSet('sample-site'), 'sample-site');
+  assert.equal(resolveFixtureSet('minimal-site'), 'minimal-site');
+  assert.throws(() => resolveFixtureSet('unknown-site'), /SORUS_FIXTURE_SET must be sample-site or minimal-site/);
+});
+
+test('fixture client reads all schema 1 documents with paired details and local assets', async (t) => {
+  useFixtureSet(t, 'sample-site');
   const client = createSorusClient({ useFixtures: true, dataUrl: 'https://unused.example.test' });
   assert.equal(client.isFixtureMode(), true);
   assert.equal(client.getDataOrigin(), '');
@@ -71,6 +89,27 @@ test('fixture client reads all schema 1 documents with paired details and local 
     for (const path of paths) if (path) assert.ok((await stat(new URL('.' + path, fixtures))).size);
   }
   await assert.rejects(client.getPage('../site'), /one URL segment/);
+});
+
+test('fixture client reads a Japanese-only minimal site with no articles', async (t) => {
+  useFixtureSet(t, 'minimal-site');
+  const client = createSorusClient({ useFixtures: true });
+  const [site, articles, pages] = await Promise.all([client.getSite(), client.getArticles(), client.getPages()]);
+  assert.equal(site.schema, 1);
+  assert.deepEqual(site.languages.map(({ lang }) => lang), ['ja']);
+  assert.deepEqual(articles, { schema: 1, items: [] });
+  assert.equal(pages.schema, 1);
+  assert.deepEqual(pages.items.map(({ slug }) => slug), ['about', 'contact']);
+
+  const details = await Promise.all(pages.items.map(({ slug }) => client.getPage(slug)));
+  assert.deepEqual(details.map(({ schema, slug, lang, title, path }) => ({ schema, slug, lang, title, path })),
+    pages.items.map(({ slug, lang, title, path }) => ({ schema: 1, slug, lang, title, path })));
+
+  const imagePath = site.site.image.path;
+  assert.ok(imagePath?.startsWith('/og-image/'));
+  const minimalFixtures = new URL('../minimal-site/', fixtures);
+  const image = await stat(new URL('.' + imagePath, minimalFixtures));
+  assert.ok(image.isFile() && image.size > 0);
 });
 
 test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', async (t) => {

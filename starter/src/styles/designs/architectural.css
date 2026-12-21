@@ -105,10 +105,6 @@
     letter-spacing: -.045em;
   }
 
-  [data-design='architectural'] :is(.hero h1, .listing-header h1, .document-header h1):lang(ja) {
-    word-break: auto-phrase;
-  }
-
   [data-design='architectural'] .hero h1:lang(ja) {
     max-inline-size: 14em;
     font-size: clamp(2.25rem, 1.15rem + 4.4vw, 5.2rem);

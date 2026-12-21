@@ -287,6 +287,11 @@
     }
 
     .card-content > :is(.category-link, .card-title, p) { margin-block-end: .35rem; }
+
+    .card-grid:has(> .card--with-image) > .card:not(.card--with-image) > .card-content {
+      grid-row: 1 / -1;
+      grid-template-rows: auto auto 1fr auto;
+    }
   }
 
   @container cards (max-width: 25rem) {
