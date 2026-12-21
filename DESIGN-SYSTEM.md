@@ -39,7 +39,7 @@
 | `--accent-hover` | `oklch(.287 .069 247)` | `oklch(.81 .105 252)` | `oklch(.36 .12 32)` | `oklch(.874 .079 61)` | `oklch(.35 .115 158)` | `oklch(.90 .13 144)` |
 | `--on-accent` | `oklch(.988 .006 88)` | `oklch(.15 .02 252)` | `oklch(.991 .01 85)` | `oklch(.19 .026 54)` | `oklch(.99 .004 155)` | `oklch(.138 .008 160)` |
 
-3プリセットの Light / Dark とも、監査対象の組み合わせは WCAG AA の通常サイズの文字に必要な 4.5:1 以上です。対象は `--text` と `--muted` をそれぞれ `--canvas`・`--surface` に載せたとき、`--accent` を `--canvas` に載せたとき、`--on-accent` を `--accent` に載せたときです。 [監査の組み合わせ](tools/visual-audit.mjs)
+3プリセットの Light / Dark とも、監査対象の組み合わせは WCAG AA の通常サイズの文字に必要な 4.5:1 以上です。対象は `--text` と `--muted` をそれぞれ `--canvas`・`--surface` に載せたとき、`--accent` を `--canvas`・`--surface` に載せたとき、`--on-accent` を `--accent` に載せたときです。 [監査の組み合わせ](tools/visual-audit.mjs)
 
 ## モダン CSS の使いどころ
 
