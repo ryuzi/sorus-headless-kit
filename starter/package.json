@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:editorial": "node scripts/dev-preset.mjs --design editorial",
+    "dev:kinetic": "node scripts/dev-preset.mjs --design kinetic",
+    "dev:minimal": "node scripts/dev-preset.mjs --fixture minimal-site",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

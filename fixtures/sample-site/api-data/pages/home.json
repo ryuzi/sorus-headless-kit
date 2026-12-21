@@ -8,11 +8,11 @@
   "published_at": "2026-12-16T09:00:00Z",
   "updated_at": "2026-12-16T09:00:00Z",
   "sort_order": 0,
-  "html": "<h2 id=\"overview\">SORUS と Astro をつなぐ</h2>\n<p>公開した記事と固定ページを、Astro で組み立てます。</p>\n",
+  "html": "<h2 id=\"overview\">このサンプルで試せること</h2>\n<p>公開 JSON の読み込み、記事一覧と固定ページのツリー表示、日本語と英語の切り替え、下書きプレビューをローカルで確認できます。</p>\n",
   "headings": [
     {
       "level": 2,
-      "text": "SORUS と Astro をつなぐ",
+      "text": "このサンプルで試せること",
       "id": "overview"
     }
   ],

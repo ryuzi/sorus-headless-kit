@@ -31,6 +31,26 @@ export function getDesignMeta(preset: DesignPreset) {
   return designMeta[preset];
 }
 
+const headingEntities: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+};
+
+export function stripLeadingDuplicateHeading(html: string, title: string): string {
+  const heading = /^\s*<h([1-6])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/i.exec(html);
+  if (!heading) return html;
+
+  const text = heading[2].replace(/<[^>]*>/g, '').replace(
+    /&(?:amp|lt|gt|quot|#39);/g,
+    (entity) => headingEntities[entity],
+  );
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  return normalize(text) === normalize(title) ? html.slice(heading[0].length).trimStart() : html;
+}
+
 function encodeTransitionPart(value: string): string {
   // Delimit code points to keep distinct Unicode strings and slug boundaries intact.
   return Array.from(value, (character) => character.codePointAt(0)!.toString(36)).join('_');

@@ -1,6 +1,7 @@
 ---
 import ArticleCard from './ArticleCard.astro';
 import ContentBody from './ContentBody.astro';
+import { stripLeadingDuplicateHeading } from '../lib/sorus-design.ts';
 import { buildArticlePath, buildPagePath, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
 import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
 import { resolveFeaturedImage } from '../lib/sorus-url.ts';
@@ -20,7 +21,12 @@ const articleIndex = `${getLangPrefix(lang)}/articles`;
 const language = site.languages.find((entry) => entry.lang === lang);
 const hero = site.front.sections.find((section) => section.type === 'hero');
 const title = front?.title ?? language?.name ?? site.site.name;
-const lede = front?.html ? undefined : front?.excerpt || site.site.description;
+const lede = front?.excerpt || site.site.description;
+const frontBodyHtml = front?.html ? stripLeadingDuplicateHeading(front.html, title) : '';
+// Keep links to the removed heading pointing to the title that replaced it.
+const titleId = front && frontBodyHtml !== front.html
+  ? front.html.match(/^\s*<h[1-6]\b[^>]*?\sid\s*=\s*(["'])([^"']*)\1/i)?.[2]
+  : undefined;
 const sections: FrontSection[] = site.front.sections.length
   ? site.front.sections
   : [{ type: 'article_list' }];
@@ -37,7 +43,7 @@ const galleryImages = [...new Map(
 ---
 <header class:list={['hero', { 'hero-with-image': heroImage, 'hero--typographic': !heroImage }]}>
   <div class="hero-copy">
-    <h1>{title}</h1>
+    <h1 id={titleId}>{title}</h1>
     {lede && <p class="lede">{lede}</p>}
     {hero && (
       <div class="hero-actions">
@@ -48,9 +54,9 @@ const galleryImages = [...new Map(
   </div>
   {heroImage && <img {...heroImage} decoding="async" />}
 </header>
-{front && (front.html || front.translations.length > 0 || front.attachments.length > 0) && (
+{front && (frontBodyHtml || front.translations.length > 0 || front.attachments.length > 0) && (
   <article class="front-body">
-    <ContentBody content={front} {site} {assetOrigin} />
+    <ContentBody content={{ ...front, html: frontBodyHtml }} {site} {assetOrigin} />
   </article>
 )}
 {sections.map((section, sectionIndex) => {

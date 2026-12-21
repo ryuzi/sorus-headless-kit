@@ -42,21 +42,17 @@ npm run dev
 
 ## デザインを選ぶ（3つのプリセット）
 
-`starter/` で好みのコマンドを1行実行し、ブラウザで開きます。以下は Bash の例です。起動中なら開発サーバーを止めてから実行します。
+開発サーバーを起動中なら停止し、`starter/` でコマンドを1行実行します。Windows、macOS、Linux で同じコマンドを使えます。
 
 | プリセット | 見た目 | 起動コマンド |
 | :--- | :--- | :--- |
-| `architectural`（既定） | 方眼とコバルトを使った建築ギャラリー風 | `SORUS_DESIGN=architectural npm run dev` |
-| `editorial` | 明朝体、和紙の紙目、二重罫線を使った文芸誌風 | `SORUS_DESIGN=editorial npm run dev` |
-| `kinetic` | 大きな見出しと翡翠色を使ったデジタルスタジオ風 | `SORUS_DESIGN=kinetic npm run dev` |
+| `architectural`（既定） | 方眼とコバルトを使った建築ギャラリー風 | `npm run dev` |
+| `editorial` | 明朝体、和紙の紙目、二重罫線を使った文芸誌風 | `npm run dev:editorial` |
+| `kinetic` | 大きな見出しと翡翠色を使ったデジタルスタジオ風 | `npm run dev:kinetic` |
 
-記事0件・写真なしのサイトを試すには、`starter/` で次の1行を実行します。プリセット名は好みのものに替えられます。
+記事0件・写真なしのサンプルは `npm run dev:minimal` で試せます。起動後は [http://localhost:4321/](http://localhost:4321/) を開きます。
 
-```sh
-SORUS_DESIGN=editorial SORUS_USE_FIXTURES=1 SORUS_FIXTURE_SET=minimal-site npm run dev
-```
-
-PowerShell などでは、上の変数を `starter/.env` に1行ずつ書いて `npm run dev` を実行できます。公開時の `SORUS_DESIGN` は `starter/.env` またはホスティングのビルド時の環境変数で設定します。 [デザインシステム](DESIGN-SYSTEM.md)
+プリセットを継続して使う場合や公開時は、`starter/.env` またはホスティングのビルド時の環境変数に `SORUS_DESIGN` を設定します。 [デザインシステム](DESIGN-SYSTEM.md)
 
 ## 本番公開
 
@@ -164,6 +160,9 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | コマンド | 実行場所 | 内容 |
 | :--- | :--- | :--- |
 | `npm run dev` | `starter/` | 開発サーバーを起動（既定ポート `4321`） |
+| `npm run dev:editorial` | `starter/` | `editorial` で開発サーバーを起動 |
+| `npm run dev:kinetic` | `starter/` | `kinetic` で開発サーバーを起動 |
+| `npm run dev:minimal` | `starter/` | 記事0件・写真なしのサンプルで開発サーバーを起動 |
 | `npm run build` | `starter/` | `dist/` に静的サイトを出力 |
 | `npm run preview` | `starter/` | ビルド済みの静的サイトをローカルで確認 |
 | `npm run check` | `starter/` | `astro check` で Astro と TypeScript の型を検査 |

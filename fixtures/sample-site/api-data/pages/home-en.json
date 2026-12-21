@@ -8,11 +8,11 @@
   "published_at": "2026-12-16T09:00:00Z",
   "updated_at": "2026-12-16T09:00:00Z",
   "sort_order": 0,
-  "html": "<h2 id=\"overview\">Connect SORUS and Astro</h2>\n<p>Build an Astro site with published articles and pages.</p>\n",
+  "html": "<h2 id=\"overview\">What this sample covers</h2>\n<p>Inspect published JSON loading, page trees, bilingual routes, and local draft previews without external services.</p>\n",
   "headings": [
     {
       "level": 2,
-      "text": "Connect SORUS and Astro",
+      "text": "What this sample covers",
       "id": "overview"
     }
   ],
@@ -30,7 +30,7 @@
     }
   ],
   "seo": {
-    "description": "SORUS の公開データから Astro の静的サイトを組み立てるサンプルです。",
+    "description": "Sample Astro static site built from SORUS headless public data.",
     "image": {
       "path": "/og-image/site.png"
     }
