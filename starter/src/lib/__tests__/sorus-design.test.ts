@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DESIGN_PRESETS, getDesignMeta, getDesignPreset, viewTransitionId } from '../sorus-design.ts';
+import { DESIGN_PRESETS, getDesignMeta, getDesignPreset, stripLeadingDuplicateHeading, viewTransitionId } from '../sorus-design.ts';
 
 test('resolves supported design presets and defaults', () => {
   const previous = process.env.SORUS_DESIGN;
@@ -42,4 +42,25 @@ test('generates stable CSS identifiers without losing Japanese slug distinctions
   assert.notEqual(viewTransitionId('article-ja', 'a-b'), viewTransitionId('article-ja-a', 'b'));
   assert.notEqual(viewTransitionId('article', 'a/b'), viewTransitionId('article', 'a%2Fb'));
   assert.match(viewTransitionId('稿 #', '🗺️ /「見本」'), /^[a-zA-Z][a-zA-Z0-9_-]+$/);
+});
+
+test('removes a matching leading home heading', () => {
+  assert.equal(stripLeadingDuplicateHeading(
+    ' \n<h2 id="overview"> SORUS  と\n Astro をつなぐ </h2>\n  <p>本文</p>\n',
+    'SORUS と Astro をつなぐ',
+  ), '<p>本文</p>\n');
+  assert.equal(stripLeadingDuplicateHeading(
+    '<h1> Connect <em>SORUS</em> &amp; &lt;Astro&gt; &quot;today&#39;s guide&quot; </h1>\n',
+    `  connect sorus & <astro> "today's guide" `,
+  ), '');
+});
+
+test('preserves HTML when only a later heading matches or no heading matches', () => {
+  for (const html of [
+    '  <h2 id="overview">Details</h2>\n<h2>Welcome</h2>',
+    '  <p>Welcome</p>\n',
+    '<p>Intro</p>\n<h1>Welcome</h1>',
+  ]) {
+    assert.equal(stripLeadingDuplicateHeading(html, 'Welcome'), html);
+  }
 });

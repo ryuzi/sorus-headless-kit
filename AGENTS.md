@@ -35,6 +35,8 @@
 | コマンド | 実行場所 | 確認する内容 |
 | :--- | :--- | :--- |
 | `npm run dev` | `starter/` | 開発サーバー（既定ポート `4321`）と画面の確認 |
+| `npm run dev:editorial`、`npm run dev:kinetic` | `starter/` | 各プリセットで開発サーバーを起動 |
+| `npm run dev:minimal` | `starter/` | `minimal-site` で開発サーバーを起動 |
 | `npm run build` | `starter/` | 静的サイトを `dist/` に生成 |
 | `npm run preview` | `starter/` | 生成済みの静的サイトを確認 |
 | `npm run check` | `starter/` | Astro と TypeScript の型検査 |

@@ -62,7 +62,7 @@
 
   [data-design='architectural'] .site-brand { letter-spacing: -.028em; }
 
-  [data-design='architectural'] :is(.site-brand, .header-nav a)[aria-current='page'] {
+  [data-design='architectural'] .header-nav a[aria-current='page'] {
     border-block-end-color: var(--accent);
     color: var(--accent);
     text-decoration: none;
