@@ -24,6 +24,8 @@
     text-wrap: balance;
   }
 
+  :where(h1, h2, h3, h4):lang(ja) { word-break: auto-phrase; }
+
   h1 { font-size: clamp(2rem, 1.35rem + 3vi, 4.25rem); }
   h2 { font-size: clamp(1.375rem, 1.12rem + 1.04vi, 2rem); }
   h3 { font-size: clamp(1.125rem, 1.03rem + .4vi, 1.375rem); }

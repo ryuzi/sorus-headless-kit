@@ -21,15 +21,17 @@
         animation-timeline: scroll(root block);
       }
 
+      @keyframes reading-progress {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+    }
+
+    @supports (animation-timeline: view()) {
       .reveal-in {
         animation: reveal-in linear both;
         animation-timeline: view(block);
         animation-range: entry 0% entry 85%;
-      }
-
-      @keyframes reading-progress {
-        from { transform: scaleX(0); }
-        to { transform: scaleX(1); }
       }
 
       @keyframes reveal-in {
