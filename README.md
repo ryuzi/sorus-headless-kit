@@ -40,6 +40,24 @@ npm run dev
 
 3. `starter/` で `npm run dev` を起動し直し、記事と画像が切り替わることを確認します。
 
+## デザインを選ぶ（3つのプリセット）
+
+`starter/` で好みのコマンドを1行実行し、ブラウザで開きます。以下は Bash の例です。起動中なら開発サーバーを止めてから実行します。
+
+| プリセット | 見た目 | 起動コマンド |
+| :--- | :--- | :--- |
+| `architectural`（既定） | 方眼とコバルトを使った建築ギャラリー風 | `SORUS_DESIGN=architectural npm run dev` |
+| `editorial` | 明朝体、和紙の紙目、二重罫線を使った文芸誌風 | `SORUS_DESIGN=editorial npm run dev` |
+| `kinetic` | 大きな見出しと翡翠色を使ったデジタルスタジオ風 | `SORUS_DESIGN=kinetic npm run dev` |
+
+記事0件・写真なしのサイトを試すには、`starter/` で次の1行を実行します。プリセット名は好みのものに替えられます。
+
+```sh
+SORUS_DESIGN=editorial SORUS_USE_FIXTURES=1 SORUS_FIXTURE_SET=minimal-site npm run dev
+```
+
+PowerShell などでは、上の変数を `starter/.env` に1行ずつ書いて `npm run dev` を実行できます。公開時の `SORUS_DESIGN` は `starter/.env` またはホスティングのビルド時の環境変数で設定します。 [デザインシステム](DESIGN-SYSTEM.md)
+
 ## 本番公開
 
 ### 1. データの置き場を用意する
@@ -130,11 +148,16 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | `starter/src/lib/sorus-url.ts` | アセット URL・本文 HTML のパス解決とプレビュー URL の検証 |
 | `starter/src/lib/sorus-tree.ts` | 固定ページの親子ツリーとフラットな URL（`/<slug>`、`/en/<slug>`） |
 | `starter/src/lib/sorus-client.ts` | 公開データと下書きプレビュー JSON の取得 |
+| `starter/src/lib/sorus-design.ts` | プリセットの選択と Web フォントの指定 |
+| `starter/src/styles/` | 共通 CSS と `designs/` にある3つのプリセット |
 | `starter/src/pages/preview.astro` | デスクトップ版から開く下書きプレビュー |
 | `fixtures/sample-site/` | サンプルの JSON、画像、添付資料 |
+| `fixtures/minimal-site/` | 記事0件・写真なしの表示を確認するサンプル |
 | `.env.example`、`starter/.env.example` | 接続先とフィクスチャの設定例 |
+| `tools/visual-audit.mjs` | 配色、モーション、プリセット別のビルドを確認する監査スクリプト |
 | [AGENTS.md](AGENTS.md) | リポジトリで作業する AI 向けのルール |
 | [ONE-SHOT.md](ONE-SHOT.md) | 独自フロントエンドを作るために生成 AI へ貼る指示文 |
+| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | 3プリセットの配色・組版、CSS の設計方針、ブラウザでの確認項目 |
 
 ## コマンド
 
@@ -146,6 +169,8 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | `npm run check` | `starter/` | `astro check` で Astro と TypeScript の型を検査 |
 | `npm test` | `starter/` | データ取得、URL 解決、親子ツリーなどの単体テスト |
 | `npm run verify:preview` | `starter/` | 下書きの描画と不正なプレビュー URL の拒否を自動確認 |
+| `npm run audit:design` | `starter/` | 文字のコントラストとモーションの条件を検査し、3プリセットを2種のサンプルでビルド |
+| `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイル、フィクスチャ、型、単体テスト、静的ビルド、下書きプレビューをまとめて確認 |
 
 ライセンスは [MIT](LICENSE) です。

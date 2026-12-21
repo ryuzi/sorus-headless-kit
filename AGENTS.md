@@ -4,11 +4,12 @@
 
 ## 構成
 
-- `README.md` は利用者の入口、`ONE-SHOT.md` はそのまま生成 AI に貼れる指示文。
-- `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。`SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。
+- `README.md` は利用者の入口、`ONE-SHOT.md` はそのまま生成 AI に貼れる指示文。`DESIGN-SYSTEM.md` は CSS の設計方針、プリセット、視覚確認の手引き。
+- `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。`SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。`SORUS_FIXTURE_SET=minimal-site` を指定すると、記事0件・表示用の写真なしの `fixtures/minimal-site/` に切り替わる。
 - `starter/src/lib/sorus-types.ts` は公開スキーマの型定義。`starter/src/lib/sorus-url.ts` はアセットとプレビューの URL を扱い、`starter/src/lib/sorus-tree.ts` は固定ページの階層を作り、`starter/src/lib/sorus-client.ts` はデータ取得を受け持つ。
+- `starter/src/lib/sorus-design.ts` は `SORUS_DESIGN` によるプリセット選択と書体設定を扱う。`starter/src/styles/` は共通の `@layer` 基盤と `designs/` の3プリセット（`architectural`・`editorial`・`kinetic`）を持つ。
 - `starter/src/pages/preview.astro` はデスクトップ版の下書きプレビュー。公開サイトは Astro の `output: 'static'` を維持する。
-- `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。
+- `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。`tools/visual-audit.mjs` は配色・モーションガード・プリセットごとのビルドを確認する。
 
 ## 契約を守る
 
@@ -39,10 +40,13 @@
 | `npm run check` | `starter/` | Astro と TypeScript の型検査 |
 | `npm test` | `starter/` | データ取得・URL 解決・ツリー構築の単体テスト |
 | `npm run verify:preview` | `starter/` | ローカルの下書き描画と SSRF 防止の自動検証 |
+| `npm run audit:design` | `starter/` | コントラスト、モーションガード、3プリセット×2フィクスチャのビルド |
+| `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイルとフィクスチャの確認から型検査・テスト・ビルド・プレビュー検証まで |
 
 ## 完了条件
 
 - 契約、実装、フィクスチャ、利用者向け手順が一致し、文書のリンクが有効である。
 - `.navigator/verify.sh` が成功し、フィクスチャでトップ・記事一覧・英語トップ・プレビュー案内の静的ファイルが出力される。ローカル開発サーバーで下書きのタイトル・本文・画像の表示と許可外 URL の拒否を確認できる。
-- 表示に変更がある場合は、トップ、記事詳細（目次・数式・Mermaid・添付・翻訳）、固定ページ階層、下書きプレビューのうち影響する画面をブラウザで確認する。
+- スタイルやプリセットを変更した場合は、ルートから `node tools/visual-audit.mjs` を実行して成功を確認する。
+- 表示に変更がある場合は、`sample-site` と `minimal-site` の両方を実ブラウザで開く。トップ、記事詳細（目次・数式・Mermaid・添付・翻訳）、固定ページ階層、下書きプレビューのうち影響する画面を、それぞれ該当するフィクスチャで確認する。 [視覚批評チェックリスト](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
