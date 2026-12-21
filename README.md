@@ -1,12 +1,24 @@
 # SORUS ヘッドレス制作キット
 
-SORUS で記事や固定ページを書き、読者が見るサイトを自分で作るためのキットです。SORUS が公開する JSON を読み込む Astro スターターと、SORUS が手元になくても試せるサンプルデータを用意しています。生成 AI と作る場合は、[ONE-SHOT.md](ONE-SHOT.md) を丸ごとコピーしてチャットに貼り付けてください。サイトの種類、雰囲気、フレームワーク、公開先を答えるところから始められます。
+SORUS で記事を書き、公開データを使って読者向けのサイトを作るキットです。Astro の作例はサンプルデータだけでも動きます。
+
+**生成 AI と独自サイトを作るなら**、[ONE-SHOT.md](ONE-SHOT.md) を丸ごとコピーしてチャットに貼り付けるだけで始められます。
+
+```text
+SORUS で記事・固定ページを公開
+  ↓
+データの置き場（https://data.example.com）
+  ↓ JSON を読み込んでページを生成
+読者が見るサイト（https://example.com）
+```
+
+画像と添付資料は、読者のブラウザがデータの置き場から読み込みます。
 
 ## 3分クイックスタート
 
 ### サンプルデータで起動する
 
-Node.js と npm が使える環境で、このリポジトリを取得し、そのルートから実行します。
+Node.js 24 以上と npm を用意し、このリポジトリのルートで実行します。
 
 ```sh
 cd starter
@@ -14,49 +26,100 @@ npm ci
 npm run dev
 ```
 
-ブラウザで `http://localhost:4321/` を開きます。`SORUS_DATA_URL` が未設定なら `fixtures/sample-site/` を使います。接続先を設定済みでも、`SORUS_USE_FIXTURES=1` を設定すればサンプルに切り替えられます。
+ブラウザで [http://localhost:4321/](http://localhost:4321/) を開きます。`SORUS_DATA_URL` が未設定ならサンプルが表示されます。接続先を設定済みの場合は `SORUS_USE_FIXTURES=1` でサンプルに切り替えられます。
 
-### 手元の SORUS や公開サイトにつなぐ
+### 公開中の SORUS サイトにつなぐ
 
-1. 手元の SORUS のサイト、公開サーバー、または SORUS の静的書き出しを配信するサイトの URL を用意します。その URL の `/api-data/site.json` を開き、最上位に `"schema": 1` があることを確かめます。静的サイトの場合は `api-data/` と画像・添付資料も一緒に配信します。 [ほかのサイトやアプリで記事を使う](https://sorus.app/guide-publish-headless)
-2. `starter/.env.example` を `starter/.env` にコピーし、データ配信元のベース URL を設定します。`/api-data/` やファイル名は付けず、`SORUS_USE_FIXTURES=1` の設定があれば解除してください。
+1. データ配信元の `/api-data/site.json` を開き、最上位に `"schema": 1` があることを確認します。同じ PC で動いている SORUS にも接続できます。
+2. [starter/.env.example](starter/.env.example) を `starter/.env` にコピーし、配信元のベース URL を設定します。URL は `/api-data/` の手前までです。
 
    ```dotenv
    SORUS_DATA_URL=https://data.example.com
+   SORUS_USE_FIXTURES=0
    ```
 
-3. `starter/` で `npm run dev` を起動し直し、記事や画像が差し替わったことを確認します。公開時は、デプロイ先のビルド環境にも `SORUS_DATA_URL` を設定し、`npm run build` でできる `starter/dist/` を配信します。ビルド環境から JSON を、読者のブラウザから画像・添付資料を取得できる URL を使ってください。
+3. `starter/` で `npm run dev` を起動し直し、記事と画像が切り替わることを確認します。
 
-## SORUS 側の設定
+## 本番公開
 
-### 読者向けの表示を外部サイトに任せる
+### 1. データの置き場を用意する
 
-SORUS のヘッドレス設定画面「ほかのサイトやアプリで使う」で、自作サイトの HTTP(S) URL を「読者が見るサイト」に保存します。静的サイトは次の書き出し・反映から、公開サーバーは設定をサーバーへ反映してから切り替わります。 [外部サイトに表示を任せる](https://sorus.app/external-display)
+SORUS の公開サーバーを使うか、静的書き出しの `api-data/`、画像、添付資料をまとめて配信します。`https://data.example.com/api-data/site.json` が HTTP `200` を返し、最上位に `"schema": 1` があることを確認します。 [ほかのサイトやアプリで記事を使う](https://sorus.app/guide-publish-headless)
 
-外部表示モードでは、SORUS の読者向け HTML やフィード、サイトマップの出力・配信が止まります。JSON、公開画像、添付資料、OGP 画像は引き続き使えます。ライブ配信で停止したルートは `404` を返すため、読者には自作サイトの URL を案内します。`SORUS_DATA_URL` には引き続き `/api-data/` を配信する側のベース URL を設定します。このモードは任意で、設定が空欄なら SORUS の公開ページと自作サイトを併用できます。
+### 2. 読者向けサイトをビルドして公開する
 
-### Deploy Hook で公開後にビルドする
+Cloudflare Workers Builds または Pages に Git リポジトリを接続し、次の値でビルドします。
 
-1. 外部サイトのホストでビルドを起動する Deploy Hook を用意し、公開 IP に解決できる HTTPS URL を SORUS の「公開したら知らせる URL」に設定します。URL は保管し、リポジトリやフロントエンドに含めないでください。公開サーバーを使う場合は、設定をそのサーバーにも反映します。
-2. 保存後に「試しに送る」を使い、ホスト側で受信を確認します。この操作は PC から `event: "test"` を送ります。公開サーバーを使う場合は、公開内容を反映したときにもホストのビルド履歴を確かめます。
+| 設定欄 | 入力例 |
+| :--- | :--- |
+| Root directory | `starter`。スターターの中身を専用リポジトリのルートにコピーした場合は空欄 |
+| Build command | `npm run build` |
+| Build variables（ビルド時の環境変数） | `SORUS_DATA_URL=https://data.example.com`、`SORUS_USE_FIXTURES=0`、`NODE_VERSION=24` |
+| Pages の Build output directory | `dist` |
+| Workers Builds の Deploy command | `npx wrangler deploy`。Wrangler 設定の `assets.directory` に `./dist` を指定 |
 
-通常の通知は `Content-Type: application/json` の `POST` で、本文は `source: "sorus"`、`event: "site_updated"`、`sent_at`（UTC の RFC 3339）の3項目です。受信先は `2xx` を返します。静的サイトは内容が変わった反映と、設定済みの CDN キャッシュ削除の試行を終えてから通知します。公開サーバーは公開・更新・取り下げ、予約公開、サイト構成の反映などを、最後の変更から10秒待ってまとめて通知します。 [ヘッドレス CMS の公開契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md#deploy-hook)
+Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれていないため、リポジトリのルート（Root directory を `starter` にする場合は `starter/wrangler.jsonc`）に次の設定ファイルを追加してコミットします。`name` は Worker 名に、`compatibility_date` は利用する日付に置き換えてください。
 
-### デスクトップ版で下書きを見る
+```jsonc
+{
+  "name": "sorus-reader-site",
+  "compatibility_date": "2026-12-21",
+  "assets": {
+    "directory": "./dist"
+  }
+}
+```
 
-1. 同じ PC で `starter/` の `npm run dev` を起動します。
-2. SORUS デスクトップ版のヘッドレス設定にある「確認に使うページ」に `http://localhost:4321/preview` を保存します。別のポートで起動した場合は、実際のポートに合わせてください。この設定はその PC に保存されます。
-3. 記事または固定ページの編集画面で「公開デザインで確認」を押します。ブラウザが `/preview` を開き、編集途中の内容を表示します。
+- 公開先に `https://example.com` を割り当てます。 [Workers での Astro 静的サイト公開](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/)・[Pages のビルド設定](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+- SORUS の公開に合わせて再ビルドする場合は、ホストで本番ブランチ用の Deploy Hook を作成し、発行された HTTPS URL を控えます。 [Workers の Deploy Hooks](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/)・[Pages の Deploy Hooks](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)
 
-SORUS が `sorus_preview` クエリでループバックの `/_preview/<token>.json` を渡します。JSON の応答には CORS ヘッダーが付かないため、開発サーバーが URL を検証してからサーバー側で `GET` します。画像・添付資料は、そのプレビュー URL のオリジンを基準に読み込みます。トークンは発行から30分で失効し、期限切れの場合は編集画面から開き直せます。本番の静的ビルドでは `/preview` は検索除外付きの案内ページになります。
+### 3. SORUS の管理画面に入力する
+
+上部メニューの「設定」から「基本設定」、「公開」から「ほかのサイトやアプリで使う」を開きます。
+
+| 管理画面の入力欄 | 入力例 | 確認すること |
+| :--- | :--- | :--- |
+| 基本設定 → サイト名 | `example.com` | 読者向けのサイト名。スターターのヘッダーとページタイトルに表示 |
+| 基本設定 → 公開サイトURL | **`https://data.example.com`** | データを置く URL。外部表示中も同じ URL を使う |
+| ほかのサイトやアプリで使う → 公開したら知らせる URL | ホストが発行した Deploy Hook URL | 「試しに送る」でホストのビルドが始まることを確認して「保存」。保存後は URL が画面に表示されない |
+| 表示をすべて自分のサイトに任せる → 読者が見るサイト | **`https://example.com`** | 任意。入力すると外部表示モードが有効になる。SORUS の公開ページと併用するなら空欄 |
+| 表示をすべて自分のサイトに任せる → 確認に使うページ | **`http://localhost:4321/preview`** | 任意。この PC の開発サーバーの URL 専用。使わない場合は空欄 |
+
+公開サーバー連携では「公開サーバーへ反映する」を押します。静的サイトの外部表示は、次回の書き出し・反映で切り替わります。 [外部サイトに表示を任せる](https://sorus.app/external-display)・[Deploy Hook の契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md#deploy-hook)
+
+### 4. 公開後に3点を確認する
+
+- [ ] 外部表示モードを有効にした場合、データ側のトップ `https://data.example.com/` で SORUS のページが表示されない。ライブ配信では `404`、静的書き出しではトップの HTML が出力されず、HTTP ステータスはホストの設定による。
+- [ ] `https://data.example.com/api-data/site.json` が HTTP `200` と最上位の `"schema": 1` を返す。
+- [ ] Deploy Hook を設定した場合、SORUS で記事を公開して反映するとビルドが起動し、読者向けサイト `https://example.com/` に記事と画像が表示される。
+
+**元に戻すとき**
+
+1. 「読者が見るサイト」を空欄にして保存します。
+2. 公開サーバーへ設定を反映するか、静的サイトを書き出して反映します。
+3. 通知も止めるなら「公開したら知らせる URL」を空欄にし、「保存した URL を消す」にチェックして保存します。公開サーバー連携では設定を再度反映します。
+
+### デスクトップ版で下書きを確認する
+
+1. SORUS と同じ PC で `starter/` の `npm run dev` を起動します。
+2. 「確認に使うページ」に `http://localhost:4321/preview` を保存します。開発サーバーが別のポートを使っている場合は、そのポートを指定します。
+3. 記事または固定ページの編集画面で「公開デザインで確認」を押します。
+
+本番サイトの `/preview` には案内が表示されます。下書きの確認には同じ PC の開発サーバーを使います。
 
 ## 公開データの契約
 
-公開データは静的書き出しとライブ配信で共通の `schema: 1` です。`/api-data/` 以下に `site.json`、`articles.json`、`articles/<slug>.json`、`pages.json`、`pages/<slug>.json` があります。詳細のスラッグは URL の1セグメントとしてエンコードします。
+静的書き出しとライブ配信は共通の `schema: 1` です。
 
-ライブ配信は `GET`、`HEAD`、登録 URL の事前確認 `OPTIONS` に対応し、JSON の `Content-Type` は `application/json; charset=utf-8` です。資格情報なしの CORS 用に `Access-Control-Allow-Origin: *`、検索除外用に `X-Robots-Tag: noindex` が付きます。通常の `200` 応答には弱い `ETag` と `Cache-Control: public, s-maxage=3600, stale-while-revalidate=60` が付きます。静的書き出しでは `_headers` に Content-Type、CORS、検索除外の規則が入り、配信時の適用やキャッシュはホスト側で決まります。
+| URL | 内容 |
+| :--- | :--- |
+| `/api-data/site.json` | サイトの設定・構成 |
+| `/api-data/articles.json` | 公開記事の一覧 |
+| `/api-data/articles/<slug>.json` | 公開記事の詳細 |
+| `/api-data/pages.json` | 公開固定ページの一覧 |
+| `/api-data/pages/<slug>.json` | 公開固定ページの詳細 |
 
-JSON の型、配信ヘッダー、通知、外部表示、下書きプレビューの正本は SORUS 本体の `docs/contracts/headless-cms.md` です。このキットと食い違う場合は、正本を優先してください。 [ヘッドレス CMS の公開契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md)
+詳細 URL のスラッグは1セグメントとしてエンコードします。JSON の型、配信ヘッダー、Deploy Hook、外部表示、下書きプレビューの仕様は SORUS 本体の正本を参照してください。 [ヘッドレス CMS の公開契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md)
 
 ## 構成
 
