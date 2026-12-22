@@ -1,3 +1,9 @@
+@property --shosai-ink-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 @layer tokens {
   [data-design='shosai'] {
     --canvas: oklch(.956 .025 81);
@@ -177,6 +183,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  [data-design='shosai'] .card { border-block-start-color: var(--shosai-card-line, var(--line)); }
+
   [data-design='shosai'] .card-title {
     font-size: clamp(1.25rem, 1.05rem + .65vi, 1.65rem);
     line-height: 1.25;
@@ -204,7 +212,7 @@
     }
 
     [data-design='shosai'] .card-grid:has(> .card:nth-child(2):last-child) > .card {
-      border-block: 1px solid var(--line);
+      border-block: 1px solid var(--shosai-card-line, var(--line));
       background: var(--surface);
     }
 
@@ -226,7 +234,7 @@
       grid-row: auto;
       grid-template: auto / minmax(0, 1fr);
       margin-block-end: 1.15rem;
-      border-block: 1px solid var(--line);
+      border-block: 1px solid var(--shosai-card-line, var(--line));
       background: var(--surface);
 
       &.card--with-image { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); }
@@ -390,5 +398,93 @@
     border-inline-start-color: var(--accent);
     color: var(--accent);
     font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='shosai'] .hero-copy::before {
+      transform-origin: center;
+      animation: shosai-cover-rule 780ms var(--ease-expo) both;
+    }
+
+    [data-design='shosai'] .hero h1 { animation: shosai-cover-ink 880ms var(--ease-expo) both; }
+
+    [data-design='shosai'] .hero .lede,
+    [data-design='shosai'] .hero-actions {
+      animation: shosai-rise 700ms var(--ease-expo) 150ms both;
+    }
+
+    [data-design='shosai'] .hero-actions { animation-delay: 260ms; }
+    [data-design='shosai'] .hero-actions:focus-within { animation: none; }
+
+    [data-design='shosai'] .document--article .editorial-spine:lang(ja) {
+      animation: shosai-spine 760ms var(--ease-expo) 200ms both;
+    }
+
+    [data-design='shosai'] .card { transition: border-color 260ms var(--ease-expo); }
+
+    [data-design='shosai'] .card:is(:hover, :focus-within) {
+      --shosai-card-line: color-mix(in oklch, var(--accent) 45%, var(--line));
+    }
+
+    [data-design='shosai'] .card > img {
+      clip-path: inset(0);
+      filter: opacity(1);
+      transition: clip-path 320ms var(--ease-expo), transform 320ms var(--ease-expo),
+        filter 260ms var(--ease-expo);
+    }
+
+    [data-design='shosai'] .card:is(:hover, :focus-within) > img {
+      /* Match the crop to the zoom so the image stays within its grid area. */
+      clip-path: inset(1.923%);
+      transform: scale(1.04);
+    }
+
+    [data-design='shosai'] .card-grid:has(> .card:is(:hover, :focus-within))
+      > .card:not(:is(:hover, :focus-within)) {
+      --shosai-card-line: color-mix(in oklch, var(--line) 52%, transparent);
+      & > img { filter: opacity(.52); }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      [data-design='shosai'] .front-section { --reveal-in-timeline: none; }
+
+      [data-design='shosai'] :is(.card, .prose blockquote) {
+        animation: shosai-ink-settle linear both;
+        animation-timeline: var(--shosai-ink-timeline, view(block));
+        animation-range: entry 0% entry 48%;
+      }
+
+      /* A reader can stop midway through the scroll reveal. Keep text fully opaque. */
+      [data-design='shosai'] .card > img { opacity: var(--shosai-ink-opacity); }
+
+      [data-design='shosai'] .prose blockquote {
+        border-inline-start-color: color-mix(in oklch, var(--accent) calc(100% * var(--shosai-ink-opacity)), transparent);
+      }
+
+      @keyframes shosai-ink-settle {
+        from { --shosai-ink-opacity: .12; transform: translateY(1.25rem); }
+        to { --shosai-ink-opacity: 1; transform: none; }
+      }
+    }
+
+    @keyframes shosai-cover-rule {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes shosai-cover-ink {
+      from { opacity: 0; filter: blur(4px); transform: translateY(.65rem); }
+      to { opacity: 1; filter: blur(0); transform: none; }
+    }
+
+    @keyframes shosai-rise {
+      from { opacity: 0; transform: translateY(.55rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes shosai-spine {
+      from { opacity: 0; transform: translateY(-1rem); }
+      to { opacity: 1; transform: none; }
+    }
   }
 }
