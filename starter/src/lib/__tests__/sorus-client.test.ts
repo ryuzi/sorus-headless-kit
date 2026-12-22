@@ -186,10 +186,25 @@ test('public assets resolve against both a subpath and a site root', () => {
 test('data URL errors omit credentials, queries and fragments', () => {
   for (const dataUrl of ['https://bad host/?token=secret', 'https://bad host/#secret',
     'https://alice:secret@bad host/', 'https://alice:secret?x@example.org/', 'https://alice:secret#x@example.org/',
-    'https://alice:secret@example.org/?token=secret#secret']) {
+    'https://alice:secret@example.org/?token=secret#secret', 'https://alice:secret/', 'https://alice:secret＠example.org/']) {
     assert.throws(() => createSorusClient({ dataUrl, useFixtures: false }), (error: Error) => {
       assert.match(error.message, /SORUS_DATA_URL/);
       assert.doesNotMatch(error.message, /alice|token|secret/);
+      return true;
+    });
+  }
+});
+
+test('mistyped data URLs keep credentials out of connection errors', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
+  for (const dataUrl of ['https:/alice:secret@example.org/', 'https//alice:secret@example.org',
+    '"https://alice:secret@example.org"', "'https://alice:secret@example.org'",
+    'SORUS_DATA_URL=https://alice:secret@example.org', 'https:/alice%3Asecret%40example.org/',
+    'https:/alice:secret＠example.org/', 'https:/secret@example.org/']) {
+    const client = createSorusClient({ dataUrl, useFixtures: false });
+    await assert.rejects(client.getSite(), (error: Error) => {
+      assert.match(error.message, /api-data\/site\.json.*接続.*SORUS_DATA_URL/, dataUrl);
+      assert.doesNotMatch(decodeURIComponent(error.message), /alice|secret/, dataUrl);
       return true;
     });
   }

@@ -23,10 +23,12 @@ test('selects a sample from SORUS_SAMPLE only and defaults to kasumi', (t) => {
     process.env.SORUS_SAMPLE = sample;
     assert.equal(getDesignPreset(), sample);
   }
-  process.env.SORUS_SAMPLE = 'unknown';
+  // Longer than every slug in the catalog, so no copied sample can have this name.
+  const missing = [...SAMPLE_SLUGS, 'missing'].join('-');
+  process.env.SORUS_SAMPLE = missing;
   assert.equal(getDesignPreset(SAMPLE_SLUGS[0]), SAMPLE_SLUGS[0]);
-  assert.throws(() => getDesignPreset(), /SORUS_SAMPLE.*unknown.*Expected one of/);
-  for (const value of ['architectural', 'editorial', 'kinetic', '../samples', 'constructor', '__proto__']) {
+  assert.throws(() => getDesignPreset(), new RegExp(`SORUS_SAMPLE.*${missing}.*Expected one of`));
+  for (const value of [missing, '../samples', '__proto__', 'toString']) {
     assert.throws(() => getDesignPreset(value), /Unknown SORUS_SAMPLE value/);
   }
 });

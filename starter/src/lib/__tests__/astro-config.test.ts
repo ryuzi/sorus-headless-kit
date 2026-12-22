@@ -49,6 +49,8 @@ test('astro dev logs the selected data source and applies SORUS_SAMPLE', () => {
   for (const [dataUrl, dataSource] of [
     ['', 'サンプル（fixtures/minimal-site）'],
     ['https://data.example.test/published', 'https://data.example.test/published'],
+    ['https://alice:hunter2@example.invalid/?token=tok123', 'https://example.invalid/'],
+    ['https:/alice:hunter2@example.invalid/', 'https://https/…/'],
   ]) {
     const dev = spawnSync(process.execPath, ['--input-type=module', '--eval', start], {
       cwd: root, env: { ...env, SORUS_DATA_URL: dataUrl }, encoding: 'utf8', timeout: 60_000,
@@ -56,6 +58,7 @@ test('astro dev logs the selected data source and applies SORUS_SAMPLE', () => {
     assert.ifError(dev.error);
     assert.equal(dev.status, 0, dev.stdout + dev.stderr);
     assert.ok(dev.stdout.includes(`データ元: ${dataSource}`), dev.stdout);
+    assert.doesNotMatch(dev.stdout + dev.stderr, /alice|hunter2|tok123/);
     if (!dataUrl) assert.match(dev.stdout, /<html[^>]*data-design="shosai"/);
   }
 });

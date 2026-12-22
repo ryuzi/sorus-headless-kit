@@ -46,23 +46,36 @@ export type SorusClient = {
 
 const dataHint = 'starter/.env の SORUS_DATA_URL に /api-data/ より前の URL を指定してください（例 https://data.example.com）。';
 
-function urlForError(input: URL | string): string {
-  if (typeof input === 'string') {
-    // An unparsed password may itself contain ? or #, so look for userinfo before cutting.
-    return input.includes('@') ? '' : input.split(/[?#]/, 1)[0];
+function withScheme(dataUrl: string): string {
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(dataUrl) ? dataUrl : 'https://' + dataUrl;
+}
+
+/**
+ * The only form of a data URL that logs and errors may show. A typo can move credentials into the
+ * path or stop the URL from parsing, so any part that might hold them is left out.
+ */
+export function displayDataUrl(input: URL | string): string {
+  const url = typeof input === 'string' ? URL.parse(withScheme(input)) : input;
+  if (!url) {
+    const text = String(input).normalize('NFKC');
+    return /[@:=]/.test(text.replace(/^[a-z]+:\/\//i, '')) ? '' : text.split(/[?#]/, 1)[0];
   }
-  const url = new URL(input);
-  url.username = url.password = url.search = url.hash = '';
-  return url.href;
+  if (/[@%]/.test(url.host)) return '';
+  let path = '@';
+  try {
+    path = decodeURIComponent(url.pathname).normalize('NFKC');
+  } catch {
+    // Malformed escapes cannot be checked, so the path stays hidden.
+  }
+  return url.protocol + '//' + url.host + (/[@:=?#]/.test(path) ? '/…/' : url.pathname);
 }
 
 function readDataRoot(dataUrl: string): URL {
-  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(dataUrl) ? dataUrl : 'https://' + dataUrl;
-  const url = URL.parse(candidate);
-  if (!url) throw new Error('配信元の URL を読み取れません。' + urlForError(candidate) + ' ' + dataHint);
+  const url = URL.parse(withScheme(dataUrl));
+  if (!url) throw new Error('配信元の URL を読み取れません。' + displayDataUrl(dataUrl) + ' ' + dataHint);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
       url.search || url.hash) {
-    throw new Error(urlForError(url) + ' 認証情報・クエリ・フラグメントを含まない HTTP(S) URL が必要です。' + dataHint);
+    throw new Error(displayDataUrl(url) + ' 認証情報・クエリ・フラグメントを含まない HTTP(S) URL が必要です。' + dataHint);
   }
   url.pathname = url.pathname.replace(/\/+$/, '').replace(/\/api-data(?:\/site\.json)?$/, '') + '/';
   return url;
@@ -188,8 +201,9 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
     const label = 'SORUS /' + segments.join('/');
     let data: unknown;
     if (dataRoot) {
-      const endpoint = new URL(segments.map(encodeURIComponent).join('/'), dataRoot);
-      const failure = (reason: string) => new Error(urlForError(endpoint) + ' ' + reason + ' ' + dataHint);
+      const path = segments.map(encodeURIComponent).join('/');
+      const endpoint = new URL(path, dataRoot);
+      const failure = (reason: string) => new Error(displayDataUrl(dataRoot) + path + ' ' + reason + ' ' + dataHint);
       const response = await fetch(endpoint, { headers: { Accept: 'application/json' } })
         .catch(() => { throw failure('配信元に接続できません。'); });
       if (!response.ok) throw failure('HTTP ' + response.status + '。');
@@ -197,8 +211,8 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
       try {
         assertSchema1(data, label);
       } catch {
-        const site = new URL('api-data/site.json', dataRoot);
-        const check = endpoint.href === site.href ? '' : urlForError(site) + ' を確認してください。';
+        const sitePath = 'api-data/site.json';
+        const check = path === sitePath ? '' : displayDataUrl(dataRoot) + sitePath + ' を確認してください。';
         throw failure('SORUS の公開 JSON には最上位に schema: 1 が必要です。' + check);
       }
     } else {

@@ -40,7 +40,7 @@ SORUS_USE_FIXTURES=0
 
 ## デザインを選ぶ（7つの作例）
 
-左はトップの一部、右は記事一覧です。気になる作例は `starter/` で右のコマンドを実行すると開けます。霞のトップでは霧と水面の動きを見られます。 [動くプレビューを開く](samples/kasumi/preview-motion.webp)
+左はトップの一部、右は記事一覧です。別のターミナルで `starter/` を開き、気になる作例の右のコマンドを実行すると表示が切り替わります。霞のトップでは霧と水面の動きを見られます。 [動くプレビューを開く](samples/kasumi/preview-motion.webp)
 
 | [霞](samples/kasumi/)（既定） · アート・エッセイ・スタジオ | `npm run dev:kasumi` |
 | :--- | :--- |

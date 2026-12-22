@@ -109,7 +109,7 @@ SORUS_SAMPLE=my-site
 - **件数。** 項目が少ない一覧や、写真の有無が混ざる一覧でも、読み順が分かるように組みます。`@container` と `:has()` が使えます。
 - **写真。** 文字を写真に重ねる構図では、実際の写真の中で文字に最も近い色になる部分でも読めることを確かめます。
 - **動き。** 常時モーションを選んだら、題材から何が見えるか、どこから光が来るか、どこで文字を読めるかを決め、`.scene` に奥から手前へ風景を描きます。静止画で形と奥行きが伝わったら、近いものと遠いもので動く速さを変えます。最初の実装を起動し、下の確認手順で撮影と見直しを行ってから仕上げます。 [CSS-CRAFT.md の技法 0](CSS-CRAFT.md#技法-0--扉に動く風景を描く)
-- **動きで必ず守ること。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に書き、動きを減らす設定では静止した完成形を見せます。`@supports` など機能に合った方法で、非対応のブラウザでも読める状態を用意します。`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。同じ画面内で `view-transition-name` を重複させません。
+- **動きで必ず守ること。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に書き、動きを減らす設定では静止した完成形を見せます。`@supports` など機能に合った方法で、非対応のブラウザでも読める状態を用意します。`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。`opacity: 0` から始めた要素は必ず `1` で終えます。同じ画面内で `view-transition-name` を重複させません。
 
 開幕、ホバー、スクロール、画面切り替えのコードは [CSS-CRAFT.md](CSS-CRAFT.md) にあります。
 

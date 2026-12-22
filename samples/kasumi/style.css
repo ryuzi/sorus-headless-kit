@@ -384,7 +384,26 @@
     line-height: 1.14;
   }
 
-  [data-design='kasumi'] .hero .lede { max-inline-size: 30em; margin-block-start: clamp(.9rem, 1.6vi, 1.4rem); }
+  [data-design='kasumi'] .hero .lede {
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: 30em;
+    margin-block-start: clamp(.9rem, 1.6vi, 1.4rem);
+  }
+
+  /* The paragraph carries its own calm patch: it grows with the text and deepens as the lines reach the mountains. */
+  [data-design='kasumi'] .hero .lede::before {
+    position: absolute;
+    z-index: -1;
+    inset: -3.5rem -3.5rem -1.2rem;
+    border-radius: 2rem;
+    background: linear-gradient(
+      color-mix(in srgb, var(--canvas) calc(var(--calm) * .5), transparent) 5rem,
+      color-mix(in srgb, var(--canvas) calc(var(--calm) * 1.4), transparent) 11rem);
+    filter: blur(1.4rem);
+    content: '';
+    pointer-events: none;
+  }
 
   [data-design='kasumi'] .hero .button {
     border-color: var(--accent);

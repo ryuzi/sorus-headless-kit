@@ -17,8 +17,9 @@ const { lang, title, description, image, noindex } = Astro.props;
 const sample = getDesignPreset(import.meta.env.SORUS_SAMPLE);
 const { fontsUrl, iconUrl, name } = getDesignMeta(sample);
 const host = origin ? new URL(origin).host : '';
+// preview.astro sets an error status whenever it cannot show the requested draft.
 const draft = import.meta.env.DEV && /^\/preview\/?$/.test(Astro.url.pathname) &&
-  Astro.url.searchParams.has('sorus_preview');
+  Astro.url.searchParams.has('sorus_preview') && Astro.response.status === 200;
 const shown = draft ? '下書き' : host ? host + ' の記事' : '見本の記事';
 const from = draft ? 'SORUS の下書き' : host ? host + '（接続中の SORUS）' : 'このキットに入っている見本';
 ---

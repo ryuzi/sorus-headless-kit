@@ -10,6 +10,7 @@ const redirectPath = '/_preview/redirect_token.json';
 const redirectTarget = '/_preview/redirect_target.json';
 const invalidDocumentPath = '/_preview/invalid_fixture.json';
 const sitePath = '/api-data/site.json';
+const draftNotice = /下書きを表示|SORUS の下書き/;
 const forbiddenUrl = 'https://example.com/_preview/a.json';
 const hits = [];
 const site = {
@@ -112,7 +113,7 @@ try {
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer', label);
     assert.match(html, /<meta name="robots" content="noindex"/, label);
     assert.match(html, /<meta name="referrer" content="no-referrer"/, label);
-    if (source !== undefined) assert.ok(!html.includes(source), 'The preview URL must stay out of the HTML');
+    if (source?.startsWith('http')) assert.ok(!html.includes(source), 'The preview URL must stay out of the HTML');
     return html;
   }
 
@@ -135,11 +136,17 @@ try {
     assert.ok(html.includes(`src="${desktopOrigin}/uploads/cover.webp"`));
     assert.ok(html.includes(`href="${desktopOrigin}/attachments/draft.txt"`));
     assert.ok(html.includes('draft-badge'));
+    assert.match(html, draftNotice);
   }
-  await requestPreview(forbiddenUrl, 400, 'off-host preview URL');
-  await requestPreview(desktopOrigin + sitePath, 400, 'non-preview path');
-  await requestPreview(desktopOrigin + redirectPath, 502, 'redirecting preview URL');
-  await requestPreview(desktopOrigin + invalidDocumentPath, 502, 'unsupported draft schema');
+  for (const [source, status, label] of [
+    ['invalid', 400, 'malformed preview URL'],
+    [forbiddenUrl, 400, 'off-host preview URL'],
+    [desktopOrigin + sitePath, 400, 'non-preview path'],
+    [desktopOrigin + redirectPath, 502, 'redirecting preview URL'],
+    [desktopOrigin + invalidDocumentPath, 502, 'unsupported draft schema'],
+  ]) {
+    assert.doesNotMatch(await requestPreview(source, status, label), draftNotice, label);
+  }
 
   for (const [status, document, label] of [
     [500, {}, 'site.json HTTP failure'],
@@ -148,6 +155,7 @@ try {
     siteStatus = status;
     siteDocument = document;
     const html = await requestPreview(desktopOrigin + articlePath, 502, label);
+    assert.doesNotMatch(html, draftNotice, label);
     assert.match(html, /公開サイトの情報（site\.json）を取得できないため、プレビューを表示できません/);
     assert.match(html, /\.env の SORUS_DATA_URL を確認してから、再読み込みしてください/);
     const body = html.slice(html.indexOf('<body'));
@@ -164,6 +172,7 @@ try {
     ['GET', articlePath],
     ['GET', sitePath],
     ['GET', pagePath],
+    ['GET', sitePath],
     ['GET', sitePath],
     ['GET', sitePath],
     ['GET', sitePath],

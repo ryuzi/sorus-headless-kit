@@ -161,6 +161,25 @@ async function serve(page, dist) {
   });
 }
 
+// Wait for visible images and for animations that end. Ambient loops and scroll-driven animations never do.
+async function waitForOpening(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled([...document.images]
+      .filter(image => {
+        const { top, bottom } = image.getBoundingClientRect();
+        return bottom > 0 && top < innerHeight;
+      })
+      .map(image => image.decode()));
+    await Promise.allSettled(document.getAnimations()
+      .filter(animation => animation.playState === 'running' && animation.timeline instanceof DocumentTimeline &&
+        Number.isFinite(animation.effect.getComputedTiming().endTime))
+      .map(animation => animation.finished));
+    // Let the last frame reach the screen.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
 async function capture(preset, dist) {
   const settings = getDesignMeta(preset).capture;
   if (!settings) throw new Error(preset + '/sample.json requires capture.scheme for --previews');
@@ -180,18 +199,20 @@ async function capture(preset, dist) {
         await page.locator(focus).first().evaluate((el, inset) =>
           window.scrollTo({ top: el.getBoundingClientRect().top - inset, behavior: 'instant' }), offset);
       }
-      await page.waitForTimeout(1800);
+      await waitForOpening(page);
       const file = join(catalog, preset, 'preview-' + name + '.webp');
       await sharp(await page.screenshot()).resize(960, 768).webp({ quality: 88 }).toFile(file);
       if (preset === 'kasumi' && name === 'front') {
+        // Only the ambient loops are left. Step them on from the still above.
         const frames = [];
         for (let i = 0; i < 48; i++) {
-          await page.evaluate(time => {
+          await page.evaluate(step => {
             for (const animation of document.getAnimations()) {
+              if (!(animation.timeline instanceof DocumentTimeline)) continue;
               animation.pause();
-              animation.currentTime = time;
+              animation.currentTime += step;
             }
-          }, 2000 + i * 125);
+          }, i ? 125 : 0);
           frames.push(await sharp(await page.screenshot()).resize(600).png().toBuffer());
         }
         await sharp(frames, { join: { animated: true } })
@@ -287,6 +308,17 @@ async function selfTest(browser) {
   console.log('Expected failure:', failure);
   const motion = await check('motion', '@keyframes spin { to { rotate: 1turn } } body { animation: spin 1s infinite }');
   assert.ok(motion.some(issue => issue.includes('motion under reduce: spin')));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setContent(`<style>
+    @keyframes enter { from { opacity:0 } } @keyframes drift { to { translate:9px } }
+    p { animation:enter .3s .3s backwards } i { animation:drift 1s infinite }
+  </style><p>opening</p><i>ambient</i>`);
+  await waitForOpening(page);
+  assert.deepEqual(await page.evaluate(() => [
+    getComputedStyle(document.querySelector('p')).opacity,
+    document.getAnimations().map(animation => animation.animationName),
+  ]), ['1', ['drift']]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [css, message] of [
     ['@layer tokens { :root { color:red } }', 'unscoped'],
     ['@layer design { [data-design=test] body, p { color:red } }', 'unscoped'],

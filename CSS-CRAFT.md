@@ -410,10 +410,29 @@ console.log(`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
       radial-gradient(ellipse calc(var(--copy) * .8) 19rem at calc(var(--gutter) + var(--copy) * .52) 14rem, color-mix(in srgb, var(--canvas) var(--calm), transparent) 40%, transparent),
       radial-gradient(ellipse 72% 90% at var(--light-x) 60%, transparent 40%, color-mix(in srgb, var(--canvas) var(--hush), transparent));
   }
+
+  [data-design='kasumi'] .hero .lede {
+    position: relative;
+    inline-size: fit-content;
+  }
+
+  /* The paragraph carries its own calm patch: it grows with the text and deepens as the lines reach the mountains. */
+  [data-design='kasumi'] .hero .lede::before {
+    position: absolute;
+    z-index: -1;
+    inset: -3.5rem -3.5rem -1.2rem;
+    border-radius: 2rem;
+    background: linear-gradient(
+      color-mix(in srgb, var(--canvas) calc(var(--calm) * .5), transparent) 5rem,
+      color-mix(in srgb, var(--canvas) calc(var(--calm) * 1.4), transparent) 11rem);
+    filter: blur(1.4rem);
+    content: '';
+    pointer-events: none;
+  }
 }
 ```
 
-`--calm` は文字の後ろの静けさ、`--hush` は端の沈み方です。星や雨のように全面へ広がるものは、`mask` で文字の列だけ薄くします。電線や枝のような手前のものは、画面の外から始めるか、`mask` で端を溶かします。途中で切れると、貼り付けた絵に見えます。
+`--calm` は文字の後ろの静けさ、`--hush` は端の沈み方です。紹介文には、文の幅と行数に合わせて広がる `::before` も敷きます。短い文では絵をほとんど変えず、長い文が山や霧に届くと下の行ほど濃くなります。星や雨のように全面へ広がるものは、`mask` で文字の列だけ薄くします。電線や枝のような手前のものは、画面の外から始めるか、`mask` で端を溶かします。途中で切れると、貼り付けた絵に見えます。
 
 ### 開幕を付け、夜を描く
 
