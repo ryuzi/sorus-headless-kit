@@ -1,0 +1,54 @@
+@layer tokens {
+  [data-design='tech-docs'] {
+    --canvas: #f3f8f7;
+    --surface: #fff;
+    --surface-elevated: #fff;
+    --tint: #e2efed;
+    --text: #142626;
+    --muted: #4a6260;
+    --line: #aec3c0;
+    --accent: #00645b;
+    --accent-hover: #004b45;
+    --on-accent: #fff;
+    --font-display: 'Inter', 'Noto Sans JP', sans-serif;
+    --font-body: var(--font-display);
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --radius: .25rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='tech-docs'] {
+      --canvas: #10201f;
+      --surface: #192a29;
+      --surface-elevated: #223632;
+      --tint: #213a36;
+      --text: #ebf6f4;
+      --muted: #b1c8c4;
+      --line: #4b6863;
+      --accent: #80dccd;
+      --accent-hover: #a5ebde;
+      --on-accent: #10201f;
+    }
+  }
+}
+
+@layer design {
+  [data-design='tech-docs'] :is(.document-header, .listing-header) {
+    border-block-end: 1px solid var(--line);
+    padding-block-end: 1.25rem;
+  }
+
+  [data-design='tech-docs'] :is(.docs-sidebar, .toc, .prose pre) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  [data-design='tech-docs'] .docs-sidebar a[aria-current='page'] {
+    border-inline-start: .2rem solid var(--accent);
+    padding-inline-start: .55rem;
+    background: var(--tint);
+  }
+
+  [data-design='tech-docs'] .prose :is(pre, code) { font-family: var(--font-mono); }
+}

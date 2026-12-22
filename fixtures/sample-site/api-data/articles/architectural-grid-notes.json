@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "slug": "architectural-grid-notes",
+  "lang": "ja",
+  "title": "1px の方眼と余白で組む静かな Web タイポグラフィ",
+  "excerpt": "方眼を基準に見出しと本文の位置をそろえ、広い画面でも読み進めやすい誌面を組みます。",
+  "path": "/articles/architectural-grid-notes",
+  "image": {
+    "src": "/uploads/architectural-grid.png",
+    "width": 960,
+    "height": 540,
+    "alt": "生成りの方眼紙に、藍色の矩形と細い朱色の基準線を重ねた構図"
+  },
+  "published_at": "2026-12-21T09:00:00Z",
+  "updated_at": "2026-12-21T09:00:00Z",
+  "category": {
+    "name": "デザイン",
+    "slug": "design",
+    "path": "/categories/design"
+  },
+  "html": "<p>画面に方眼を引くと、見出しの起点と本文の左端が少しずれていることに気づきます。両方を同じ線にそろえると、長い記事でも視線が戻る場所が決まります。</p>\n<h2 id=\"grid-as-guide\">方眼を設計の目安にする</h2>\n<p>罫線は 1px、間隔は 48px にします。ここでの 1px は CSS ピクセルです。背景の線は本文より淡くし、見出しが長いときも読み取りやすい余白を残します。</p>\n<pre><code class=\"language-css\">.intro {\n  --grid-line: oklch(50% 0.02 245 / 12%);\n  background-image:\n    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),\n    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);\n  background-size: 48px 48px;\n  padding: clamp(24px, 6vw, 72px);\n}\n</code></pre>\n<h2 id=\"spacing-scale\">余白に役割を持たせる</h2>\n<p>同じ話題の中では間隔を狭くし、話題が切り替わるところで広げます。下の値を起点に、見出しが折り返す幅で調整します。</p>\n<table>\n  <caption>余白の目安</caption>\n  <thead><tr><th scope=\"col\">位置</th><th scope=\"col\">間隔</th></tr></thead>\n  <tbody>\n    <tr><th scope=\"row\">見出しと概要</th><td>16px</td></tr>\n    <tr><th scope=\"row\">本文と図版</th><td>24px</td></tr>\n    <tr><th scope=\"row\">章と章</th><td>48px</td></tr>\n  </tbody>\n</table>\n<blockquote><p>段落を読み終えたとき、次の見出しをすぐ見つけられるだけの余白を残す。</p></blockquote>\n<h2 id=\"review-the-page\">文字量の違うページで確かめる</h2>\n<p>短い見出しと二行に折り返す見出しを並べ、同じ左端から読めるかを見ます。図版のないカードも一緒に置くと、画像の高さに頼っていた見出しの位置を見直せます。</p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "方眼を設計の目安にする",
+      "id": "grid-as-guide"
+    },
+    {
+      "level": 2,
+      "text": "余白に役割を持たせる",
+      "id": "spacing-scale"
+    },
+    {
+      "level": 2,
+      "text": "文字量の違うページで確かめる",
+      "id": "review-the-page"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [],
+  "seo": {
+    "description": "方眼を基準に見出しと本文の位置をそろえ、広い画面でも読み進めやすい誌面を組みます。",
+    "image": {
+      "path": "/uploads/architectural-grid.png"
+    }
+  }
+}

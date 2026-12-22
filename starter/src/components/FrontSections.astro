@@ -66,7 +66,7 @@ const galleryImages = [...new Map(
       <section class="front-section reveal-in">
         <h2>{section.title || (japanese ? '固定ページ' : 'Pages')}</h2>
         <div class="card-grid">
-          {cards.map((page) => <ArticleCard item={page} href={pageHref(page)} {assetOrigin} />)}
+          {cards.map((page, index) => <ArticleCard item={page} href={pageHref(page)} {assetOrigin} {index} />)}
         </div>
       </section>
     );
@@ -98,8 +98,8 @@ const galleryImages = [...new Map(
           <a href={articleIndex}>{articlesLabel}</a>
         </div>
         <div class="card-grid">
-          {articles.slice(0, section.limit || 6).map((article) => (
-            <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} transition={sectionIndex === firstArticleList} />
+          {articles.slice(0, section.limit || 6).map((article, index) => (
+            <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} transition={sectionIndex === firstArticleList} {index} />
           ))}
         </div>
       </section>

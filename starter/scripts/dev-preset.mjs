@@ -4,17 +4,22 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const { values, positionals } = parseArgs({
-  options: { design: { type: 'string' }, fixture: { type: 'string' }, help: { type: 'boolean' } },
+  options: {
+    sample: { type: 'string' },
+    design: { type: 'string' },
+    fixture: { type: 'string' },
+    help: { type: 'boolean' },
+  },
   allowPositionals: true,
 });
 if (values.help) {
-  console.log('Usage: node scripts/dev-preset.mjs [preset | --design preset] [--fixture fixture]');
+  console.log('Usage: node scripts/dev-preset.mjs [--sample slug | --design slug | slug] [--fixture fixture]');
   process.exit(0);
 }
 
 const env = { ...process.env };
-const design = values.design ?? positionals[0];
-if (design !== undefined) env.SORUS_DESIGN = design;
+const sample = values.sample ?? values.design ?? positionals[0];
+if (sample !== undefined) env.SORUS_SAMPLE = sample;
 if (values.fixture !== undefined) Object.assign(env, { SORUS_USE_FIXTURES: '1', SORUS_FIXTURE_SET: values.fixture });
 
 const cwd = new URL('../', import.meta.url);

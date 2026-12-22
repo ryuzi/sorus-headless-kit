@@ -1,0 +1,58 @@
+@layer tokens {
+  [data-design='garou'] {
+    --canvas: #fff;
+    --surface: #f8f8f8;
+    --surface-elevated: #fff;
+    --tint: #f0f0f0;
+    --text: #141414;
+    --muted: #5d5d5d;
+    --line: #bfbfbf;
+    --accent: #282828;
+    --accent-hover: #000;
+    --on-accent: #fff;
+    --font-display: 'Instrument Serif', 'Shippori Mincho', serif;
+    --font-body: 'Inter', 'Noto Sans JP', sans-serif;
+    --radius: 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='garou'] {
+      --canvas: #141414;
+      --surface: #202020;
+      --surface-elevated: #292929;
+      --tint: #2f2f2f;
+      --text: #fafafa;
+      --muted: #bebebe;
+      --line: #575757;
+      --accent: #e4e4e4;
+      --accent-hover: #fff;
+      --on-accent: #141414;
+    }
+  }
+}
+
+@layer design {
+  [data-design='garou'] :is(.card, .hero) { background: var(--canvas); }
+  [data-design='garou'] .card-grid { gap: clamp(1.25rem, 4vi, 3rem); }
+
+  [data-design='garou'] :is(.card > img, .gallery img, .document-image) {
+    border: 1px solid var(--line);
+    padding: clamp(.35rem, 1vi, .75rem);
+    background: var(--surface);
+  }
+
+  [data-design='garou'] .card[data-index] { position: relative; }
+
+  [data-design='garou'] .card[data-index]::before {
+    position: absolute;
+    inset-block-start: -.45rem;
+    inset-inline-end: .75rem;
+    border: 1px solid var(--line);
+    padding: .15em .4em;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+    content: attr(data-index) / '';
+  }
+}

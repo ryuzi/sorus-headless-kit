@@ -1,0 +1,7 @@
+{
+  "slug": "shinbun",
+  "name": "新聞 (Shinbun)",
+  "category": "メディア・ニュース",
+  "summary": "新聞紙色にバーガンディの罫線を引き、先頭記事と続報を非対称の列で組むブロードシート",
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Zen+Old+Mincho:wght@500;700&display=swap"
+}

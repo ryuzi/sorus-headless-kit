@@ -19,19 +19,20 @@ function sorusSite() {
     name: 'sorus-site',
     config(config, { mode }) {
       const env = loadEnv(mode, config.envDir ?? config.root ?? process.cwd(), 'SORUS_');
-      const preset = getDesignPreset(env.SORUS_DESIGN ?? '');
+      const sample = getDesignPreset(env.SORUS_SAMPLE ?? env.SORUS_DESIGN ?? '');
       const enabled = env.SORUS_USE_FIXTURES === '1' || !env.SORUS_DATA_URL?.trim();
       fixtureDir = enabled
         ? fileURLToPath(new URL(`../fixtures/${resolveFixtureSet(env.SORUS_FIXTURE_SET)}/`, import.meta.url))
         : undefined;
       return {
         define: {
-          'import.meta.env.SORUS_DESIGN': JSON.stringify(preset),
+          'import.meta.env.SORUS_SAMPLE': JSON.stringify(sample),
+          'import.meta.env.SORUS_DESIGN': JSON.stringify(sample),
           ...(fixtureDir && { __SORUS_FIXTURE_DIR__: JSON.stringify(fixtureDir) }),
         },
         resolve: {
           alias: {
-            'sorus-design-preset.css': fileURLToPath(new URL(`./src/styles/designs/${preset}.css`, import.meta.url)),
+            'sorus-design-preset.css': fileURLToPath(new URL(`../samples/${sample}/style.css`, import.meta.url)),
           },
         },
       };

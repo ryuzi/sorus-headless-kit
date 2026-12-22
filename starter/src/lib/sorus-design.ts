@@ -1,34 +1,40 @@
-export const DESIGN_PRESETS = ['architectural', 'editorial', 'kinetic'] as const;
+import kenchiku from '../../../samples/kenchiku/sample.json' with { type: 'json' };
+import shosai from '../../../samples/shosai/sample.json' with { type: 'json' };
+import shinbun from '../../../samples/shinbun/sample.json' with { type: 'json' };
+import kuro from '../../../samples/kuro/sample.json' with { type: 'json' };
+import garou from '../../../samples/garou/sample.json' with { type: 'json' };
+import techDocs from '../../../samples/tech-docs/sample.json' with { type: 'json' };
 
-export type DesignPreset = (typeof DESIGN_PRESETS)[number];
+export const SAMPLE_SLUGS = ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs'] as const;
+export type SampleSlug = (typeof SAMPLE_SLUGS)[number];
+
+export const DESIGN_PRESETS = SAMPLE_SLUGS;
+export type DesignPreset = SampleSlug;
 
 const designMeta = {
-  architectural: {
-    label: 'Architectural',
-    fontsUrl: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap',
-  },
-  editorial: {
-    label: 'Editorial',
-    fontsUrl: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@400;500&family=Shippori+Mincho:wght@400;500;700&display=swap',
-  },
-  kinetic: {
-    label: 'Kinetic',
-    fontsUrl: 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap',
-  },
-} as const;
+  kenchiku, shosai, shinbun, kuro, garou, 'tech-docs': techDocs,
+} satisfies Record<SampleSlug, { slug: string; name: string; category: string; summary: string; fontsUrl: string }>;
 
-export function getDesignPreset(raw?: string): DesignPreset {
-  const value = (raw ?? process.env.SORUS_DESIGN ?? import.meta.env?.SORUS_DESIGN)?.trim();
-  if (!value) return 'architectural';
-  const preset = DESIGN_PRESETS.find((candidate) => candidate === value);
-  if (!preset) {
-    throw new Error(`Unknown SORUS_DESIGN ${JSON.stringify(value)}. Expected one of: ${DESIGN_PRESETS.join(', ')}.`);
+const legacyAliases = new Map<string, SampleSlug>([
+  ['architectural', 'kenchiku'],
+  ['editorial', 'shosai'],
+  ['kinetic', 'kuro'],
+]);
+
+export function getDesignPreset(raw?: string): SampleSlug {
+  const value = (raw ?? process.env.SORUS_SAMPLE ?? import.meta.env?.SORUS_SAMPLE ??
+    process.env.SORUS_DESIGN ?? import.meta.env?.SORUS_DESIGN)?.trim();
+  if (!value) return 'kenchiku';
+  const sample = legacyAliases.get(value) ?? SAMPLE_SLUGS.find((slug) => slug === value);
+  if (!sample) {
+    throw new Error(`Unknown SORUS_SAMPLE or SORUS_DESIGN value ${JSON.stringify(value)}. Expected one of: ${SAMPLE_SLUGS.join(', ')}.`);
   }
-  return preset;
+  return sample;
 }
 
-export function getDesignMeta(preset: DesignPreset) {
-  return designMeta[preset];
+export function getDesignMeta(sample: SampleSlug) {
+  const { name, category, summary, fontsUrl } = designMeta[sample];
+  return { label: name, name, category, summary, fontsUrl };
 }
 
 const headingEntities: Record<string, string> = {

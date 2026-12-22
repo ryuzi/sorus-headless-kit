@@ -1,0 +1,80 @@
+@layer tokens {
+  [data-design='shinbun'] {
+    --canvas: #f4f0e5;
+    --surface: #fffcf5;
+    --surface-elevated: #fffdf8;
+    --tint: #e9e0cf;
+    --text: #211a17;
+    --muted: #62544d;
+    --line: #b8aa9b;
+    --accent: #793048;
+    --accent-hover: #592138;
+    --on-accent: #fffcf5;
+    --font-display: 'Playfair Display', 'Zen Old Mincho', serif;
+    --font-body: 'Noto Sans JP', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --radius: 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='shinbun'] {
+      --canvas: #1d1718;
+      --surface: #282021;
+      --surface-elevated: #33292a;
+      --tint: #38282d;
+      --text: #f6ede5;
+      --muted: #cbb9b0;
+      --line: #655359;
+      --accent: #f0a5bb;
+      --accent-hover: #ffc4d5;
+      --on-accent: #291820;
+    }
+  }
+}
+
+@layer design {
+  [data-design='shinbun'] .hero {
+    border-block: 3px double var(--accent);
+    background: var(--surface);
+  }
+
+  [data-design='shinbun'] :is(.card time, .category-link) { font-family: var(--font-mono); }
+
+  [data-design='shinbun'] .card[data-index] { position: relative; }
+
+  [data-design='shinbun'] .card[data-index]::before {
+    position: absolute;
+    inset-block-start: -.5rem;
+    inset-inline-end: .5rem;
+    padding-inline: .35rem;
+    background: var(--canvas);
+    color: var(--accent);
+    font: 500 .8rem var(--font-mono);
+    content: attr(data-index) / '';
+  }
+
+  [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card { grid-column: 1 / -1; }
+
+  @container cards (min-width: 48rem) {
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card {
+      grid-column: span 2;
+      grid-row: auto;
+      grid-template-rows: auto 1fr;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card:nth-child(odd) { grid-column: span 3; }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card > .card-content {
+      grid-row: 2;
+      grid-template-rows: auto auto 1fr auto;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card:not(.card--with-image) > .card-content {
+      grid-row: 1 / -1;
+    }
+  }
+}

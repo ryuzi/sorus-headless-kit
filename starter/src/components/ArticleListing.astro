@@ -32,7 +32,7 @@ const assetOrigin = client.getDataOrigin();
   {articles.length > 0 ? (
     <section aria-label={title}>
       <div class="card-grid">
-        {articles.map((article) => <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} heading="h2" transition />)}
+        {articles.map((article, index) => <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} heading="h2" transition {index} />)}
       </div>
     </section>
   ) : <p class="empty">{japanese ? '公開記事はありません。' : 'No articles published.'}</p>}

@@ -2,6 +2,74 @@
   "schema": 1,
   "items": [
     {
+      "slug": "architectural-grid-notes",
+      "lang": "ja",
+      "title": "1px の方眼と余白で組む静かな Web タイポグラフィ",
+      "excerpt": "方眼を基準に見出しと本文の位置をそろえ、広い画面でも読み進めやすい誌面を組みます。",
+      "path": "/articles/architectural-grid-notes",
+      "image": {
+        "src": "/uploads/architectural-grid.png",
+        "width": 960,
+        "height": 540,
+        "alt": "生成りの方眼紙に、藍色の矩形と細い朱色の基準線を重ねた構図"
+      },
+      "published_at": "2026-12-21T09:00:00Z",
+      "updated_at": "2026-12-21T09:00:00Z",
+      "category": {
+        "name": "デザイン",
+        "slug": "design",
+        "path": "/categories/design"
+      }
+    },
+    {
+      "slug": "cloudflare-workers-static-assets",
+      "lang": "ja",
+      "title": "Cloudflare Workers Static Assets で個人サイトを配信する",
+      "excerpt": "Astro の静的出力を Workers に渡し、通常のページとカスタム 404 を確認する手順をまとめます。",
+      "path": "/articles/cloudflare-workers-static-assets",
+      "published_at": "2026-12-20T09:00:00Z",
+      "updated_at": "2026-12-20T09:00:00Z",
+      "category": {
+        "name": "技術ノート",
+        "slug": "field-notes",
+        "path": "/categories/field-notes"
+      }
+    },
+    {
+      "slug": "oklch-color-system",
+      "lang": "ja",
+      "title": "OKLCH と color-mix で設計する明暗両対応カラーシステム",
+      "excerpt": "色の役割をライトとダークでそろえ、OKLCH の軸と color-mix() を使って配色の調整箇所を絞ります。",
+      "path": "/articles/oklch-color-system",
+      "image": {
+        "src": "/uploads/oklch-palette.png",
+        "width": 960,
+        "height": 540,
+        "alt": "明るい面と暗い面に、青、青緑、朱色の色見本を並べた配色図"
+      },
+      "published_at": "2026-12-19T09:00:00Z",
+      "updated_at": "2026-12-19T09:00:00Z",
+      "category": {
+        "name": "デザイン",
+        "slug": "design",
+        "path": "/categories/design"
+      }
+    },
+    {
+      "slug": "local-first-writing-ritual",
+      "lang": "ja",
+      "title": "ローカルファーストで書き、静かに公開する習慣",
+      "excerpt": "手元に残る下書きを少しずつ読み返し、明日の自分にも必要だと思えた文章を公開する。",
+      "path": "/articles/local-first-writing-ritual",
+      "published_at": "2026-12-18T12:00:00Z",
+      "updated_at": "2026-12-18T12:00:00Z",
+      "category": {
+        "name": "エッセイ",
+        "slug": "essays",
+        "path": "/categories/essays"
+      }
+    },
+    {
       "slug": "headless-workflow-en",
       "lang": "en",
       "title": "Publish SORUS content to a static site",
