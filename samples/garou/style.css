@@ -160,6 +160,17 @@
     margin: 0;
   }
 
+  [data-design='garou'] .category-link {
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-decoration: none;
+  }
+
+  [data-design='garou'] .category-link:is(:hover, :focus-visible) {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
   [data-design='garou'] .card-title {
     font-size: clamp(1.35rem, 1.15rem + 1cqi, 2rem);
     line-height: 1.2;

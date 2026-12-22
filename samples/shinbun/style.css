@@ -84,12 +84,25 @@
   [data-design='shinbun'] .hero .lede { margin-inline: auto; }
   [data-design='shinbun'] .hero-actions { justify-content: center; }
 
-  [data-design='shinbun'] .hero .button {
+  [data-design='shinbun'] .button {
+    border: 1px solid var(--text);
     border-radius: 0;
-    font-family: var(--font-display);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    letter-spacing: .04em;
   }
 
-  [data-design='shinbun'] .hero .button.secondary { border-color: var(--text); }
+  [data-design='shinbun'] .button.secondary {
+    border-color: var(--line);
+    color: var(--muted);
+  }
+
+  [data-design='shinbun'] :is(.button, .button.secondary):hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
 
   [data-design='shinbun'] .category-nav {
     gap: .35rem 0;
