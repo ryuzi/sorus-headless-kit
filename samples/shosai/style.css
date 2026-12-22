@@ -112,14 +112,7 @@
     object-fit: cover;
   }
 
-  [data-design='shosai'] :is(.button, .button.secondary) {
-    max-inline-size: 100%;
-    border-color: currentColor;
-    background: transparent;
-    overflow-wrap: anywhere;
-  }
-
-  [data-design='shosai'] .button { color: var(--accent); }
+  [data-design='shosai'] .button { border-color: currentColor; color: var(--accent); }
   [data-design='shosai'] .button.secondary { color: var(--text); }
 
   [data-design='shosai'] :is(.button, .button.secondary):hover {
@@ -140,16 +133,12 @@
 
   [data-design='shosai'] .category-nav a {
     margin-block-end: -1px;
-    border: 0;
-    border-block-end: 1px solid transparent;
-    padding: .4rem 0;
-    background: transparent;
-    color: var(--muted);
+    border-block-end-width: 1px;
+    padding-block: .4rem;
     font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: .055em;
-    overflow-wrap: anywhere;
   }
 
   [data-design='shosai'] .category-nav a:hover { color: var(--accent-hover); }
@@ -446,8 +435,6 @@
     }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      [data-design='shosai'] .front-section { --reveal-in-timeline: none; }
-
       [data-design='shosai'] :is(.card, .prose blockquote) {
         animation: shosai-ink-settle linear both;
         animation-timeline: var(--shosai-ink-timeline, view(block));

@@ -3,7 +3,7 @@ import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
-import { resolveFixtureSet } from './src/lib/sorus-client.ts';
+import { assertBuildDataSource, resolveFixtureSet } from './src/lib/sorus-client.ts';
 import { getDesignPreset } from './src/lib/sorus-design.ts';
 
 const assetFolders = ['uploads', 'attachments', 'og-image'];
@@ -15,11 +15,13 @@ const contentTypes = new Map([
 
 function sorusSite() {
   let fixtureDir;
+  let building = false;
   const assets = {
     name: 'sorus-site',
     config(config, { mode }) {
       const env = loadEnv(mode, config.envDir ?? config.root ?? process.cwd(), 'SORUS_');
-      const sample = getDesignPreset(env.SORUS_SAMPLE ?? env.SORUS_DESIGN ?? '');
+      const sample = getDesignPreset(env.SORUS_SAMPLE ?? '');
+      if (building) assertBuildDataSource(env.SORUS_DATA_URL, env.SORUS_USE_FIXTURES);
       const enabled = env.SORUS_USE_FIXTURES === '1' || !env.SORUS_DATA_URL?.trim();
       fixtureDir = enabled
         ? fileURLToPath(new URL(`../fixtures/${resolveFixtureSet(env.SORUS_FIXTURE_SET)}/`, import.meta.url))
@@ -27,7 +29,6 @@ function sorusSite() {
       return {
         define: {
           'import.meta.env.SORUS_SAMPLE': JSON.stringify(sample),
-          'import.meta.env.SORUS_DESIGN': JSON.stringify(sample),
           ...(fixtureDir && { __SORUS_FIXTURE_DIR__: JSON.stringify(fixtureDir) }),
         },
         resolve: {
@@ -68,7 +69,8 @@ function sorusSite() {
   return {
     name: 'sorus-site',
     hooks: {
-      'astro:config:setup': ({ updateConfig }) => {
+      'astro:config:setup': ({ command, updateConfig }) => {
+        building = command === 'build';
         updateConfig({ vite: { plugins: [assets] } });
       },
       'astro:build:done': async ({ dir }) => {

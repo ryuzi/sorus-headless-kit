@@ -120,9 +120,17 @@
     overflow-wrap: anywhere;
   }
 
+  [data-design='kenchiku'] .button {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  [data-design='kenchiku'] .button.secondary { background: transparent; color: var(--accent); }
+  [data-design='kenchiku'] .button:hover { background: var(--accent-hover); color: var(--on-accent); }
+  [data-design='kenchiku'] .button.secondary:hover { background: var(--surface); color: var(--accent-hover); }
+
   [data-design='kenchiku'] .hero-actions .button {
-    max-inline-size: 100%;
-    border-radius: 0;
     padding: .75em 1.4em;
     letter-spacing: .04em;
   }
@@ -165,24 +173,12 @@
   }
 
   [data-design='kenchiku'] .category-nav a {
-    border: 0;
-    border-block-end: 2px solid transparent;
-    padding: .45rem 0;
-    background: transparent;
-    color: var(--muted);
     font-family: var(--font-mono);
     font-size: .82rem;
     letter-spacing: .04em;
-    overflow-wrap: anywhere;
   }
 
-  [data-design='kenchiku'] .category-nav a:hover { color: var(--text); }
-
-  [data-design='kenchiku'] .category-nav a[aria-current='page'] {
-    border-block-end-color: var(--text);
-    color: var(--text);
-    font-weight: 600;
-  }
+  [data-design='kenchiku'] .category-nav a[aria-current='page'] { font-weight: 600; }
 
   [data-design='kenchiku'] .category-link {
     color: var(--muted);
@@ -505,8 +501,6 @@
     }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      [data-design='kenchiku'] .front-section { --reveal-in-timeline: none; }
-
       [data-design='kenchiku'] .gallery figure { overflow: clip; }
 
       [data-design='kenchiku'] :is(.document-image, .gallery img) {

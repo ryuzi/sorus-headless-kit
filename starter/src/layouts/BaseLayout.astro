@@ -14,7 +14,7 @@ interface Props {
   readingProgress?: boolean;
 }
 const { lang, title, site, description, image, noindex, readingProgress } = Astro.props;
-const preset = getDesignPreset(import.meta.env.SORUS_SAMPLE ?? import.meta.env.SORUS_DESIGN);
+const preset = getDesignPreset(import.meta.env.SORUS_SAMPLE);
 const { fontsUrl } = getDesignMeta(preset);
 const siteName = site?.languages.find((language) => language.lang === lang)?.name ?? site?.site.name;
 const pageTitle = siteName && siteName !== title ? `${title} | ${siteName}` : title;

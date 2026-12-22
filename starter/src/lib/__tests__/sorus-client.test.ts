@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -6,6 +7,7 @@ import type { RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
@@ -37,6 +39,21 @@ test('resolveFixtureSet defaults to sample-site and accepts only known fixture s
   assert.equal(resolveFixtureSet('sample-site'), 'sample-site');
   assert.equal(resolveFixtureSet('minimal-site'), 'minimal-site');
   assert.throws(() => resolveFixtureSet('unknown-site'), /SORUS_FIXTURE_SET must be sample-site or minimal-site/);
+});
+
+test('astro build stops with the next step unless a data source is chosen', () => {
+  const root = new URL('../../../', import.meta.url);
+  const build = spawnSync(process.execPath, [fileURLToPath(new URL('node_modules/astro/bin/astro.mjs', root)), 'build'], {
+    cwd: root,
+    // Process variables override .env files, so a local starter/.env cannot change the result.
+    env: { ...process.env, SORUS_DATA_URL: '', SORUS_USE_FIXTURES: '0', ASTRO_TELEMETRY_DISABLED: '1' },
+    encoding: 'utf8',
+    timeout: 120_000,
+  });
+  assert.notEqual(build.status, 0);
+  const output = build.stdout + build.stderr;
+  assert.match(output, /SORUS_DATA_URL=https:\/\//);
+  assert.match(output, /SORUS_USE_FIXTURES=1/);
 });
 
 test('fixture client reads all schema 1 documents with paired details and local assets', async (t) => {

@@ -13,6 +13,17 @@ export function resolveFixtureSet(raw?: string): 'sample-site' | 'minimal-site' 
   throw new Error('SORUS_FIXTURE_SET must be sample-site or minimal-site.');
 }
 
+/** A build publishes its data, so the sample site must be chosen on purpose. Dev shows it by default. */
+export function assertBuildDataSource(dataUrl?: string, useFixtures?: string): void {
+  if (dataUrl?.trim() || useFixtures === '1') return;
+  throw new Error([
+    '公開する内容の取得先がないため、ビルドを中止しました。次のどちらかを設定してから、もう一度ビルドしてください。',
+    '- 自分のサイトを公開する: SORUS_DATA_URL=https://data.example.com（/api-data/ より前の URL）',
+    '- サンプルサイトをビルドする: SORUS_USE_FIXTURES=1',
+    '設定する場所は starter/.env か、公開先のビルド時の環境変数です。',
+  ].join('\n'));
+}
+
 export type SorusClientOptions = {
   dataUrl?: string;
   useFixtures?: boolean;

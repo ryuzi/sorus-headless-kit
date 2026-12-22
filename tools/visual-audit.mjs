@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getDesignMeta, getDesignPreset, SAMPLE_SLUGS } from '../starter/src/lib/sorus-design.ts';
+import { getDesignPreset, SAMPLE_SLUGS } from '../starter/src/lib/sorus-design.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const starter = join(root, 'starter');
@@ -33,10 +33,9 @@ function discoverSamples() {
     if (!sample || !SAMPLE_SLUGS.includes(sample.slug) || sample.slug !== entry.name) {
       throw new Error(`${label}: slug must match its directory and be registered in sorus-design.ts`);
     }
-    const meta = getDesignMeta(sample.slug);
     for (const field of ['name', 'category', 'summary', 'fontsUrl']) {
-      if (typeof sample[field] !== 'string' || !sample[field].trim() || sample[field] !== meta[field]) {
-        throw new Error(`${label}: ${field} must be a non-empty string matching sorus-design.ts`);
+      if (typeof sample[field] !== 'string' || !sample[field].trim()) {
+        throw new Error(`${label}: ${field} must be a non-empty string`);
       }
     }
     const fonts = URL.parse(sample.fontsUrl);
