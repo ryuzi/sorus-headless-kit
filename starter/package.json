@@ -14,6 +14,7 @@
     "dev:kuro": "node scripts/dev-preset.mjs --sample kuro",
     "dev:garou": "node scripts/dev-preset.mjs --sample garou",
     "dev:tech-docs": "node scripts/dev-preset.mjs --sample tech-docs",
+    "dev:kasumi": "node scripts/dev-preset.mjs --sample kasumi",
     "dev:minimal": "node scripts/dev-preset.mjs --fixture minimal-site",
     "build": "astro build",
     "preview": "astro preview",
