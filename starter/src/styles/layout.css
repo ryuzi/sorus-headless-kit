@@ -199,42 +199,42 @@
   }
 
   .button {
-    border: 1px solid var(--accent);
+    max-inline-size: 100%;
+    border: 1px solid var(--text);
     border-radius: var(--radius);
     padding: .62em 1.1em;
-    background: var(--accent);
-    color: var(--on-accent);
+    color: var(--text);
     font-weight: 500;
+    overflow-wrap: anywhere;
     text-decoration: none;
   }
 
-  .button:hover { background: var(--accent-hover); color: var(--on-accent); }
-  .button.secondary { background: transparent; color: var(--accent); }
-  .button.secondary:hover { background: var(--surface); color: var(--accent-hover); }
+  .button.secondary { border-color: var(--line); }
+  .button:hover { border-color: var(--text); background: var(--text); color: var(--canvas); }
 
   .listing-header { margin-block-end: clamp(1.5rem, 4vi, 3rem); }
 
   .category-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: .6rem;
+    gap: .15rem clamp(.9rem, 2.6vi, 1.8rem);
     margin-block-start: 1.25rem;
   }
 
   .category-nav a {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: .34rem .75rem;
+    border-block-end: 2px solid transparent;
+    padding: .45rem 0;
+    color: var(--muted);
     font-size: .875rem;
+    overflow-wrap: anywhere;
     text-decoration: none;
   }
 
-  .category-nav a:hover { border-color: var(--accent); }
+  .category-nav a:hover { color: var(--text); }
 
   .category-nav a[aria-current='page'] {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
+    border-block-end-color: var(--text);
+    color: var(--text);
   }
 
   .card {

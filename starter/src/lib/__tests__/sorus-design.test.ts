@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { DESIGN_PRESETS, getDesignMeta, getDesignPreset, SAMPLE_SLUGS, stripLeadingDuplicateHeading, viewTransitionId } from '../sorus-design.ts';
+import { getDesignMeta, getDesignPreset, SAMPLE_SLUGS, stripLeadingDuplicateHeading, viewTransitionId } from '../sorus-design.ts';
 
-test('resolves samples, defaults and legacy aliases with the documented precedence', (t) => {
+test('selects a sample from SORUS_SAMPLE only and defaults to kenchiku', (t) => {
   for (const name of ['SORUS_SAMPLE', 'SORUS_DESIGN']) {
     const previous = process.env[name];
     delete process.env[name];
@@ -14,33 +14,22 @@ test('resolves samples, defaults and legacy aliases with the documented preceden
   }
 
   assert.deepEqual(SAMPLE_SLUGS, ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs']);
-  assert.equal(DESIGN_PRESETS, SAMPLE_SLUGS);
-  assert.equal(getDesignPreset(), 'kenchiku');
-  assert.equal(getDesignPreset(''), 'kenchiku');
-  assert.equal(getDesignPreset('   '), 'kenchiku');
+  for (const value of [undefined, '', '   ']) assert.equal(getDesignPreset(value), 'kenchiku');
 
-  const aliases = { architectural: 'kenchiku', editorial: 'shosai', kinetic: 'kuro' };
-  const inputs = [...SAMPLE_SLUGS.map((sample) => [sample, sample]), ...Object.entries(aliases)];
-  for (const [value, expected] of inputs) {
-    assert.equal(getDesignPreset(` ${value} `), expected);
-    process.env.SORUS_DESIGN = value;
-    assert.equal(getDesignPreset(), expected);
-    delete process.env.SORUS_DESIGN;
-    process.env.SORUS_SAMPLE = value;
-    assert.equal(getDesignPreset(), expected);
-    delete process.env.SORUS_SAMPLE;
+  process.env.SORUS_DESIGN = 'garou';
+  assert.equal(getDesignPreset(), 'kenchiku');
+
+  for (const sample of SAMPLE_SLUGS) {
+    assert.equal(getDesignPreset(` ${sample} `), sample);
+    process.env.SORUS_SAMPLE = sample;
+    assert.equal(getDesignPreset(), sample);
   }
-
-  process.env.SORUS_DESIGN = 'editorial';
   process.env.SORUS_SAMPLE = 'garou';
-  assert.equal(getDesignPreset(), 'garou');
   assert.equal(getDesignPreset('shinbun'), 'shinbun');
-  process.env.SORUS_SAMPLE = '';
-  assert.equal(getDesignPreset(), 'kenchiku');
   process.env.SORUS_SAMPLE = 'unknown';
   assert.throws(() => getDesignPreset(), /SORUS_SAMPLE.*unknown.*kenchiku, shosai, shinbun, kuro, garou, tech-docs/);
-  for (const value of ['../samples', 'constructor', '__proto__']) {
-    assert.throws(() => getDesignPreset(value), /Unknown SORUS_SAMPLE or SORUS_DESIGN value/);
+  for (const value of ['architectural', 'editorial', 'kinetic', '../samples', 'constructor', '__proto__']) {
+    assert.throws(() => getDesignPreset(value), /Unknown SORUS_SAMPLE value/);
   }
 });
 

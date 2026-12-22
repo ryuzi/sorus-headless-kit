@@ -8,26 +8,16 @@ import techDocs from '../../../samples/tech-docs/sample.json' with { type: 'json
 export const SAMPLE_SLUGS = ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs'] as const;
 export type SampleSlug = (typeof SAMPLE_SLUGS)[number];
 
-export const DESIGN_PRESETS = SAMPLE_SLUGS;
-export type DesignPreset = SampleSlug;
-
 const designMeta = {
   kenchiku, shosai, shinbun, kuro, garou, 'tech-docs': techDocs,
 } satisfies Record<SampleSlug, { slug: string; name: string; category: string; summary: string; fontsUrl: string }>;
 
-const legacyAliases = new Map<string, SampleSlug>([
-  ['architectural', 'kenchiku'],
-  ['editorial', 'shosai'],
-  ['kinetic', 'kuro'],
-]);
-
 export function getDesignPreset(raw?: string): SampleSlug {
-  const value = (raw ?? process.env.SORUS_SAMPLE ?? import.meta.env?.SORUS_SAMPLE ??
-    process.env.SORUS_DESIGN ?? import.meta.env?.SORUS_DESIGN)?.trim();
+  const value = (raw ?? process.env.SORUS_SAMPLE ?? import.meta.env?.SORUS_SAMPLE)?.trim();
   if (!value) return 'kenchiku';
-  const sample = legacyAliases.get(value) ?? SAMPLE_SLUGS.find((slug) => slug === value);
+  const sample = SAMPLE_SLUGS.find((slug) => slug === value);
   if (!sample) {
-    throw new Error(`Unknown SORUS_SAMPLE or SORUS_DESIGN value ${JSON.stringify(value)}. Expected one of: ${SAMPLE_SLUGS.join(', ')}.`);
+    throw new Error(`Unknown SORUS_SAMPLE value ${JSON.stringify(value)}. Expected one of: ${SAMPLE_SLUGS.join(', ')}.`);
   }
   return sample;
 }
