@@ -183,6 +183,18 @@ test('public assets resolve against both a subpath and a site root', () => {
   }
 });
 
+test('data URL errors omit credentials, queries and fragments', () => {
+  for (const dataUrl of ['https://bad host/?token=secret', 'https://bad host/#secret',
+    'https://alice:secret@bad host/', 'https://alice:secret?x@example.org/', 'https://alice:secret#x@example.org/',
+    'https://alice:secret@example.org/?token=secret#secret']) {
+    assert.throws(() => createSorusClient({ dataUrl, useFixtures: false }), (error: Error) => {
+      assert.match(error.message, /SORUS_DATA_URL/);
+      assert.doesNotMatch(error.message, /alice|token|secret/);
+      return true;
+    });
+  }
+});
+
 test('normalizes pasted data roots and explains connection failures', async (t) => {
   const client = (dataUrl: string) => createSorusClient({ dataUrl, useFixtures: false });
   assert.equal(client('example.org').getDataOrigin(), 'https://example.org');

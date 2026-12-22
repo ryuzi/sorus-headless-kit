@@ -46,14 +46,23 @@ export type SorusClient = {
 
 const dataHint = 'starter/.env の SORUS_DATA_URL に /api-data/ より前の URL を指定してください（例 https://data.example.com）。';
 
+function urlForError(input: URL | string): string {
+  if (typeof input === 'string') {
+    // An unparsed password may itself contain ? or #, so look for userinfo before cutting.
+    return input.includes('@') ? '' : input.split(/[?#]/, 1)[0];
+  }
+  const url = new URL(input);
+  url.username = url.password = url.search = url.hash = '';
+  return url.href;
+}
+
 function readDataRoot(dataUrl: string): URL {
   const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(dataUrl) ? dataUrl : 'https://' + dataUrl;
   const url = URL.parse(candidate);
-  if (!url) throw new Error('配信元の URL を読み取れません。' + (candidate.includes('@') ? '' : candidate) + ' ' + dataHint);
+  if (!url) throw new Error('配信元の URL を読み取れません。' + urlForError(candidate) + ' ' + dataHint);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
       url.search || url.hash) {
-    url.username = url.password = url.search = url.hash = '';
-    throw new Error(url.href + ' 認証情報・クエリ・フラグメントを含まない HTTP(S) URL が必要です。' + dataHint);
+    throw new Error(urlForError(url) + ' 認証情報・クエリ・フラグメントを含まない HTTP(S) URL が必要です。' + dataHint);
   }
   url.pathname = url.pathname.replace(/\/+$/, '').replace(/\/api-data(?:\/site\.json)?$/, '') + '/';
   return url;
@@ -180,7 +189,7 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
     let data: unknown;
     if (dataRoot) {
       const endpoint = new URL(segments.map(encodeURIComponent).join('/'), dataRoot);
-      const failure = (reason: string) => new Error(endpoint.href + ' ' + reason + ' ' + dataHint);
+      const failure = (reason: string) => new Error(urlForError(endpoint) + ' ' + reason + ' ' + dataHint);
       const response = await fetch(endpoint, { headers: { Accept: 'application/json' } })
         .catch(() => { throw failure('配信元に接続できません。'); });
       if (!response.ok) throw failure('HTTP ' + response.status + '。');
@@ -189,7 +198,7 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
         assertSchema1(data, label);
       } catch {
         const site = new URL('api-data/site.json', dataRoot);
-        const check = endpoint.href === site.href ? '' : site.href + ' を確認してください。';
+        const check = endpoint.href === site.href ? '' : urlForError(site) + ' を確認してください。';
         throw failure('SORUS の公開 JSON には最上位に schema: 1 が必要です。' + check);
       }
     } else {
