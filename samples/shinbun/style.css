@@ -279,4 +279,122 @@
     border-inline-start: 1px solid var(--accent);
     line-height: 1.65;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='shinbun'] .hero::before,
+    [data-design='shinbun'] .hero-copy::before {
+      animation: shinbun-rule-sweep 760ms var(--ease-expo) backwards;
+      transform-origin: left;
+    }
+
+    [data-design='shinbun'] .hero h1 {
+      animation: shinbun-masthead 720ms var(--ease-expo) backwards;
+    }
+
+    [data-design='shinbun'] .hero .lede {
+      animation: shinbun-press-rise 720ms var(--ease-expo) 120ms backwards;
+    }
+
+    [data-design='shinbun'] .hero-actions {
+      animation: shinbun-press-rise 720ms var(--ease-expo) 220ms backwards;
+    }
+
+    [data-design='shinbun'] .hero-actions:focus-within {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    [data-design='shinbun'] .card > img {
+      transition: opacity 260ms var(--ease-expo);
+    }
+
+    [data-design='shinbun'] .card-title a {
+      transition: color 260ms var(--ease-expo);
+    }
+
+    [data-design='shinbun'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) > img {
+      opacity: .5;
+    }
+
+    [data-design='shinbun'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) .card-title a {
+      color: var(--muted);
+    }
+
+    [data-design='shinbun'] .card:is(:hover, :focus-within) .card-title a {
+      color: var(--accent);
+    }
+
+    @keyframes shinbun-rule-sweep {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes shinbun-masthead {
+      from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(.75rem);
+        opacity: 0;
+      }
+      to {
+        clip-path: inset(0);
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @keyframes shinbun-press-rise {
+      from {
+        transform: translateY(.75rem);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      [data-design='shinbun'] .card {
+        overflow: clip;
+        overflow-clip-margin: .4rem;
+      }
+
+      [data-design='shinbun'] :is(.document-image, .card > img) {
+        /* Clip the zoomed image back to its original box, including during the pan. */
+        --shinbun-photo-crop: calc(5% / 1.1);
+        animation: shinbun-photo-pan linear both;
+        animation-timeline: var(--shinbun-view-timeline, view(block));
+        animation-range: entry 0% exit 100%;
+      }
+
+      [data-design='shinbun'] .prose blockquote {
+        --shinbun-press-rule: var(--accent);
+      }
+
+      [data-design='shinbun'] :is(.prose blockquote, .scholarly):not(:focus-within) {
+        animation: shinbun-press-settle linear both;
+        animation-timeline: var(--shinbun-view-timeline, view(block));
+        animation-range: entry 0% entry 45%;
+      }
+
+      @keyframes shinbun-photo-pan {
+        from {
+          transform: scale(1.1) translateY(-4%);
+          clip-path: inset(calc(var(--shinbun-photo-crop) + 4%) var(--shinbun-photo-crop) calc(var(--shinbun-photo-crop) - 4%));
+        }
+        to {
+          transform: scale(1.1) translateY(4%);
+          clip-path: inset(calc(var(--shinbun-photo-crop) - 4%) var(--shinbun-photo-crop) calc(var(--shinbun-photo-crop) + 4%));
+        }
+      }
+
+      @keyframes shinbun-press-settle {
+        from {
+          transform: translateY(1rem);
+          border-inline-start-color: color-mix(in oklch, var(--shinbun-press-rule, var(--line)) 15%, transparent);
+        }
+        to { transform: none; }
+      }
+    }
+  }
 }

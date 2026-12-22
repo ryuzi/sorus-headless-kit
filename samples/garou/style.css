@@ -216,13 +216,109 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-design='garou'] .card > img {
-      transition: scale .28s ease-out, filter .28s ease-out;
+    [data-design='garou'] .hero h1 {
+      animation: garou-masthead 960ms var(--ease-expo) backwards;
     }
 
-    [data-design='garou'] .card > img:hover {
-      scale: 1.012;
-      filter: brightness(1.025);
+    [data-design='garou'] .hero .lede {
+      animation: garou-gallery-rise 960ms var(--ease-expo) 180ms backwards;
+    }
+
+    [data-design='garou'] .hero-actions {
+      animation: garou-gallery-rise 960ms var(--ease-expo) 300ms backwards;
+    }
+
+    [data-design='garou'] .hero-actions:focus-within {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    [data-design='garou'] .card > img {
+      transition: opacity 380ms var(--ease-expo), filter 380ms var(--ease-expo),
+        transform 420ms var(--ease-expo), box-shadow 420ms var(--ease-expo), border-color 320ms ease;
+    }
+
+    [data-design='garou'] .card-title a {
+      transition: color 380ms var(--ease-expo);
+    }
+
+    [data-design='garou'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) > img {
+      opacity: .36;
+      filter: saturate(.72);
+    }
+
+    [data-design='garou'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) .card-title a {
+      color: var(--muted);
+    }
+
+    [data-design='garou'] .card:is(:hover, :focus-within) > img {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 22px 44px -18px oklch(0 0 0 / .45);
+      border-color: color-mix(in oklch, var(--accent) 45%, var(--line));
+    }
+
+    @keyframes garou-masthead {
+      from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(1rem);
+        opacity: 0;
+      }
+      to {
+        clip-path: inset(0);
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @keyframes garou-gallery-rise {
+      from {
+        transform: translateY(1rem);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @container cards (min-width: 44rem) {
+        [data-design='garou'] .card:nth-child(odd):not(:last-child:nth-child(odd)) {
+          --garou-shift: 1.5rem;
+        }
+
+        [data-design='garou'] .card:nth-child(even) {
+          --garou-shift: 3.25rem;
+        }
+
+        [data-design='garou'] .card:not(:last-child:nth-child(odd)) {
+          animation: garou-museum-walk linear both;
+          animation-timeline: var(--garou-view-timeline, view(block));
+          animation-range: entry 0% exit 100%;
+        }
+      }
+
+      [data-design='garou'] :is(.card > img, .document-image, .gallery img) {
+        animation: garou-artwork-reveal linear backwards;
+        animation-timeline: var(--garou-view-timeline, view(block));
+        animation-range: entry 0% entry 48%;
+      }
+
+      @keyframes garou-museum-walk {
+        from { transform: translateY(var(--garou-shift)); }
+        to { transform: translateY(calc(var(--garou-shift) * -.5)); }
+      }
+
+      @keyframes garou-artwork-reveal {
+        from {
+          clip-path: inset(8% 0 0 0);
+          opacity: .2;
+        }
+        to {
+          clip-path: inset(0);
+          opacity: 1;
+        }
+      }
     }
   }
 }
