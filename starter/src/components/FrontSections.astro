@@ -42,6 +42,8 @@ const galleryImages = [...new Map(
 ).values()].map((image) => resolveFeaturedImage(image, assetOrigin)!);
 ---
 <header class:list={['hero', { 'hero-with-image': heroImage, 'hero--typographic': !heroImage }]}>
+  {/* Empty decoration layers. Hidden unless a sample paints a scene with them. */}
+  <div class="scene" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <i style={`--i:${index + 1}`} />)}</div>
   <div class="hero-copy">
     {showTitle && <h1>{title}</h1>}
     {lede && <p class="lede">{lede}</p>}
