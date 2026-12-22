@@ -10,6 +10,7 @@ import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
+import { unreadableDataUrls, unreadableMessage } from './unreadable-data-urls.ts';
 
 const fixtures = new URL('../../../../fixtures/sample-site/', import.meta.url);
 
@@ -183,41 +184,52 @@ test('public assets resolve against both a subpath and a site root', () => {
   }
 });
 
-test('data URL errors omit credentials, queries and fragments', () => {
-  for (const dataUrl of ['https://bad host/?token=secret', 'https://bad host/#secret',
-    'https://alice:secret@bad host/', 'https://alice:secret?x@example.org/', 'https://alice:secret#x@example.org/',
-    'https://alice:secret@example.org/?token=secret#secret', 'https://alice:secret/', 'https://alice:secret＠example.org/']) {
-    assert.throws(() => createSorusClient({ dataUrl, useFixtures: false }), (error: Error) => {
-      assert.match(error.message, /SORUS_DATA_URL/);
-      assert.doesNotMatch(error.message, /alice|token|secret/);
-      return true;
-    });
+test('unreadable data URLs are refused before connecting, without repeating the value', (t) => {
+  const request = t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
+  for (const dataUrl of unreadableDataUrls) {
+    assert.throws(() => createSorusClient({ dataUrl, useFixtures: false }), { message: unreadableMessage }, dataUrl);
+  }
+  assert.equal(request.mock.callCount(), 0);
+});
+
+test('normalizes readable data URLs', () => {
+  for (const [dataUrl, origin] of [
+    ['data.example.com', 'https://data.example.com'],
+    ['data.example.com/blog', 'https://data.example.com/blog'],
+    [' HTTPS://Example.org// ', 'https://example.org'],
+    ['https://example.org/blog/api-data/', 'https://example.org/blog'],
+    ['https://example.org/api-data/site.json', 'https://example.org'],
+    ['https://example.org/~me/my_site-1.0/', 'https://example.org/~me/my_site-1.0'],
+    ['https://example.org/ブログ・日記', 'https://example.org/%E3%83%96%E3%83%AD%E3%82%B0%E3%83%BB%E6%97%A5%E8%A8%98'],
+    ['https://example.org/%E3%83%96%E3%83%AD%E3%82%B0/a%20b', 'https://example.org/%E3%83%96%E3%83%AD%E3%82%B0/a%20b'],
+    ['https://日本語.example', 'https://xn--wgv71a119e.example'],
+    ['http://localhost:4321', 'http://localhost:4321'],
+    ['localhost:4321/api-data/', 'https://localhost:4321'],
+    ['http://127.0.0.1:8080/blog', 'http://127.0.0.1:8080/blog'],
+    ['http://[::1]:8080', 'http://[::1]:8080'],
+    ['http://sorus_web:8080', 'http://sorus_web:8080'],
+  ]) {
+    assert.equal(createSorusClient({ dataUrl, useFixtures: false }).getDataOrigin(), origin, dataUrl);
   }
 });
 
-test('mistyped data URLs keep credentials out of connection errors', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
-  for (const dataUrl of ['https:/alice:secret@example.org/', 'https//alice:secret@example.org',
-    '"https://alice:secret@example.org"', "'https://alice:secret@example.org'",
-    'SORUS_DATA_URL=https://alice:secret@example.org', 'https:/alice%3Asecret%40example.org/',
-    'https:/alice:secret＠example.org/', 'https:/secret@example.org/']) {
-    const client = createSorusClient({ dataUrl, useFixtures: false });
-    await assert.rejects(client.getSite(), (error: Error) => {
-      assert.match(error.message, /api-data\/site\.json.*接続.*SORUS_DATA_URL/, dataUrl);
-      assert.doesNotMatch(decodeURIComponent(error.message), /alice|secret/, dataUrl);
-      return true;
-    });
-  }
-});
-
-test('normalizes pasted data roots and explains connection failures', async (t) => {
-  const client = (dataUrl: string) => createSorusClient({ dataUrl, useFixtures: false });
-  assert.equal(client('example.org').getDataOrigin(), 'https://example.org');
-  assert.equal(client('https://example.org/blog/api-data/').getDataOrigin(), 'https://example.org/blog');
-  assert.throws(() => client('ftp://alice:secret@example.org/blog'), /^Error: ftp:\/\/example\.org\/blog 認証情報.*SORUS_DATA_URL/);
-  assert.throws(() => client('bad host'), /bad host.*SORUS_DATA_URL/);
-  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
-  await assert.rejects(client('example.org').getSite(), /example.org\/api-data\/site.json.*接続.*SORUS_DATA_URL/);
+test('every data error names the endpoint that was read and the setting', async (t) => {
+  const client = createSorusClient({ dataUrl: 'example.org/blog/api-data/', useFixtures: false });
+  let respond = (): Response => { throw new TypeError('fetch failed'); };
+  t.mock.method(globalThis, 'fetch', async () => respond());
+  const rejects = (reason: RegExp) => assert.rejects(client.getArticles(), (error: Error) => {
+    assert.ok(error.message.startsWith('https://example.org/blog/api-data/articles.json '), error.message);
+    assert.match(error.message, reason);
+    assert.match(error.message, /SORUS_DATA_URL/);
+    return true;
+  });
+  await rejects(/接続できません/);
+  respond = () => new Response('', { status: 500 });
+  await rejects(/HTTP 500/);
+  respond = () => new Response('<html>');
+  await rejects(/公開 JSON を読み取れません/);
+  respond = () => new Response('{}');
+  await rejects(/schema: 1.*https:\/\/example\.org\/blog\/api-data\/site\.json を確認/);
 });
 
 test('non-SORUS JSON errors identify the endpoint and data setting', async (t) => {

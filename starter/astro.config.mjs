@@ -3,7 +3,7 @@ import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
-import { assertBuildDataSource, displayDataUrl, resolveFixtureSet } from './src/lib/sorus-client.ts';
+import { assertBuildDataSource, readDataRoot, resolveFixtureSet } from './src/lib/sorus-client.ts';
 import { getDesignPreset } from './src/lib/sorus-design.ts';
 
 const assetFolders = ['uploads', 'attachments', 'og-image'];
@@ -32,7 +32,7 @@ function sorusSite() {
         : undefined;
       dataSource = fixtureSet
         ? `サンプル（fixtures/${fixtureSet}）`
-        : displayDataUrl(dataUrl) || 'SORUS_DATA_URL（URL を読み取れません）';
+        : readDataRoot(dataUrl).href;
       return {
         define: {
           'import.meta.env.SORUS_SAMPLE': JSON.stringify(sample),

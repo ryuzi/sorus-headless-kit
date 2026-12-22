@@ -17,9 +17,10 @@ const { lang, title, description, image, noindex } = Astro.props;
 const sample = getDesignPreset(import.meta.env.SORUS_SAMPLE);
 const { fontsUrl, iconUrl, name } = getDesignMeta(sample);
 const host = origin ? new URL(origin).host : '';
+const preview = import.meta.env.DEV && /^\/preview\/?$/.test(Astro.url.pathname);
 // preview.astro sets an error status whenever it cannot show the requested draft.
-const draft = import.meta.env.DEV && /^\/preview\/?$/.test(Astro.url.pathname) &&
-  Astro.url.searchParams.has('sorus_preview') && Astro.response.status === 200;
+const notice = import.meta.env.DEV && !(preview && Astro.response.status !== 200);
+const draft = preview && Astro.url.searchParams.has('sorus_preview');
 const shown = draft ? '下書き' : host ? host + ' の記事' : '見本の記事';
 const from = draft ? 'SORUS の下書き' : host ? host + '（接続中の SORUS）' : 'このキットに入っている見本';
 ---
@@ -35,11 +36,11 @@ const from = draft ? 'SORUS の下書き' : host ? host + '（接続中の SORUS
     {image && <meta property="og:image" content={image} />}
     <link rel="icon" href={iconUrl} />
     {fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
-    {import.meta.env.DEV && <style is:inline set:html={devSourceCss}></style>}
+    {notice && <style is:inline set:html={devSourceCss}></style>}
   </head>
   <body>
     <slot />
-    {import.meta.env.DEV && (
+    {notice && (
       <details class="dev-source">
         <summary>制作中 · {shown}を表示<span class="dev-source-reduced"> · 動きは停止中</span></summary>
         <div class="dev-source-panel">

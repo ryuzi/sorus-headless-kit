@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { unreadableDataUrls, unreadableMessage } from './unreadable-data-urls.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const env = {
@@ -49,8 +50,7 @@ test('astro dev logs the selected data source and applies SORUS_SAMPLE', () => {
   for (const [dataUrl, dataSource] of [
     ['', 'サンプル（fixtures/minimal-site）'],
     ['https://data.example.test/published', 'https://data.example.test/published'],
-    ['https://alice:hunter2@example.invalid/?token=tok123', 'https://example.invalid/'],
-    ['https:/alice:hunter2@example.invalid/', 'https://https/…/'],
+    ['data.example.test/published/api-data/', 'https://data.example.test/published/'],
   ]) {
     const dev = spawnSync(process.execPath, ['--input-type=module', '--eval', start], {
       cwd: root, env: { ...env, SORUS_DATA_URL: dataUrl }, encoding: 'utf8', timeout: 60_000,
@@ -58,7 +58,29 @@ test('astro dev logs the selected data source and applies SORUS_SAMPLE', () => {
     assert.ifError(dev.error);
     assert.equal(dev.status, 0, dev.stdout + dev.stderr);
     assert.ok(dev.stdout.includes(`データ元: ${dataSource}`), dev.stdout);
-    assert.doesNotMatch(dev.stdout + dev.stderr, /alice|hunter2|tok123/);
     if (!dataUrl) assert.match(dev.stdout, /<html[^>]*data-design="shosai"/);
   }
+});
+
+test('astro dev refuses unreadable data URLs without printing them', () => {
+  const start = `
+    import { inspect } from 'node:util';
+    import { dev } from 'astro';
+    for (const dataUrl of JSON.parse(process.env.DATA_URLS)) {
+      process.env.SORUS_DATA_URL = dataUrl;
+      await dev({ server: { host: '127.0.0.1', port: 0, open: false } }).then(
+        async (server) => { console.log('STARTED'); await server.stop(); },
+        (error) => console.log('REFUSED', error.message, inspect(error)),
+      );
+    }
+    process.exit();
+  `;
+  const dev = spawnSync(process.execPath, ['--input-type=module', '--eval', start], {
+    cwd: root, env: { ...env, DATA_URLS: JSON.stringify(unreadableDataUrls) }, encoding: 'utf8', timeout: 120_000,
+  });
+  assert.ifError(dev.error);
+  const output = dev.stdout + dev.stderr;
+  assert.doesNotMatch(output, /alice|\bali\b|secret|example\.org|bad host/);
+  assert.doesNotMatch(output, /STARTED/);
+  assert.equal(output.split('REFUSED ' + unreadableMessage).length - 1, unreadableDataUrls.length, output);
 });
