@@ -1,0 +1,42 @@
+# main への PR と main への push で、.navigator/verify.sh とデザイン監査を実行する。
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: starter/package-lock.json
+
+      - name: Install dependencies
+        working-directory: starter
+        run: npm ci
+
+      - name: verify.sh
+        run: bash .navigator/verify.sh
+
+      - name: visual-audit self-test
+        run: node tools/visual-audit.mjs --self-test
+
+      - name: visual-audit
+        run: node tools/visual-audit.mjs
