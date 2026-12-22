@@ -9,9 +9,20 @@ const pagePath = '/_preview/page_fixture.json';
 const redirectPath = '/_preview/redirect_token.json';
 const redirectTarget = '/_preview/redirect_target.json';
 const invalidDocumentPath = '/_preview/invalid_fixture.json';
-const invalidPath = '/api-data/site.json';
+const sitePath = '/api-data/site.json';
 const forbiddenUrl = 'https://example.com/_preview/a.json';
 const hits = [];
+const site = {
+  schema: 1,
+  site: { name: 'Preview Test Site', description: '', copyright: 'Preview Test Copyright', image: {} },
+  languages: [{ lang: 'ja', name: 'Preview Test Site', path: '/' }, { lang: 'en', name: 'Preview Test Site', path: '/en/' }],
+  menu: [{ label: 'Preview Test Menu', path: '/guide' }],
+  footer_menu: [{ label: 'Preview Test Footer', path: '/about' }],
+  front: { pages: [], sections: [] },
+  categories: [],
+};
+let siteStatus = 200;
+let siteDocument = site;
 
 const draft = {
   schema: 1,
@@ -43,6 +54,10 @@ const page = {
 
 const desktop = createServer((request, response) => {
   hits.push([request.method, request.url]);
+  if (request.url === sitePath) {
+    response.writeHead(siteStatus, { 'Content-Type': 'application/json' }).end(JSON.stringify(siteDocument));
+    return;
+  }
   if (request.url === redirectPath) {
     response.writeHead(302, { Location: redirectTarget }).end();
     return;
@@ -77,9 +92,9 @@ try {
   desktop.listen(0, '127.0.0.1');
   await listening;
   const desktopOrigin = `http://127.0.0.1:${desktop.address().port}`;
-  // Any unintended public-data lookups will also hit the mock and fail the request assertions.
   process.env.SORUS_DATA_URL = desktopOrigin;
   process.env.SORUS_USE_FIXTURES = '0';
+  process.env.SORUS_SAMPLE = 'shosai';
   process.env.ASTRO_TELEMETRY_DISABLED = '1';
   astro = await dev({
     root: fileURLToPath(new URL('../', import.meta.url)),
@@ -96,13 +111,24 @@ try {
     assert.equal(response.headers.get('cache-control'), 'no-store', label);
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer', label);
     assert.match(html, /<meta name="robots" content="noindex"/, label);
+    assert.match(html, /<meta name="referrer" content="no-referrer"/, label);
     if (source !== undefined) assert.ok(!html.includes(source), 'The preview URL must stay out of the HTML');
     return html;
   }
 
-  await requestPreview(undefined, 200, 'preview instructions');
+  function assertSiteChrome(html) {
+    const header = html.match(/<header class="site-header"[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+    const footer = html.match(/<footer class="site-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? '';
+    assert.match(header, /<a class="site-brand"[^>]*>Preview Test Site<\/a>/);
+    assert.match(header, /<a href="\/guide"[^>]*>\s*Preview Test Menu\s*<\/a>/);
+    assert.match(footer, /<a href="\/about"[^>]*>\s*Preview Test Footer\s*<\/a>/);
+    assert.match(footer, /<small class="footer-copyright"[^>]*>\s*Preview Test Copyright\s*<\/small>/);
+  }
+
+  assertSiteChrome(await requestPreview(undefined, 200, 'preview instructions'));
   for (const [path, document, kind] of [[articlePath, article, 'article'], [pagePath, page, 'page']]) {
     const html = await requestPreview(desktopOrigin + path, 200, `${kind} draft`);
+    assertSiteChrome(html);
     assert.ok(html.includes(`>${document.title}</h1>`));
     assert.ok(html.includes(`Unsaved ${kind} body`));
     assert.ok(html.includes(`src="${desktopOrigin}/uploads/${kind}-body.webp"`));
@@ -111,17 +137,43 @@ try {
     assert.ok(html.includes('draft-badge'));
   }
   await requestPreview(forbiddenUrl, 400, 'off-host preview URL');
-  await requestPreview(desktopOrigin + invalidPath, 400, 'non-preview path');
+  await requestPreview(desktopOrigin + sitePath, 400, 'non-preview path');
   await requestPreview(desktopOrigin + redirectPath, 502, 'redirecting preview URL');
   await requestPreview(desktopOrigin + invalidDocumentPath, 502, 'unsupported draft schema');
+
+  for (const [status, document, label] of [
+    [500, {}, 'site.json HTTP failure'],
+    [200, { schema: 1, site: site.site }, 'site.json missing required fields'],
+  ]) {
+    siteStatus = status;
+    siteDocument = document;
+    const html = await requestPreview(desktopOrigin + articlePath, 502, label);
+    assert.match(html, /公開サイトの情報（site\.json）を取得できないため、プレビューを表示できません/);
+    assert.match(html, /\.env の SORUS_DATA_URL を確認してから、再読み込みしてください/);
+    const body = html.slice(html.indexOf('<body'));
+    assert.match(body, /<a href=""[^>]*>\s*再読み込み\s*<\/a>/);
+    assert.match(html, /<html lang="ja" data-design="shosai"/);
+    assert.match(html, /<style[^>]*>[^<]*\.preview-message\s*\{/);
+    assert.doesNotMatch(body, /class="site-brand"|class="site-footer"|Preview Test Site/);
+  }
+
   assert.equal(forbiddenAttempts, 0);
   assert.deepEqual(hits, [
+    ['GET', sitePath],
+    ['GET', sitePath],
     ['GET', articlePath],
+    ['GET', sitePath],
     ['GET', pagePath],
+    ['GET', sitePath],
+    ['GET', sitePath],
+    ['GET', sitePath],
     ['GET', redirectPath],
+    ['GET', sitePath],
     ['GET', invalidDocumentPath],
+    ['GET', sitePath],
+    ['GET', sitePath],
   ]);
-  console.log('Draft article and page rendered. Disallowed URLs, redirects, and invalid JSON were rejected.');
+  console.log('Branded drafts and styled site-data errors rendered. Disallowed URLs, redirects, and invalid JSON were rejected.');
 } finally {
   globalThis.fetch = realFetch;
   await Promise.all([

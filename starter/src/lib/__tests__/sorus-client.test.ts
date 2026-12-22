@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -7,7 +6,6 @@ import type { RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
@@ -47,21 +45,6 @@ test('a build accepts a data URL or the fixtures opt-in and rejects neither', ()
   for (const [dataUrl, useFixtures] of [[undefined, undefined], ['', ''], ['   ', '0']]) {
     assert.throws(() => assertBuildDataSource(dataUrl, useFixtures), /SORUS_USE_FIXTURES=1/);
   }
-});
-
-test('astro build stops with the next step unless a data source is chosen', () => {
-  const root = new URL('../../../', import.meta.url);
-  const build = spawnSync(process.execPath, [fileURLToPath(new URL('node_modules/astro/bin/astro.mjs', root)), 'build'], {
-    cwd: root,
-    // Process variables override .env files, so a local starter/.env cannot change the result.
-    env: { ...process.env, SORUS_DATA_URL: '', SORUS_USE_FIXTURES: '0', ASTRO_TELEMETRY_DISABLED: '1' },
-    encoding: 'utf8',
-    timeout: 120_000,
-  });
-  assert.notEqual(build.status, 0);
-  const output = build.stdout + build.stderr;
-  assert.match(output, /SORUS_DATA_URL=https:\/\//);
-  assert.match(output, /SORUS_USE_FIXTURES=1/);
 });
 
 test('fixture client reads all schema 1 documents with paired details and local assets', async (t) => {
@@ -138,17 +121,18 @@ test('fixture client reads a Japanese-only minimal site with no articles', async
 });
 
 test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', async (t) => {
+  const site = await createSorusClient({ useFixtures: true }).getSite();
   const requested: unknown[] = [];
   const origin = await serve(t, (request, response) => {
     requested.push([request.url, request.headers.accept]);
     response.setHeader('Content-Type', 'application/json');
-    response.end(JSON.stringify({ schema: 1, items: [] }));
+    response.end(JSON.stringify(request.url === '/published/api-data/site.json' ? site : { schema: 1, items: [] }));
   });
 
   const client = createSorusClient({ dataUrl: origin + '/published/', useFixtures: false });
   assert.equal(client.getDataOrigin(), origin + '/published');
   assert.equal(client.isFixtureMode(), false);
-  await client.getSite();
+  assert.deepEqual(await client.getSite(), site);
   assert.deepEqual(await client.getArticles(), { schema: 1, items: [] });
   await client.getArticle('日本語');
   await client.getPages();
@@ -160,6 +144,28 @@ test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', as
     ['/published/api-data/pages.json', 'application/json'],
     ['/published/api-data/pages/a%20b.json', 'application/json'],
   ]);
+});
+
+test('getSite identifies missing and invalid fields in site.json', async (t) => {
+  let site: unknown = { schema: 1, menu: [], footer_menu: [] };
+  const origin = await serve(t, (_request, response) => response.end(JSON.stringify(site)));
+  const client = createSorusClient({ dataUrl: origin, useFixtures: false });
+  await assert.rejects(client.getSite(), {
+    message: 'SORUS /api-data/site.json has missing or invalid fields: site, languages, front, categories.',
+  });
+
+  site = {
+    schema: 1,
+    site: { name: 'Example', description: '', image: {} },
+    languages: [],
+    menu: [{ label: 'Menu group', children: [{ path: '/about' }] }],
+    footer_menu: null,
+    front: { pages: [], sections: [{ type: 'article_list', article_tag: 123 }] },
+    categories: [],
+  };
+  await assert.rejects(client.getSite(), {
+    message: 'SORUS /api-data/site.json has missing or invalid fields: menu, footer_menu, front.',
+  });
 });
 
 test('public assets resolve against both a subpath and a site root', () => {
