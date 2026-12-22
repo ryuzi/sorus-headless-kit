@@ -183,7 +183,7 @@ async function waitForOpening(page) {
 async function capture(preset, dist) {
   const settings = getDesignMeta(preset).capture;
   if (!settings) throw new Error(preset + '/sample.json requires capture.scheme for --previews');
-  const { scheme, focus, offset = 115, width = 960 } = settings;
+  const { scheme, focus, offset = 115, width = 960, motion } = settings;
   const sharp = require('sharp');
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
   try {
@@ -202,8 +202,9 @@ async function capture(preset, dist) {
       await waitForOpening(page);
       const file = join(catalog, preset, 'preview-' + name + '.webp');
       await sharp(await page.screenshot()).resize(960, 768).webp({ quality: 88 }).toFile(file);
-      if (preset === 'kasumi' && name === 'front') {
+      if (motion && name === 'front') {
         // Only the ambient loops are left. Step them on from the still above.
+        const frameDelay = 125;
         const frames = [];
         for (let i = 0; i < 48; i++) {
           await page.evaluate(step => {
@@ -212,11 +213,11 @@ async function capture(preset, dist) {
               animation.pause();
               animation.currentTime += step;
             }
-          }, i ? 125 : 0);
+          }, i ? frameDelay : 0);
           frames.push(await sharp(await page.screenshot()).resize(600).png().toBuffer());
         }
         await sharp(frames, { join: { animated: true } })
-          .webp({ delay: 125, loop: 0, quality: 82 })
+          .webp({ delay: frames.map(() => frameDelay), loop: 0, quality: 82 })
           .toFile(join(catalog, preset, 'preview-motion.webp'));
       }
     }
