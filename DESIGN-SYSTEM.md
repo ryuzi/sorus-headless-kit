@@ -35,13 +35,13 @@
 
 | `SORUS_SAMPLE` | 見出し（欧文・和文） | 本文 | 等幅 | 空間アーキタイプと Signature Move |
 | :--- | :--- | :--- | :--- | :--- |
-| [`kenchiku`](samples/kenchiku/)（既定） | Plus Jakarta Sans、Noto Sans JP | Plus Jakarta Sans、Noto Sans JP | JetBrains Mono | **建築・水平索引型**。囲いのないマストヘッドと 1px の水平罫。広い一覧では連番と日付・カテゴリから見出し・抜粋、右の 16:10 の写真へ視線を運ぶ。 |
+| [`kenchiku`](samples/kenchiku/) | Plus Jakarta Sans、Noto Sans JP | Plus Jakarta Sans、Noto Sans JP | JetBrains Mono | **建築・水平索引型**。囲いのないマストヘッドと 1px の水平罫。広い一覧では連番と日付・カテゴリから見出し・抜粋、右の 16:10 の写真へ視線を運ぶ。 |
 | [`shosai`](samples/shosai/) | Cormorant Garamond、Shippori Mincho | Noto Sans JP | `ui-monospace` | **書斎・文芸モノグラフ型**。和紙の紙目と二重罫の扉。広い一覧の5件を全幅のリードと見開き2組で組み、幅のある日本語記事の余白に縦書き署名を置く。 |
 | [`shinbun`](samples/shinbun/) | Playfair Display、Zen Old Mincho | Noto Sans JP | IBM Plex Mono | **新聞・ブロードシート型**。太細の二重罫と、2/3 幅の主記事、1/3 幅の縦罫付き短報欄。広い一覧の5件を6列で組み、4・5件目は半幅ずつ。英語記事の冒頭はドロップキャップ。 |
 | [`kuro`](samples/kuro/) | Syne、Noto Sans JP | Noto Sans JP | Space Mono | **現代スタジオ・キネティック型**。黒曜石の色とエッジの光。広い一覧の先頭に写真があればカードいっぱいに広げ、5件なら後続は2列2段。対応環境ではスクロールに連動して写真の奥行きと読書進捗を示す。 |
 | [`garou`](samples/garou/) | Instrument Serif、Shippori Mincho | Inter、Noto Sans JP | `ui-monospace` | **白壁画廊・写真集型**。余白のあるマットに写真を額装し、キャプションの前に `No. 01` のような作品番号を置く。広い画面は段違いの2列で、奇数件の最後は中央の展示にする。 |
 | [`tech-docs`](samples/tech-docs/) | Inter、Noto Sans JP | Inter、Noto Sans JP | JetBrains Mono | **技術書・ハンドブック型**。番号・カテゴリ・見出し・日付を横罫で揃える索引。固定ページのツリーと目次は現在地を罫線で示し、コードと引用の囲みを読み分けられるようにする。 |
-| [`kasumi`](samples/kasumi/) | Cormorant Garamond、Shippori Mincho | Plus Jakarta Sans、Noto Sans JP | IBM Plex Mono | **霞**。すりガラスのような扉の背後で光と霞が漂う。広い一覧は先頭記事を全幅にし、縁に光を巡らせ、後続を2列に組む。 |
+| [`kasumi`](samples/kasumi/)（既定） | Cormorant Garamond、Shippori Mincho | Plus Jakarta Sans、Noto Sans JP | IBM Plex Mono | **霞**。すりガラスのような扉の背後で光と霞が漂う。広い一覧は先頭記事を全幅にし、縁に光を巡らせ、後続を2列に組む。 |
 
 ### 配色トークン（Light / Dark）
 

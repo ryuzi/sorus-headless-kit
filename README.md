@@ -13,57 +13,66 @@ SORUS で公開
 
 ### 1. まず見た目と動きを試す
 
-[キットを取得](#キットを取得する)したら、キットのフォルダで次の3行を実行します。
+[Node.js](https://nodejs.org/ja/download) 24 以上を入れ、ターミナルで実行します。[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) を展開した場合は、そのフォルダで最後の1行だけ実行します。
 
 ```sh
-cd starter
-npm ci
-npm run dev:kasumi
+git clone https://github.com/ryuzi/sorus-headless-kit.git
+cd sorus-headless-kit
+npm start
 ```
 
-ブラウザで [http://localhost:4321/](http://localhost:4321/) を開き、そのまま数秒待つと霞と光がゆっくり動きます。
+ブラウザが開き、霞と光がゆっくり動きます。[ほかの作例も見る](#デザインを選ぶ7つの作例)
 
 ### 2. 生成 AI に独自サイトを作ってもらう
 
-[ONE-SHOT.md](ONE-SHOT.md) を丸ごとコピーして、普段使っている生成 AI のチャットに貼るだけで始められます。
+[ONE-SHOT.md](ONE-SHOT.md) の冒頭の短い依頼文をコピーして、普段使っている生成 AI のチャットに貼るだけで始められます。
 
 ### 3. 公開中の SORUS サイトにつなぐ
 
-`starter/.env` がない場合だけ `starter/.env.example` をコピーして作ります。既存のファイルは上書きせず、次の2項目だけを追加・変更します。URL は自分の配信元に置き換えます。 [キットの取得手順](#キットを取得する)
+`starter/.env` がない場合だけ `starter/.env.example` をコピーして作ります。既存のファイルは上書きせず、次の2項目だけを追加・変更します。URL は自分の配信元に置き換えます。 [キットの取得手順](#1-まず見た目と動きを試す)
 
 ```dotenv
 SORUS_DATA_URL=https://data.example.com
 SORUS_USE_FIXTURES=0
 ```
 
-配信元の `/api-data/site.json` をブラウザで開き、最上位に `"schema": 1` があることを確かめます。同じ PC で動く SORUS も使えます。`starter/` で初回だけ `npm ci` を実行し、`npm run dev` で起動します。起動済みの場合は再起動し、自分の記事と画像が表示されることを確かめます。
-
-### キットを取得する
-
-[Node.js](https://nodejs.org/ja/download) 24 以上（npm は同梱）を入れ、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) を展開して、そのフォルダをターミナルで開きます。Git があれば、次のコマンドでも取得できます。
-
-```sh
-git clone https://github.com/ryuzi/sorus-headless-kit.git
-cd sorus-headless-kit
-```
+配信元の `/api-data/site.json` をブラウザで開き、最上位に `"schema": 1` があることを確かめます。同じ PC で動く SORUS も使えます。`starter/` で初回だけ `npm ci` を実行し、`npm run dev` で起動します。起動中でも同じコマンドで切り替わります。画面の右下に配信元が出たら、自分の記事と画像を確認します。
 
 ## デザインを選ぶ（7つの作例）
 
-ダークモードで撮影したトップと記事一覧を見比べて、作りたいサイトに近い作例を選べます。開発サーバーを起動中なら停止し、`starter/` で選んだコマンドを1行実行します。Windows、macOS、Linux で同じコマンドを使えます。
+左はトップの一部、右は記事一覧です。別のターミナルで `starter/` を開き、気になる作例のコマンドを実行すると表示が切り替わります。
 
-| 作例 | 向いているサイトと起動 | 動きの特徴 | トップ | 記事一覧 |
-| :--- | :--- | :--- | :--- | :--- |
-| [霞](samples/kasumi/) | アート・エッセイ・スタジオ<br>`npm run dev:kasumi` | **操作なしでも常時ゆらぐ**。霞、光線、1px の光輪、光点 | <img src="samples/kasumi/preview-front.webp" width="200" alt="霞のトップ"> | <img src="samples/kasumi/preview-list.webp" width="200" alt="霞の記事一覧"> |
-| [建築索引](samples/kenchiku/)（既定） | ブログ・個人サイト<br>`npm run dev:kenchiku` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/kenchiku/preview-front.webp" width="200" alt="建築索引のトップ"> | <img src="samples/kenchiku/preview-list.webp" width="200" alt="建築索引の記事一覧"> |
-| [書斎](samples/shosai/) | 文芸・出版<br>`npm run dev:shosai` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/shosai/preview-front.webp" width="200" alt="書斎のトップ"> | <img src="samples/shosai/preview-list.webp" width="200" alt="書斎の記事一覧"> |
-| [新聞](samples/shinbun/) | メディア・ニュース<br>`npm run dev:shinbun` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/shinbun/preview-front.webp" width="200" alt="新聞のトップ"> | <img src="samples/shinbun/preview-list.webp" width="200" alt="新聞の記事一覧"> |
-| [黒曜](samples/kuro/) | スタジオ・ポートフォリオ<br>`npm run dev:kuro` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/kuro/preview-front.webp" width="200" alt="黒曜のトップ"> | <img src="samples/kuro/preview-list.webp" width="200" alt="黒曜の記事一覧"> |
-| [白壁画廊](samples/garou/) | 写真・作品集<br>`npm run dev:garou` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/garou/preview-front.webp" width="200" alt="白壁画廊のトップ"> | <img src="samples/garou/preview-list.webp" width="200" alt="白壁画廊の記事一覧"> |
-| [技術書](samples/tech-docs/) | 技術文書・ハンドブック<br>`npm run dev:tech-docs` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/tech-docs/preview-front.webp" width="200" alt="技術書のトップ"> | <img src="samples/tech-docs/preview-list.webp" width="200" alt="技術書の記事一覧"> |
+| [霞](samples/kasumi/)（既定） · アート・エッセイ・スタジオ | `npm run dev:kasumi` |
+| :--- | :--- |
+| <img src="samples/kasumi/preview-front.webp" width="420" alt="霞のトップ"> | <img src="samples/kasumi/preview-list.webp" width="420" alt="霞の記事一覧"> |
+
+| [建築索引](samples/kenchiku/) · ブログ・個人サイト | `npm run dev:kenchiku` |
+| :--- | :--- |
+| <img src="samples/kenchiku/preview-front.webp" width="420" alt="建築索引のトップ"> | <img src="samples/kenchiku/preview-list.webp" width="420" alt="建築索引の記事一覧"> |
+
+| [書斎](samples/shosai/) · 文芸・出版 | `npm run dev:shosai` |
+| :--- | :--- |
+| <img src="samples/shosai/preview-front.webp" width="420" alt="書斎のトップ"> | <img src="samples/shosai/preview-list.webp" width="420" alt="書斎の記事一覧"> |
+
+| [新聞](samples/shinbun/) · メディア・ニュース | `npm run dev:shinbun` |
+| :--- | :--- |
+| <img src="samples/shinbun/preview-front.webp" width="420" alt="新聞のトップ"> | <img src="samples/shinbun/preview-list.webp" width="420" alt="新聞の記事一覧"> |
+
+| [黒曜](samples/kuro/) · スタジオ・ポートフォリオ | `npm run dev:kuro` |
+| :--- | :--- |
+| <img src="samples/kuro/preview-front.webp" width="420" alt="黒曜のトップ"> | <img src="samples/kuro/preview-list.webp" width="420" alt="黒曜の記事一覧"> |
+
+| [白壁画廊](samples/garou/) · 写真・作品集 | `npm run dev:garou` |
+| :--- | :--- |
+| <img src="samples/garou/preview-front.webp" width="420" alt="白壁画廊のトップ"> | <img src="samples/garou/preview-list.webp" width="420" alt="白壁画廊の記事一覧"> |
+
+| [技術書](samples/tech-docs/) · 技術文書・ハンドブック | `npm run dev:tech-docs` |
+| :--- | :--- |
+| <img src="samples/tech-docs/preview-front.webp" width="420" alt="技術書のトップ"> | <img src="samples/tech-docs/preview-list.webp" width="420" alt="技術書の記事一覧"> |
 
 記事0件・写真なしの `minimal-site` は `npm run dev:minimal` で試せます。作例も指定する場合は `npm run dev:kasumi -- --fixture minimal-site` のように実行します。
 
-作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。公開先のビルドにも同じ値を設定します。`SORUS_SAMPLE` が未設定か空なら `kenchiku` が選ばれます。見た目を調整するには、選んだ作例の `samples/<slug>/style.css` を編集します。
+作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。公開先のビルドにも同じ値を設定します。`SORUS_SAMPLE` が未設定か空なら `kasumi` が選ばれます。見た目を調整するには、選んだ作例の `samples/<slug>/style.css` を編集します。
 
 開発サーバーは、`SORUS_DATA_URL` が未設定ならサンプルを表示します。配信元を設定済みの場合は `SORUS_USE_FIXTURES=1` でサンプルに切り替えられます。静的サイトを作る `npm run build` には、配信元か `SORUS_USE_FIXTURES=1` の指定が必要です。
 
@@ -91,7 +100,7 @@ Cloudflare Workers Builds または Pages に Git リポジトリを接続し、
 | :--- | :--- |
 | Root directory | `starter`。リポジトリに同階層の `samples/` と `fixtures/` を含めてください |
 | Build command | `npm run build` |
-| Build variables（ビルド時の環境変数） | `SORUS_DATA_URL=https://data.example.com`、`SORUS_USE_FIXTURES=0`、`SORUS_SAMPLE=kenchiku`（選んだ作例のスラッグ）、`NODE_VERSION=24` |
+| Build variables（ビルド時の環境変数） | `SORUS_DATA_URL=https://data.example.com`、`SORUS_USE_FIXTURES=0`、`SORUS_SAMPLE=kasumi`（選んだ作例のスラッグ）、`NODE_VERSION=24` |
 | Pages の Build output directory | `dist` |
 | Workers Builds の Deploy command | `npx wrangler deploy`（下の `starter/wrangler.jsonc` を使う） |
 
@@ -202,7 +211,7 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 
 | コマンド | 実行場所 | 内容 |
 | :--- | :--- | :--- |
-| `npm run dev` | `starter/` | 開発サーバーを起動（既定ポート `4321`） |
+| `npm run dev` | `starter/` | 開発サーバーを起動（[http://localhost:4321/](http://localhost:4321/)、`-- --sample kuro --port 4322` で作例・ポートを指定） |
 | `npm run dev:kenchiku`、`npm run dev:shosai`、`npm run dev:shinbun` | `starter/` | 建築索引、書斎、新聞のいずれかで起動 |
 | `npm run dev:kuro`、`npm run dev:garou`、`npm run dev:tech-docs` | `starter/` | 黒曜、白壁画廊、技術書のいずれかで起動 |
 | `npm run dev:kasumi` | `starter/` | 霞で起動 |
@@ -215,5 +224,14 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 | `npm run audit:design` | `starter/` | カタログ、配色、CSS レイヤー、モーションガードを検査し、7作例 × 2フィクスチャの全14組をビルド |
 | `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイル、フィクスチャ、型、単体テスト、静的ビルド、下書きプレビューをまとめて確認 |
+
+### プレビューの再撮影
+
+Chrome をインストールした環境で、ルートから実行します。Edge を使う場合は環境変数 `BROWSER_CHANNEL` を `msedge` にします。
+
+```sh
+npm --prefix starter install --no-save playwright-core@1.66.1 sharp@0.35.6
+node tools/visual-audit.mjs --previews
+```
 
 ライセンスは [MIT](LICENSE) です。

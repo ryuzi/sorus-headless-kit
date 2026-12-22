@@ -183,6 +183,15 @@ test('public assets resolve against both a subpath and a site root', () => {
   }
 });
 
+test('normalizes pasted data roots and explains connection failures', async (t) => {
+  const client = (dataUrl: string) => createSorusClient({ dataUrl, useFixtures: false });
+  assert.equal(client('example.org').getDataOrigin(), 'https://example.org');
+  assert.equal(client('https://example.org/blog/api-data/').getDataOrigin(), 'https://example.org/blog');
+  assert.throws(() => client('bad host'), /bad host.*SORUS_DATA_URL/);
+  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
+  await assert.rejects(client('example.org').getSite(), /example.org\/api-data\/site.json.*接続.*SORUS_DATA_URL/);
+});
+
 test('public data rejects unsupported schemas and non-success status codes', async (t) => {
   const origin = await serve(t, (request, response) => {
     if (request.url === '/api-data/pages/missing.json') response.statusCode = 404;
@@ -194,7 +203,7 @@ test('public data rejects unsupported schemas and non-success status codes', asy
   await assert.rejects(client.getArticle('one'), /schema: 1/);
   await assert.rejects(client.getPages(), /schema: 1/);
   await assert.rejects(client.getPage('one'), /schema: 1/);
-  await assert.rejects(client.getPage('missing'), /HTTP 404/);
+  await assert.rejects(client.getPage('missing'), /127\.0\.0\.1:\d+.*HTTP 404.*SORUS_DATA_URL/);
   for (const value of [null, [], {}, { schema: '1' }]) {
     assert.throws(() => assertSchema1(value, 'document'), /document must have schema: 1/);
   }

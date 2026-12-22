@@ -35,5 +35,5 @@ const assetOrigin = client.getDataOrigin();
         {articles.map((article, index) => <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} heading="h2" transition {index} />)}
       </div>
     </section>
-  ) : <p class="empty">{japanese ? '公開記事はありません。' : 'No articles published.'}</p>}
+  ) : <p class="empty">{japanese ? '公開記事はありません。' : 'No articles published.'} <a href={getLangPrefix(lang) + '/'}>{japanese ? 'トップに戻る' : 'Back home'}</a></p>}
 </BaseLayout>

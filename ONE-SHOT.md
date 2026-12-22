@@ -2,9 +2,14 @@
 
 ## 使い方（自分のサイトを作りたい人へ）
 
-1. このファイルを**丸ごとコピー**し、普段使っている生成 AI のチャットに貼り付けます。使いたい技術があれば、このときに書き添えます。
-2. 用途、雰囲気、動きの好みを分かる範囲で答えます。複数の案を見たいときは「比較したい」と伝えます。「おまかせ」でも進められます。
-3. 生成 AI が作ったサイトをまずサンプルデータで開き、見た目を確認します。次に公開先や配信元を確認して SORUS に接続し、記事や画像が表示されることを確かめます。
+次の枠内を生成 AI に貼ります。リンクを開けない AI には下の指示全文を渡してください。
+
+```text
+次の指示に沿って SORUS のサイトを作ってください。まず用途や好みを聞き、候補を画像で見せてください。
+https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/ONE-SHOT.md
+会話だけならコードと手順を示し、コマンドを実行できるならサンプルで起動して画面も確認してください。
+画像例 https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kasumi/preview-front.webp
+```
 
 ## ここから下が生成 AI への指示です
 
@@ -42,17 +47,19 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 
 ### 3. 方向を提案して作例を選ぶ
 
-7作例から、内容と雰囲気、動きの好みに合う土台を選びます。**何もしていなくても静かに動く**表現なら `kasumi`、開幕やスクロール・ホバー・ページ切り替えをきっかけに動く表現ならほかの6作例が候補です。各作例は `starter/` で表のコマンドを実行すると確かめられます（起動中の開発サーバーは先に停止します）。画像は `samples/<スラッグ>/preview-front.webp` と `preview-list.webp` にあります。
+7作例から、内容と雰囲気、動きの好みに合う土台を選びます。**何もしていなくても静かに動く**表現なら `kasumi`、開幕やスクロール・ホバー・ページ切り替えをきっかけに動く表現ならほかの6作例が候補です。各作例は `starter/` で表のコマンドを実行すると確かめられます。候補には次のトップ画像を添えます。記事一覧は同じディレクトリの `preview-list.webp` です。
+
+[kasumi](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kasumi/preview-front.webp) · [kenchiku](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kenchiku/preview-front.webp) · [shosai](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/shosai/preview-front.webp) · [shinbun](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/shinbun/preview-front.webp) · [kuro](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kuro/preview-front.webp) · [garou](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/garou/preview-front.webp) · [tech-docs](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/tech-docs/preview-front.webp)
 
 | スラッグ | 見た目 | 向いているサイト | 起動 |
 | :--- | :--- | :--- | :--- |
-| `kenchiku`（既定） | 石のような白と墨色。細い横線で区切った目録 | ブログ・個人サイト | `npm run dev:kenchiku` |
+| `kenchiku` | 石のような白と墨色。細い横線で区切った目録 | ブログ・個人サイト | `npm run dev:kenchiku` |
 | `shosai` | 和紙と明朝。二重の線で綴じた文芸誌 | 文芸・出版 | `npm run dev:shosai` |
 | `shinbun` | 新聞紙色とえんじ。大きな主記事と短い記事の段組み | メディア・ニュース | `npm run dev:shinbun` |
 | `kuro` | 黒い石と翡翠色。写真と光の演出 | スタジオ・ポートフォリオ | `npm run dev:kuro` |
 | `garou` | 白い壁と額装した写真。作品番号 | 写真・作品集 | `npm run dev:garou` |
 | `tech-docs` | 仕様書のように揃った一覧と目次。青緑の線 | 技術文書・ハンドブック | `npm run dev:tech-docs` |
-| `kasumi` | すりガラス越しの光。操作せずに見ている間も霞と光がゆっくり動く | アート・エッセイ・スタジオ | `npm run dev:kasumi` |
+| `kasumi`（既定） | すりガラス越しの光。操作せずに見ている間も霞と光がゆっくり動く | アート・エッセイ・スタジオ | `npm run dev:kasumi` |
 
 比較を希望された場合だけ、骨格が異なる案を複数提示してください。それ以外はおすすめの1案と理由を伝え、「おまかせ」ならそのまま着手します。
 

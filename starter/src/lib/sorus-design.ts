@@ -15,7 +15,7 @@ const designMeta = {
 
 export function getDesignPreset(raw?: string): SampleSlug {
   const value = (raw ?? process.env.SORUS_SAMPLE ?? import.meta.env?.SORUS_SAMPLE)?.trim();
-  if (!value) return 'kenchiku';
+  if (!value) return 'kasumi';
   const sample = SAMPLE_SLUGS.find((slug) => slug === value);
   if (!sample) {
     throw new Error(`Unknown SORUS_SAMPLE value ${JSON.stringify(value)}. Expected one of: ${SAMPLE_SLUGS.join(', ')}.`);

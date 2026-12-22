@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { getDesignMeta, getDesignPreset, SAMPLE_SLUGS, hasMatchingLeadingHeading, viewTransitionId } from '../sorus-design.ts';
 
-test('selects a sample from SORUS_SAMPLE only and defaults to kenchiku', (t) => {
+test('selects a sample from SORUS_SAMPLE only and defaults to kasumi', (t) => {
   for (const name of ['SORUS_SAMPLE', 'SORUS_DESIGN']) {
     const previous = process.env[name];
     delete process.env[name];
@@ -14,10 +14,10 @@ test('selects a sample from SORUS_SAMPLE only and defaults to kenchiku', (t) => 
   }
 
   assert.deepEqual(SAMPLE_SLUGS, ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs', 'kasumi']);
-  for (const value of [undefined, '', '   ']) assert.equal(getDesignPreset(value), 'kenchiku');
+  for (const value of [undefined, '', '   ']) assert.equal(getDesignPreset(value), 'kasumi');
 
   process.env.SORUS_DESIGN = 'garou';
-  assert.equal(getDesignPreset(), 'kenchiku');
+  assert.equal(getDesignPreset(), 'kasumi');
 
   for (const sample of SAMPLE_SLUGS) {
     assert.equal(getDesignPreset(` ${sample} `), sample);

@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -301,7 +302,65 @@ function auditCss(samples, selected) {
   return issues;
 }
 
-function auditBuilds(selected) {
+const schemes = {
+  kasumi: 'dark', kuro: 'dark', 'tech-docs': 'dark',
+  kenchiku: 'light', garou: 'light', shinbun: 'light', shosai: 'light',
+};
+
+async function capture(preset) {
+  const require = createRequire(join(starter, 'package.json'));
+  const { chromium } = require('playwright-core');
+  const sharp = require('sharp');
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 960, height: 768 }, colorScheme: schemes[preset],
+    });
+    // Serve only files from this build, without taking a port.
+    const dist = join(starter, 'dist');
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== 'http://gallery.test') return route.abort();
+      const path = join(dist, decodeURIComponent(url.pathname), url.pathname.endsWith('/') ? 'index.html' : '');
+      if (relative(dist, path).startsWith('..') || !statSync(path, { throwIfNoEntry: false })?.isFile()) return route.abort();
+      await route.fulfill({ path });
+    });
+    for (const [name, path] of [['front', '/'], ['list', '/articles/']]) {
+      await page.goto('http://gallery.test' + path);
+      if (name === 'front' && preset !== 'kasumi') {
+        const focus = {
+          shinbun: '.section-heading + .card-grid',
+          kuro: '.section-heading + .card-grid',
+          garou: '.gallery',
+        }[preset] ?? '.card-grid';
+        await page.locator(focus).first().evaluate(el =>
+          window.scrollTo({ top: el.getBoundingClientRect().top - 115, behavior: 'instant' }));
+      }
+      await page.waitForTimeout(1800);
+      const file = join(catalog, preset, 'preview-' + name + '.webp');
+      await sharp(await page.screenshot()).webp({ quality: 88 }).toFile(file);
+      if (preset === 'kasumi' && name === 'front') {
+        const frames = [];
+        for (let i = 0; i < 48; i++) {
+          await page.evaluate(time => {
+            for (const animation of document.getAnimations()) {
+              animation.pause();
+              animation.currentTime = time;
+            }
+          }, 2000 + i * 125);
+          frames.push(await sharp(await page.screenshot()).resize(600).png().toBuffer());
+        }
+        await sharp(frames, { join: { animated: true } })
+          .webp({ delay: 125, loop: 0, quality: 82 })
+          .toFile(join(catalog, preset, 'preview-motion.webp'));
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+async function auditBuilds(selected, previews) {
   const issues = [];
   const index = join(starter, 'dist', 'index.html');
   const indexStats = () => statSync(index, { bigint: true, throwIfNoEntry: false });
@@ -328,6 +387,7 @@ function auditBuilds(selected) {
       }
       const html = readFileSync(index, 'utf8');
       const attribute = /<html\b[^>]*?\sdata-design\s*=\s*(["'])([^"']*)\1/i.exec(html);
+      if (previews && fixture === 'sample-site') await capture(preset);
       if (attribute?.[2] !== preset) {
         issues.push(`${label} starter/dist/index.html is missing data-design="${preset}" on <html>`);
       }
@@ -458,7 +518,7 @@ function selfTest() {
   console.log('PASS visual audit self-test');
 }
 
-function main(args) {
+async function main(args) {
   const options = new Set();
   let filter;
   for (let index = 0; index < args.length; index++) {
@@ -467,7 +527,7 @@ function main(args) {
       const value = args[++index];
       if (!value?.trim() || value.startsWith('-')) throw new Error(`${arg} requires one of: ${SAMPLE_SLUGS.join(', ')}`);
       filter = getDesignPreset(value);
-    } else if (['--help', '--css-only', '--self-test'].includes(arg)) {
+    } else if (['--previews', '--help', '--css-only', '--self-test'].includes(arg)) {
       options.add(arg);
     } else {
       throw new Error(`Unknown option ${arg}. See --help.`);
@@ -475,6 +535,7 @@ function main(args) {
   }
   if (options.has('--help')) {
     console.log(`Usage: node tools/visual-audit.mjs [--css-only] [--sample <slug> | --preset <slug>]
+  --previews       Refresh the gallery (see README.md)
   --css-only       Check CSS contrast and motion without building
   --sample <slug>  Check one sample (${SAMPLE_SLUGS.join(', ')})
   --preset <slug>  Alias for --sample
@@ -490,7 +551,7 @@ function main(args) {
   const samples = discoverSamples();
   const selected = filter ? [filter] : [...samples.keys()];
   const issues = auditCss(samples, selected);
-  if (!options.has('--css-only')) issues.push(...auditBuilds(selected));
+  if (!options.has('--css-only')) issues.push(...await auditBuilds(selected, options.has('--previews')));
   if (issues.length) {
     for (const issue of issues) console.error(issue);
     process.exitCode = 1;
@@ -500,7 +561,7 @@ function main(args) {
 }
 
 try {
-  main(process.argv.slice(2));
+  await main(process.argv.slice(2));
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

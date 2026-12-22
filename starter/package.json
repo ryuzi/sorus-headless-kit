@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/dev-preset.mjs",
     "dev:kenchiku": "node scripts/dev-preset.mjs --sample kenchiku",
     "dev:shosai": "node scripts/dev-preset.mjs --sample shosai",
     "dev:shinbun": "node scripts/dev-preset.mjs --sample shinbun",
