@@ -1,7 +1,7 @@
 ---
 import ArticleCard from './ArticleCard.astro';
 import ContentBody from './ContentBody.astro';
-import { stripLeadingDuplicateHeading } from '../lib/sorus-design.ts';
+import { getDesignPreset, hasMatchingLeadingHeading } from '../lib/sorus-design.ts';
 import { buildArticlePath, buildPagePath, filterArticlesByTag, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
 import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
 import { resolveFeaturedImage } from '../lib/sorus-url.ts';
@@ -22,11 +22,8 @@ const language = site.languages.find((entry) => entry.lang === lang);
 const hero = site.front.sections.find((section) => section.type === 'hero');
 const title = front?.title ?? language?.name ?? site.site.name;
 const lede = front?.excerpt || site.site.description;
-const frontBodyHtml = front?.html ? stripLeadingDuplicateHeading(front.html, title) : '';
-// Keep links to the removed heading pointing to the title that replaced it.
-const titleId = front && frontBodyHtml !== front.html
-  ? front.html.match(/^\s*<h[1-6]\b[^>]*?\sid\s*=\s*(["'])([^"']*)\1/i)?.[2]
-  : undefined;
+const showTitle = !front || !hasMatchingLeadingHeading(front.html, title);
+const revealSections = getDesignPreset() !== 'kasumi';
 const sections: FrontSection[] = site.front.sections.length
   ? site.front.sections
   : [{ type: 'article_list' }];
@@ -46,7 +43,7 @@ const galleryImages = [...new Map(
 ---
 <header class:list={['hero', { 'hero-with-image': heroImage, 'hero--typographic': !heroImage }]}>
   <div class="hero-copy">
-    <h1 id={titleId}>{title}</h1>
+    {showTitle && <h1>{title}</h1>}
     {lede && <p class="lede">{lede}</p>}
     {hero && (
       <div class="hero-actions">
@@ -57,16 +54,16 @@ const galleryImages = [...new Map(
   </div>
   {heroImage && <img {...heroImage} decoding="async" />}
 </header>
-{front && (frontBodyHtml || front.translations.length > 0 || front.attachments.length > 0) && (
+{front && (front.html || front.translations.length > 0 || front.attachments.length > 0) && (
   <article class="front-body">
-    <ContentBody content={{ ...front, html: frontBodyHtml }} {site} {assetOrigin} />
+    <ContentBody content={front} {site} {assetOrigin} />
   </article>
 )}
 {sections.map((section, sectionIndex) => {
   if (section.type === 'cards') {
     const cards = (section.pages ?? []).flatMap((slug) => pageBySlug.get(slug) ?? []);
     return cards.length > 0 && (
-      <section class="front-section reveal-in">
+      <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <h2>{section.title || (japanese ? '固定ページ' : 'Pages')}</h2>
         <div class="card-grid">
           {cards.map((page, index) => <ArticleCard item={page} href={pageHref(page)} {assetOrigin} {index} />)}
@@ -77,7 +74,7 @@ const galleryImages = [...new Map(
   if (section.type === 'gallery') {
     const images = galleryImages.slice(0, section.limit || 6);
     return images.length > 0 && (
-      <section class="front-section reveal-in">
+      <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <div class="section-heading">
           <h2>{section.title || (japanese ? 'ギャラリー' : 'Gallery')}</h2>
           {section.link_url && <a href={section.link_url} rel={externalRel(section.link_url)}>{section.link_label || section.link_url}</a>}
@@ -96,7 +93,7 @@ const galleryImages = [...new Map(
   const filteredArticles = articlesBySection[sectionIndex];
   if (filteredArticles?.length) {
     return (
-      <section class="front-section reveal-in">
+      <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <div class="section-heading">
           <h2>{section.title || (japanese ? '最新の記事' : 'Recent articles')}</h2>
           <a href={articleIndex}>{articlesLabel}</a>

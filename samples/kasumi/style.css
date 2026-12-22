@@ -359,8 +359,3 @@
     }
   }
 }
-
-@layer motion {
-  /* The shared scroll reveal moves whole sections, including their text. */
-  [data-design='kasumi'] .reveal-in { animation: none; }
-}

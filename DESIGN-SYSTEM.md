@@ -25,7 +25,7 @@
 
 `SORUS_SAMPLE` で読み込む CSS が決まり、レイアウトは `<html data-design="<slug>">` を出力します。`tokens` と `design` のルールをこの属性でスコープします。`SORUS_SAMPLE` が未設定か空なら `kenchiku` を使います。未登録の値はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[サンプル設定](starter/src/lib/sorus-design.ts)・[作例ギャラリーと起動手順](README.md#デザインを選ぶ7つの作例)
 
-通常の宣言では、後ろにある `@layer motion` が `@layer design` より優先されます。共通の `.reveal-in` を止めたり動きを差し替えたりするときは、作例側でも `@layer motion` に置き、`data-design` で対象を指定します。「霞」はこの方法でセクション全体の入場を止めています。 [共通モーション](starter/src/styles/motion.css)・[霞の実装](samples/kasumi/style.css)
+[FrontSections.astro](starter/src/components/FrontSections.astro) の `revealSections` で、作例ごとに共通の入場を使うか決めます。「霞」では文字を動かさず背景や輪郭に動きを絞るため、セクションに `.reveal-in` を付けません。 共通の動きを差し替える場合は、`@layer design` より優先される `@layer motion` に書き、`data-design` で対象を指定します。
 
 ## 7つのデザインサンプル
 

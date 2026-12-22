@@ -13,3 +13,9 @@
 依存関係をインストールした `starter/` で `npm run dev:kasumi` を実行します。 [トップ](http://localhost:4321/)・[記事一覧](http://localhost:4321/articles/)
 
 記事・写真なしの扉を確認するには、起動中のサーバーを止めて、同じディレクトリで `npm run dev:kasumi -- --fixture minimal-site` を実行します。
+
+## プレビュー
+
+| トップ | 記事一覧 |
+| :--- | :--- |
+| ![トップ](preview-front.webp) | ![記事一覧](preview-list.webp) |

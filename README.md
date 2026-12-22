@@ -29,7 +29,7 @@ npm run dev:kasumi
 
 ### 3. 公開中の SORUS サイトにつなぐ
 
-キットを取得したら、`starter/.env.example` を `starter/.env` にコピーし、次の2行を設定します。URL は自分の配信元に置き換えます。 [キットの取得手順](#キットを取得する)
+`starter/.env` がない場合だけ `starter/.env.example` をコピーして作ります。既存のファイルは上書きせず、次の2項目だけを追加・変更します。URL は自分の配信元に置き換えます。 [キットの取得手順](#キットを取得する)
 
 ```dotenv
 SORUS_DATA_URL=https://data.example.com
@@ -155,7 +155,7 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 | `Unknown SORUS_SAMPLE` と出る | `SORUS_SAMPLE` を `kenchiku`、`shosai`、`shinbun`、`kuro`、`garou`、`tech-docs`、`kasumi` のいずれかにします |
 | `npm run build` が取得先の指定がないと言って止まる | `starter/.env` か公開先のビルド時の環境変数に、`SORUS_DATA_URL`（自分のサイト）か `SORUS_USE_FIXTURES=1`（サンプル）を設定します |
 | データの取得が `HTTP 404` などで失敗する | `SORUS_DATA_URL` は `/api-data/` の手前までです。`<URL>/api-data/site.json` をブラウザで開いて確かめます |
-| 画面がサンプルのまま変わらない | `SORUS_DATA_URL` を設定して `SORUS_USE_FIXTURES=0` にし、`npm run dev` で起動し直します |
+| 画面がサンプルのまま変わらない | `SORUS_DATA_URL` に配信元を設定して `SORUS_USE_FIXTURES=0` にし、`npm run dev` で起動し直します |
 | 動きが見えない（静止している） | 「動きを減らす」（`prefers-reduced-motion: reduce`）が有効な間は、装飾の動きが自動で止まります。動きを試すときは OS の設定（Windows の「アニメーション効果」など）や、ブラウザの開発者ツールでのエミュレーションを確認します |
 
 ## 新しい作例を足すとき

@@ -36,16 +36,16 @@ const headingEntities: Record<string, string> = {
   '&#39;': "'",
 };
 
-export function stripLeadingDuplicateHeading(html: string, title: string): string {
+export function hasMatchingLeadingHeading(html: string, title: string): boolean {
   const heading = /^\s*<h([1-6])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/i.exec(html);
-  if (!heading) return html;
+  if (!heading) return false;
 
   const text = heading[2].replace(/<[^>]*>/g, '').replace(
     /&(?:amp|lt|gt|quot|#39);/g,
     (entity) => headingEntities[entity],
   );
   const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
-  return normalize(text) === normalize(title) ? html.slice(heading[0].length).trimStart() : html;
+  return normalize(text) === normalize(title);
 }
 
 function encodeTransitionPart(value: string): string {

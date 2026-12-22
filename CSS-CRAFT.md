@@ -183,13 +183,7 @@ SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・�
 
 ### 共通の入場アニメーションを外す
 
-共通の `.reveal-in` はスクロールで文字を含むセクション全体を動かします。「霞」では背景や輪郭の動きに絞るため、作例側でこの入場を無効にします。レイヤー順では `@layer motion` が `@layer design` より優先されるので、共通の入場を上書きするときは `@layer motion` に書きます。 [共通のモーション CSS](starter/src/styles/motion.css)
-
-```css
-@layer motion {
-  [data-design='kasumi'] .reveal-in { animation: none; }
-}
-```
+[FrontSections.astro](starter/src/components/FrontSections.astro) の `revealSections` で、作例ごとに共通の入場を使うか決めます。「霞」では文字を動かさず背景や輪郭に動きを絞るため、セクションに `.reveal-in` を付けません。
 
 ### 無操作での動きを実ブラウザで確認する
 
@@ -291,14 +285,14 @@ Scroll-Driven Animations で、読者のスクロール位置に動きを結び�
 2. ビューポートへの出入りを使うときは `@supports ((animation-timeline: view()) and (animation-range: entry))`、ページ全体のスクロールを使うときは `@supports (animation-timeline: scroll())` で囲みます。`animation-timeline` だけを検査すると、`animation-range` に未対応のブラウザで動きが崩れます。
 3. 外側に `@media (prefers-reduced-motion: no-preference)` を重ねます。`tools/visual-audit.mjs` は、この2条件のどちらかが欠けた `animation-timeline` をエラーにします。
 
-タイムラインは `var(--<名前>-timeline, view(block))` のようにカスタムプロパティ経由で指定します。作例が共通の `.reveal-in` を止めたいときは、`--reveal-in-timeline: none` を設定します。
+タイムラインは `var(--<名前>-timeline, view(block))` のようにカスタムプロパティ経由で指定します。
 
 ### 共通のカーテン開示
 
 `starter/src/styles/motion.css` の `.reveal-in` は、画面に入る前半（`entry 0% entry 45%`）で、下から 1.5rem 持ち上がりながら下端のマスクを開きます。透明度は変えないので、途中で止まっても文字は薄くなりません。
 
 ```css
-@layer design {
+@layer motion {
   @media (prefers-reduced-motion: no-preference) {
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
       .reveal-in {
@@ -432,7 +426,7 @@ Scroll-Driven Animations で、読者のスクロール位置に動きを結び�
 
 ### `@property` で動かす光
 
-`@property` を登録すると、角度やパーセントのカスタムプロパティをアニメーションできます。kit では `@property` をスタイルシートの最上位に置きます（`tools/visual-audit.mjs` は、最上位の登録とその `syntax`・`inherits`・`initial-value` をレイヤー外でも許可します）。kit の作例は、動きの部分を `@supports at-rule(@property)` で囲んでいます。
+`@property` を登録すると、角度やパーセントのカスタムプロパティをアニメーションできます。kit では `@property` をスタイルシートの最上位に置きます（`tools/visual-audit.mjs` は、最上位の登録とその `syntax`・`inherits`・`initial-value` をレイヤー外でも許可します）。`kuro` と `tech-docs` は動きの部分を `@supports at-rule(@property)` で囲みます。`kasumi` は `--kasumi-play-state` のフォールバックを `paused` にして、未対応の環境で動きを止めます。
 
 **回転するエッジ光（`kuro`）**: カードの 1px の枠線にだけ円錐グラデーションを乗せ、マスクで中をくり抜き、ホバー中に角度を回します。
 
@@ -529,7 +523,7 @@ Scroll-Driven Animations で、読者のスクロール位置に動きを結び�
 Cross-Document View Transitions は、MPA（通常のページ遷移）のまま、一覧のカードから詳細へ画像と見出しをつなげて見せます。`starter/src/styles/motion.css` の実装です。
 
 ```css
-@layer design {
+@layer motion {
   @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
 
@@ -582,7 +576,7 @@ Cross-Document View Transitions は、MPA（通常のページ遷移）のまま
 ## 技法 6 — 品格を守るモーション設計手順
 
 1. **静止した完成形を先に作る。** 動きを全部消した状態で、本文・操作・色・余白を仕上げます。
-2. **主役の仕掛けを選ぶ。** 下の対応表から、骨格に合うものを選びます。目安は2〜3個で、1つの要素には重ねすぎないようにします。
+2. **主役の仕掛けを選ぶ。** 下の対応表から、骨格に合うものを選びます。同じの要素には重ねすぎないようにします。
 3. **合成されるプロパティを中心に書く。** `transform`、`opacity`、`clip-path`、`filter` が目安です。大きなぼかしや影の連続的なアニメーションは、小さな面に限ると軽く済みます。
 4. **ガードを付ける。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に置きます。`@supports` や `var()` の代替値を機能に合わせて使い、非対応の環境にも静止した完成形を用意します（kit の作例はさらに `@layer` の内側に置きます）。
 5. **開始状態で取り残さない。** `both` または `backwards` の fill-mode を使い、`opacity: 0` で始めるなら、必ず終端で `1` に戻します。キーボードで入るボタンや入力欄は `:focus-within` で保護します。
@@ -596,7 +590,7 @@ Cross-Document View Transitions は、MPA（通常のページ遷移）のまま
 
 目安（作例の個性に合わせて変えてかまいません）:
 
-- 弾む、揺れる、回り続けるなどの動きは、酔いやすいので控えめにする。ホバーの移動は 4px 前後が落ち着きます。
+- 弾む、揺れる、回り続けるなどの動きは、酔いやすいので控えめにする。ホバー時の移動は小さく抑えます。
 - 動きの代わりに色を増やさず、アクセントの役割を決めておく。
 
 ### どの作例でどの技法を見られるか
