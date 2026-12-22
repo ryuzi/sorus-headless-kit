@@ -1,20 +1,16 @@
 # CSS-CRAFT.md — 純 CSS で動きと光をつくる手引き
 
-SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・光・奥行きの技法集です。開いたまま静かに動く霞から、表示直後やスクロール、ホバー、ページ遷移で動く演出まで扱います。 [作例ギャラリー](README.md#デザインを選ぶ7つの作例)
+SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・光・奥行きの技法集です。開いたまま動き続ける風景から、表示直後やスクロール、ホバー、ページ遷移で動く演出まで扱います。 [作例ギャラリー](README.md#デザインを選ぶ7つの作例)
 
-コードは共通 CSS と各作例の `style.css` の抜粋・要約です。作例のルールは `@layer design` に置き、共通の動きを上書きするときは `@layer motion`、`@property` の登録はスタイルシートの最上位を使います。別の作例に移すときは、対象の `data-design` と参照するトークンを揃えます。共通の入場（`.reveal-in`）、読書進捗、View Transitions は共通 CSS にあります。 [共通のモーション CSS](starter/src/styles/motion.css)
+港のコードはこの手引きの作例です。ほかのコードは共通 CSS と各作例の `style.css` の抜粋です。作例のルールは `@layer design` に置き、共通の動きを上書きするときは `@layer motion`、`@property` の登録はスタイルシートの最上位を使います。別の作例に移すときは、対象の `data-design` と参照するトークンを揃えます。共通の入場（`.reveal-in`）、読書進捗、View Transitions は共通 CSS にあります。 [共通のモーション CSS](starter/src/styles/motion.css)
 
 ## なぜ「動きと光」が感動を決めるのか
 
-感動は、静かな画面にだけ動きが差し込まれたときの落差から生まれます。次の3つを出発点にします。
+まず静止した状態で組版と色を整えます。何に目を向けてほしいかを決め、題材や操作に合った動きを加えます。
 
-1. **主役の仕掛けを絞る。** すべてを動かすと落ち着かず、安っぽく見えがちです。開幕の演出、一覧のスポットライト、スクロールの奥行きなど、作例の骨格に合うものを選びます（目安は1ページに2〜3個）。
-2. **静止状態の組版と色が先に完成していること。** 動きを止めても、色、読みやすい行長と余白だけで成立する画面にします。動きは仕上げの一手です。
-3. **動かなくても読めること。** 動きの初期状態で本文や操作を隠さず、`prefers-reduced-motion: reduce` や非対応ブラウザでは静止した完成形を見せます。
+動きが始まる前から本文を読めて、操作できるようにします。`prefers-reduced-motion: reduce` や非対応ブラウザでは静止した完成形を見せます。
 
 ## 共通の約束
-
-レイヤーは kit 内部の約束、対応検査と動きの軽減は守る条件、動かす属性と長さは目安です。
 
 | 約束 | 内容 |
 | :--- | :--- |
@@ -23,175 +19,285 @@ SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・�
 | メディア条件 | 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側だけで有効にする |
 | 対応検査 | `@supports` など機能に合った条件で囲み、非対応でも読める静止状態を用意する |
 | 動かす属性 | 目安として、合成だけで済む `transform`、`opacity`、`clip-path` を中心にする。`width`・`top` などレイアウトを動かす属性は、かくつきやすい |
-| 長さ | 開幕は 460〜960ms、ホバーは 180〜420ms、スタッガーの遅延は 80〜300ms が目安 |
 
-## 技法 0 — 開いたまま静かに動く常時モーション（アンビエント）
+## 技法 0 — 扉に動く風景を描く
 
-「霞」のトップでは背景の霞と光点、記事一覧では先頭記事の光輪が動きます。ヘッダー下の光線は両方の画面で見られます。静止状態の色と構図を先に作り、下の動きは `prefers-reduced-motion: no-preference` のときだけ有効にします。 [霞の起動手順](samples/kasumi/)・[実装の全体](samples/kasumi/style.css)
+まず、サイトの題材から一枚の絵を思い浮かべます。何が見え、どこから光が来て、どこに文字を置けるでしょうか。「霞」なら、左に静かな空、右に朝日か満月、その下に山と湖があります。手前の霧が遠くの雲より速く流れるので、湖までの距離が伝わります。 [動く「霞」の作例](samples/kasumi/)・[実装](samples/kasumi/style.css)
 
-### 3層の霞をずらして漂わせる
+奥の空から手前へ絵を重ね、遠いものほど空の色に近づけます。ぼかしたグラデーションだけでは、何を見ているか伝わりません。まず輪郭で何の風景かを伝え、ぼかしは光や空気の境に使います。
 
-`body::before` と `body::after` に画面を覆う固定の放射グラデーションを置き、`.hero::before` に扉の範囲で切り抜く3層目を置きます。グラデーションの形を毎回変えず、疑似要素を `translate3d()` と `scale()` で移動・拡大します。周期を素数の 17 秒・23 秒・31 秒にずらし、負の遅延で初回表示からそれぞれ4秒・6秒・8秒進んだ位相にします。
+| 題材 | 奥から手前へ | 文字を置くところ |
+| :--- | :--- | :--- |
+| 雨の夜の街 | 雲 → 遠いビル → 街灯 → 路面の反射 → 手前の雨 | 灯りの少ない壁 |
+| 深海 | 水の色 → 遠くの魚 → 岩棚 → 海藻 → 漂う粒 | 開けた水の中 |
+| 紅葉の庭 | 空 → 淡い木立 → 池 → 枝 → 舞う葉 | 枝の切れ間 |
+| 星の降る砂漠 | 星 → 遠い砂丘 → 砂の筋 → 手前の岩 | 地平線の上の静かな空 |
+
+以下は朝と夜の港を描く例です。選んだ作例の `style.css` に順に貼り、`harbor` を作例のスラッグに置き換えます。すでに風景を描いている作例では、元の風景のルールと差し替えます。キットの扉には、装飾専用の `.scene` に空の `<i>` が並んでいます。`nth-child()` で奥から順に選べるので、HTML の変更は不要です。 [扉の構造](starter/src/components/FrontSections.astro)
+
+### 空と文字の場所を決める
+
+絵を文字の背後に置き、見出しとリンクは最初から表示します。港の例では、左上の空を静かに保つため、左から空色を重ねます。狭い画面ではその覆いを上からかけ、景色を文字の下に見せます。
 
 ```css
-@property --kasumi-drift {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: .5;
-}
-
 @layer design {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-design='kasumi'] body::before {
-      --kasumi-travel-x: -37vi;
-      --kasumi-travel-y: 16vh;
-      animation: kasumi-drift 17s ease-in-out -4s infinite;
-    }
-
-    [data-design='kasumi'] body::after {
-      --kasumi-travel-x: 32vi;
-      --kasumi-travel-y: -21vh;
-      animation: kasumi-drift 23s ease-in-out -6s infinite;
-    }
-
-    [data-design='kasumi'] .hero::before {
-      --kasumi-travel-x: -42vi;
-      --kasumi-travel-y: -12vh;
-      animation: kasumi-drift 31s ease-in-out -8s infinite;
-    }
-
-    [data-design='kasumi'] :is(body, .hero)::before,
-    [data-design='kasumi'] body::after {
-      will-change: transform;
-      transform: translate3d(
-        calc(var(--kasumi-drift, .5) * var(--kasumi-travel-x)),
-        calc(var(--kasumi-drift, .5) * var(--kasumi-travel-y)), 0
-      ) scale(calc(1 + var(--kasumi-drift, .5) * .14));
-      animation-play-state: var(--kasumi-play-state, paused);
-    }
-
-    @keyframes kasumi-drift {
-      0%, 100% { --kasumi-drift: 0; }
-      50% { --kasumi-drift: 1; }
-    }
+  [data-design='harbor'] .hero {
+    --sky: #f9e6ce;
+    --horizon: #ef9d78;
+    --far: #a77c78;
+    --near: #584454;
+    --sea: #a66d75;
+    --pier: #322b3f;
+    --glow: #fff1bc;
+    --cloud: #fff8e6;
+    --ink: #38243a;
+    --light-x: 74%;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    align-content: start;
+    align-items: start;
+    min-block-size: max(36rem, 76svh);
+    padding: clamp(2rem, 6vi, 6rem);
+    padding-block-end: 18rem;
+    color: var(--ink);
   }
-}
-```
 
-### ヘッダー下に光を通し、先頭記事の縁を照らす
+  [data-design='harbor'] .hero-copy { max-inline-size: 28rem; }
+  [data-design='harbor'] .hero .lede { color: inherit; }
 
-ヘッダーの疑似要素 `.site-header::after` は高さ 1px です。線形グラデーションの光の中心を `--kasumi-beam` で指定し、11秒かけて画面の端から端へ渡します。開始位置と終了位置を線の外側に置くので、繰り返しの境目では光が画面外にあります。
+  [data-design='harbor'] .hero .button {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--sky);
+  }
 
-記事一覧の先頭カードでは円錐グラデーションの `--kasumi-angle` を17秒で1周させます。2枚のマスクを `mask-composite: exclude` で重ねて内側を抜き、`padding: 1px` の縁だけに光を残します。グラデーションとマスクが使える環境でだけ光輪を描き、先頭カードの罫線は通常の `border` で用意します。
+  [data-design='harbor'] .hero .button:hover,
+  [data-design='harbor'] .hero .button.secondary {
+    background: var(--sky);
+    color: var(--ink);
+  }
 
-```css
-@property --kasumi-beam {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 34%;
-}
+  [data-design='harbor'] .hero .button.secondary:hover {
+    background: var(--ink);
+    color: var(--sky);
+  }
 
-@property --kasumi-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@layer design {
-  [data-design='kasumi'] .site-header::after {
+  [data-design='harbor'] .scene {
+    display: block;
     position: absolute;
-    inset: auto 0 -1px;
-    block-size: 1px;
-    background: linear-gradient(90deg,
-      transparent calc(var(--kasumi-beam, 34%) - 15%),
-      var(--kasumi-ray) var(--kasumi-beam, 34%),
-      transparent calc(var(--kasumi-beam, 34%) + 15%));
-    content: '';
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
     pointer-events: none;
+    background: linear-gradient(var(--sky), var(--horizon) 72%);
   }
 
-  @supports (background: conic-gradient(from 0deg, transparent, white)) and (mask-composite: exclude) {
-    [data-design='kasumi'] .listing-header + section .card:first-child::after {
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      padding: 1px;
-      background: conic-gradient(from var(--kasumi-angle, 0deg) at 50% 50%,
-        transparent 0%, var(--kasumi-rim-cool) 18%, var(--kasumi-ray) 25%, transparent 44%,
-        transparent 56%, var(--kasumi-rim-warm) 75%, transparent 92%);
-      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-      mask-composite: exclude;
-      content: '';
-      pointer-events: none;
-    }
+  [data-design='harbor'] .scene > i { position: absolute; display: block; }
+
+  [data-design='harbor'] .scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(105deg, var(--sky) 16%, transparent 68%);
+    mask-image: linear-gradient(black 34%, transparent 64%);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    [data-design='kasumi'] .site-header::after {
-      animation: kasumi-beam 11s linear -2.7s infinite;
-      animation-play-state: var(--kasumi-play-state, paused);
-    }
-
-    [data-design='kasumi'] .listing-header + section .card:first-child::after {
-      animation: kasumi-rim 17s linear infinite;
-      animation-play-state: var(--kasumi-play-state, paused);
-    }
-
-    @keyframes kasumi-beam {
-      from { --kasumi-beam: -15%; }
-      to { --kasumi-beam: 115%; }
-    }
-
-    @keyframes kasumi-rim {
-      from { --kasumi-angle: 0deg; }
-      to { --kasumi-angle: 360deg; }
+  @media (max-width: 42rem) {
+    [data-design='harbor'] .hero-with-image { grid-template-columns: minmax(0, 1fr); }
+    [data-design='harbor'] .scene::before {
+      background: linear-gradient(var(--sky) 25%, transparent 63%);
+      mask-image: none;
     }
   }
 }
 ```
 
-### 扉の光点を呼吸させる
+### 太陽や月を空に置く
 
-見出しの手前に置いた `.hero-copy::before` の光点だけを、`opacity` と `scale()` で7秒ごとに明るく大きくして戻します。文字やリンクの位置は固定します。
+円を切り抜かなくても、中心から色を広げるグラデーションで、輪郭のある円と外ににじむ光を一緒に描けます。`--light-x` が光の横位置です。
 
 ```css
 @layer design {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-design='kasumi'] .hero-copy::before {
-      animation: kasumi-breath 7s ease-in-out -1.5s infinite;
-    }
+  [data-design='harbor'] .scene > i:nth-child(2) {
+    inset: 0;
+    background: radial-gradient(circle at var(--light-x) 54%,
+      var(--glow) 0 2.25rem, transparent 2.3rem),
+      radial-gradient(ellipse at var(--light-x) 54%,
+        color-mix(in srgb, var(--glow) 62%, transparent), transparent 42%);
+  }
+}
+```
 
-    @keyframes kasumi-breath {
-      0%, 100% { opacity: .62; transform: scale(.86); }
-      50% { opacity: 1; transform: scale(1.16); }
+### 建物や稜線を切り抜く
+
+`mask` に SVG を直接書くと、背景の色を輪郭の内側にだけ残せます。以下の `viewBox='0 0 120 44'` は幅 120、高さ 44 の方眼です。左上が `0 0` で、右と下へ行くほど数が増えます。`M` は描き始めの点、`H` と `V` は横と縦、`L` は次の点までの直線、`Z` は始点に戻って形を閉じます。`V13` を `V8` にすると屋根が高くなります。山なら `L` で峰と谷をつなぎ、`C` で曲線も描けます。
+
+```css
+@layer design {
+  [data-design='harbor'] .scene > i:nth-child(3) {
+    inset: 53% 0 25%;
+    background: var(--far);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M0 35H10V30H15V33H21V19H26V28H30V24H37V32H43V22H47V13H50V22H54V33H65V28H70V34H80V29H85V20H89V27H94V24H100V33H107V30H114V34H120V44H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+
+  [data-design='harbor'] .scene > i:nth-child(4) {
+    inset: 48% 0 25%;
+    background: var(--near);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M0 43H79V41H84V38H96V4L100 1 118 9V11L99 5V38H103V17L106 13 120 20V22L106 16V38H120V44H0Z M111 8H111.5V30H114V32H109V30H111Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+}
+```
+
+`%3C` と `%3E` は URL に入れた `<` と `>` です。`preserveAspectRatio='none'` で輪郭を面いっぱいに伸ばしています。幅によって形が伸びすぎるときは、輪郭の一部が画面外に続くように配置します。
+
+### 雲や霧を継ぎ目なく流す
+
+左右の端が同じ高さと傾きになる形を描き、横に繰り返します。動く帯は左に模様一枚分はみ出させ、ちょうど一枚分だけ右へ動かすと、始めと終わりが同じ絵になります。奥は淡くゆっくり、手前は少し濃く速くします。
+
+```css
+@layer design {
+  [data-design='harbor'] .scene {
+    --tile: 28rem;
+    --cloud-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 14C14 14 22 3 39 7S59 18 77 12 98 4 106 10Q114 14 120 14V18C106 18 100 12 85 17S56 23 38 16 16 18 0 18Z'/%3E%3C/svg%3E");
+  }
+
+  [data-design='harbor'] .scene > i:nth-child(1) { inset: 33% 0 auto; }
+  [data-design='harbor'] .scene > i:nth-child(8) { inset: 66% 0 auto; }
+
+  [data-design='harbor'] .scene > i:is(:nth-child(1), :nth-child(8))::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto calc(-1 * var(--tile));
+    block-size: 3rem;
+    background: var(--cloud);
+    mask: var(--cloud-shape) 0 0 / var(--tile) 100% repeat-x,
+      linear-gradient(transparent, black 40% 70%, transparent);
+    mask-composite: intersect;
+    opacity: .36;
+  }
+
+  [data-design='harbor'] .scene > i:nth-child(8)::before { block-size: 2rem; opacity: .48; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='harbor'] .scene > i:nth-child(1)::before { animation: harbor-flow 58s linear infinite; }
+    [data-design='harbor'] .scene > i:nth-child(8)::before { animation: harbor-flow 31s linear infinite; }
+
+    @keyframes harbor-flow {
+      to { transform: translateX(var(--tile)); }
     }
   }
 }
 ```
 
-### `@property` 非対応時は霞・光線・光輪を止める
+### 水面に光を返す
 
-スタイルシートの最上位で再生状態を登録し、上の3つの演出には `animation-play-state: var(--kasumi-play-state, paused)` を指定します。登録に対応するブラウザは初期値の `running` を、非対応のブラウザは `var()` の代替値 `paused` を使います。光点は型付きのカスタムプロパティを使わず、動きの軽減設定に従います。
+空の光と同じ横位置に、波で途切れる反射を置きます。横長の筋を重ね、楕円のマスクで端を溶かします。足元の桟橋が水より濃いので、視線は岸から沖へ移ります。
 
 ```css
-@property --kasumi-play-state {
-  syntax: '*';
-  inherits: false;
-  initial-value: running;
+@layer design {
+  [data-design='harbor'] .scene > i:nth-child(5) {
+    inset: 75% 0 0;
+    background: linear-gradient(var(--far), var(--sea) 22%, var(--near));
+  }
+
+  [data-design='harbor'] .scene > i:nth-child(6) {
+    inset: 75% 0 0;
+    mask-image: radial-gradient(ellipse 16% 78% at var(--light-x) 15%, black, transparent);
+  }
+
+  [data-design='harbor'] .scene > i:nth-child(6)::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0 0;
+    background: repeating-linear-gradient(177deg,
+      transparent 0 5px, var(--glow) 6px 7px, transparent 8px 14px,
+      color-mix(in srgb, var(--glow) 50%, transparent) 15px 16px, transparent 17px 23px);
+    opacity: .7;
+  }
+
+  [data-design='harbor'] .scene > i:nth-child(7) {
+    inset: 83% 0 0;
+    background: var(--pier);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 9L31 20 26 24H0Z M6 1H7.5V14H6Z M14 7H15V17H14Z M24 14H25V20H24Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='harbor'] .scene > i:nth-child(6)::before {
+      animation: harbor-ripple 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes harbor-ripple {
+      to { opacity: .4; transform: translateY(6px); }
+    }
+  }
 }
 ```
 
-### 共通の入場アニメーションを外す
+### 開幕と空の粒子を加え、夜の景色を描く
 
-[FrontSections.astro](starter/src/components/FrontSections.astro) の `revealSections` で、作例ごとに共通の入場を使うか決めます。「霞」では文字を動かさず背景や輪郭に動きを絞るため、セクションに `.reveal-in` を付けません。
+地平が見えてから光が昇ると、景色に時間が生まれます。動きを減らす設定では、これまでの静止した絵がそのまま見えます。空に色の縞が出るときは、薄い粒子を重ねて境目を目立たなくします。大きなノイズ模様を描いた試作では初回表示が約1秒止まりました。小さなタイルを繰り返し、装飾だけを開幕のあとに描きます。
 
-### 無操作での動きを実ブラウザで確認する
+明暗は別の時刻として描きます。朝は水平線が暖かく広がり、夜は小さな月と冷たい反射が残ります。色に加え、光の大きさや高さを変えると、時刻の差が伝わります。
 
-1. 開発者ツールで `prefers-reduced-motion: no-preference` を確認します。コンソールなら `matchMedia('(prefers-reduced-motion: no-preference)').matches` が `true` になります。
-2. トップと記事一覧でマウスやスクロールを操作せず、同じ位置で4秒あけて2枚ずつ撮影します。トップは霞と光点、一覧は光輪、両方で光線の位置を見比べます。見出しや操作の位置と読みやすさも確かめます。
-3. コンソールで `document.getAnimations()` を実行し、`animationName` が `kasumi-` で始まるアニメーションの `playState` と `currentTime` を確認します。`document.getAnimations({ subtree: true })` でも同じ結果になり、`Document` では引数なしでページ全体が対象になります。 [MDN の API リファレンス](https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations)
-4. `reduce` に切り替え、同じ画面を開いて静止した完成形を確認します。記事0件・写真なしの扉は `npm run dev:kasumi -- --fixture minimal-site` で開きます。
-5. Light / Dark とも、スクリーンショットで文字近くの合成後の背景色を採り、開発者ツールで確認した文字色とのコントラストを測ります。動きの複数の時点を見比べ、背景が文字色に最も近づく場面でも通常サイズの文字が 4.5:1 以上になることを確かめます。 [ブラウザでの確認項目](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
+```css
+@layer design {
+  [data-design='harbor'] .scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: .055;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E") repeat;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='harbor'] .hero {
+      --sky: #17263e;
+      --horizon: #465574;
+      --far: #555775;
+      --near: #252e49;
+      --sea: #3f516c;
+      --pier: #151d30;
+      --glow: #dfedff;
+      --cloud: #8d9bb7;
+      --ink: #f3ebdf;
+    }
+
+    [data-design='harbor'] .scene > i:nth-child(2) {
+      background: radial-gradient(circle at var(--light-x) 46%,
+        var(--glow) 0 1.45rem, transparent 1.5rem),
+        radial-gradient(ellipse at var(--light-x) 46%,
+          color-mix(in srgb, var(--glow) 25%, transparent), transparent 28%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='harbor'] .scene > i:is(:nth-child(3), :nth-child(4)) {
+      animation: harbor-appear 1.3s ease-out backwards;
+    }
+
+    [data-design='harbor'] .scene > i:nth-child(2) {
+      animation: harbor-rise 2.1s ease-out .25s backwards;
+    }
+
+    [data-design='harbor'] .scene::after {
+      animation: harbor-appear .55s linear .5s backwards;
+    }
+
+    @keyframes harbor-appear { from { visibility: hidden; opacity: 0; } }
+    @keyframes harbor-rise { from { opacity: 0; transform: translateY(2.5rem); } }
+  }
+}
+```
+
+位置を決めるときも動かすときも、この例では `inset` と `transform` を使います。同じ要素に `translate` と `transform` を併用した試作では、ビルド時に CSS を圧縮する処理で両者がまとめられ、配置が崩れました。開幕と流れを重ねたいときは、開幕を層に、流れをその中の疑似要素に掛けると、それぞれを調整できます。
+
+### 無操作で撮って並べ、一枚の絵として見る
+
+1. 実ブラウザでトップを開き、手を触れず数秒おきに同じ位置を撮ります。画像を並べて自分で見ます。一枚ずつ額に入れられる絵でしょうか。主役や距離が伝わらなければ、輪郭の重なり、光と文字の場所から組み直して撮り直します。
+2. 明るい画面と暗い画面、広い画面とスマートフォンで、文字とリンクがすぐ読めるか確かめます。動く背景の上では、文字に最も近い色になる場面を含めて、合成後の色でコントラストを測ります。
+3. 動きを減らす設定でも、文字と操作を含む完成した画面が見えるか確かめます。記事も写真もない扉は `starter/` で `npm run dev -- --sample <slug> --fixture minimal-site` を実行すると開けます。 [画面の確認項目](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
 
 ## 技法 1 — 開幕のコレオグラフィ
 
@@ -426,7 +532,7 @@ Scroll-Driven Animations で、読者のスクロール位置に動きを結び�
 
 ### `@property` で動かす光
 
-`@property` を登録すると、角度やパーセントのカスタムプロパティをアニメーションできます。kit では `@property` をスタイルシートの最上位に置きます（`tools/visual-audit.mjs` は、最上位の登録とその `syntax`・`inherits`・`initial-value` をレイヤー外でも許可します）。`kuro` と `tech-docs` は動きの部分を `@supports at-rule(@property)` で囲みます。`kasumi` は `--kasumi-play-state` のフォールバックを `paused` にして、未対応の環境で動きを止めます。
+`@property` を登録すると、角度やパーセントのカスタムプロパティをアニメーションできます。kit では `@property` をスタイルシートの最上位に置きます（`tools/visual-audit.mjs` は、最上位の登録とその `syntax`・`inherits`・`initial-value` をレイヤー外でも許可します）。`kuro` と `tech-docs` は動きの部分を `@supports at-rule(@property)` で囲みます。
 
 **回転するエッジ光（`kuro`）**: カードの 1px の枠線にだけ円錐グラデーションを乗せ、マスクで中をくり抜き、ホバー中に角度を回します。
 
@@ -576,7 +682,7 @@ Cross-Document View Transitions は、MPA（通常のページ遷移）のまま
 ## 技法 6 — 品格を守るモーション設計手順
 
 1. **静止した完成形を先に作る。** 動きを全部消した状態で、本文・操作・色・余白を仕上げます。
-2. **主役の仕掛けを選ぶ。** 下の対応表から、骨格に合うものを選びます。同じの要素には重ねすぎないようにします。
+2. **主役の仕掛けを選ぶ。** 下の対応表から、骨格に合うものを選びます。同じ要素に複数の動きを重ねるときは、完成した画面で見え方を確かめます。
 3. **合成されるプロパティを中心に書く。** `transform`、`opacity`、`clip-path`、`filter` が目安です。大きなぼかしや影の連続的なアニメーションは、小さな面に限ると軽く済みます。
 4. **ガードを付ける。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に置きます。`@supports` や `var()` の代替値を機能に合わせて使い、非対応の環境にも静止した完成形を用意します（kit の作例はさらに `@layer` の内側に置きます）。
 5. **開始状態で取り残さない。** `both` または `backwards` の fill-mode を使い、`opacity: 0` で始めるなら、必ず終端で `1` に戻します。キーボードで入るボタンや入力欄は `:focus-within` で保護します。
@@ -597,17 +703,15 @@ Cross-Document View Transitions は、MPA（通常のページ遷移）のまま
 
 | 技法 | `kenchiku` | `shosai` | `shinbun` | `kuro` | `garou` | `tech-docs` | `kasumi` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 0 常時モーション | — | — | — | — | — | — | 霞・光線・光輪・光点 |
-| 1 開幕（`clip-path`・罫線の伸長・ぼかし） | ✓ | ✓ | ✓ | ✓ | ✓ | 控えめなフェードアップ | — |
+| 0 動く風景 | — | — | — | — | — | — | 山あいの湖、流れる霧、朝日と満月 |
+| 1 開幕（`clip-path`・罫線の伸長・ぼかし） | ✓ | ✓ | ✓ | ✓ | ✓ | 控えめなフェードアップ | 風景の開幕（技法 0） |
 | 2 スクロールの奥行き（`view()`） | 写真の焦点 | 墨のにじみ | 写真のパン・引用 | 写真の奥行き | 偶奇列の歩行・額装 | コード・表・引用 | — |
 | 2 スクロールの奥行き（`scroll()`） | 読書進捗（共通） | 読書進捗（共通） | 読書進捗（共通） | ヘッダー凝縮・読書進捗（グラデーション） | 読書進捗（共通） | 読書進捗（共通） | 読書進捗（共通） |
 | 3 `:has()` スポットライト | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| 3 `@property` の光 | — | 墨の濃度 | — | 回転エッジ・環境光 | — | コードの光沢 | 光線・光輪（技法 0） |
+| 3 `@property` の光 | — | 墨の濃度 | — | 回転エッジ・環境光 | — | コードの光沢 | — |
 | 3 レール・下線 | 精密スライド下線 | — | — | — | — | 左レール | — |
 | 4 画像と見出しのモーフ | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） |
 | 5 スクロール連動目次 | — | — | — | — | — | ✓ | — |
-
-新しい作例を作るときは、主役を絞って選びます（目安は2〜3個）。たとえば `kuro` は回転エッジ・ガラスヘッダー・写真の奥行き、`garou` は歩行パララックス・額装の入場・スポットライトの組み合わせです。
 
 ## 確認コマンド
 

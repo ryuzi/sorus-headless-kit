@@ -21,7 +21,7 @@ cd sorus-headless-kit
 npm start
 ```
 
-ブラウザが開き、霞と光がゆっくり動きます。[ほかの作例も見る](#デザインを選ぶ7つの作例)
+ブラウザが開き、山あいの湖を霧が流れます。明るい画面では朝日、暗い画面では満月が昇ります。 [ほかの作例も見る](#デザインを選ぶ7つの作例)
 
 ### 2. 生成 AI に独自サイトを作ってもらう
 
@@ -40,11 +40,11 @@ SORUS_USE_FIXTURES=0
 
 ## デザインを選ぶ（7つの作例）
 
-左はトップの一部、右は記事一覧です。別のターミナルで `starter/` を開き、気になる作例のコマンドを実行すると表示が切り替わります。
+左はトップの一部、右は記事一覧です。気になる作例は `starter/` で右のコマンドを実行すると開けます。霞のトップでは霧と水面の動きを見られます。 [動くプレビューを開く](samples/kasumi/preview-motion.webp)
 
 | [霞](samples/kasumi/)（既定） · アート・エッセイ・スタジオ | `npm run dev:kasumi` |
 | :--- | :--- |
-| <img src="samples/kasumi/preview-front.webp" width="420" alt="霞のトップ"> | <img src="samples/kasumi/preview-list.webp" width="420" alt="霞の記事一覧"> |
+| <picture><source media="(prefers-reduced-motion: no-preference)" srcset="samples/kasumi/preview-motion.webp"><img src="samples/kasumi/preview-front.webp" width="420" alt="霞のトップ。霧が流れる山あいの湖"></picture> | <img src="samples/kasumi/preview-list.webp" width="420" alt="霞の記事一覧"> |
 
 | [建築索引](samples/kenchiku/) · ブログ・個人サイト | `npm run dev:kenchiku` |
 | :--- | :--- |
@@ -80,9 +80,8 @@ SORUS_USE_FIXTURES=0
 
 | ドキュメント | 開くとき |
 | :--- | :--- |
-| [README.md](README.md) | 作例を試す、SORUS につなぐ、サイトを公開する |
 | [ONE-SHOT.md](ONE-SHOT.md) | 生成 AI に独自サイトの制作を頼む |
-| [CSS-CRAFT.md](CSS-CRAFT.md) | 純 CSS で霞、光、スクロール、ページ遷移の動きを作る |
+| [CSS-CRAFT.md](CSS-CRAFT.md) | 扉に動く風景を描く、スクロールやページ切り替えの動きを作る |
 | [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | 組版・配色・CSS の構成を確認し、画面を検証する |
 | [AGENTS.md](AGENTS.md) | このリポジトリで作業するときのルールを確認する |
 

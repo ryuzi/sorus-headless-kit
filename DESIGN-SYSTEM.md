@@ -4,18 +4,18 @@
 
 `starter/src/lib/` がデータ取得・型・ルーティングを担い、`starter/src/styles/` と `samples/<slug>/style.css` が視覚表現を担います。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。動き、光、奥行きの具体的なレシピは [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。書体は CSS で指定し、別の書体用 CSS が必要なら `sample.json` の `fontsUrl` にサイト内の絶対パスまたは HTTP(S) URL を指定します。ローカル書体やシステム書体だけなら省略できます。 [データ契約と設定](starter/src/lib/)・[共通 CSS](starter/src/styles/)・[サンプルカタログ](samples/)
 
-作例の制作を始めるときは、`samples/<slug>/` に `sample.json`、`style.css`、`README.md` を用意します。`tools/visual-audit.mjs` は登録済み作例の `sample.json` と `style.css` を検査できるので、WebP の撮影前から実行できます。公開ギャラリーに載せるときは、実ブラウザで撮影したトップと記事一覧の WebP を添えます。 [作例の追加手順](README.md#新しい作例を足すとき)
+登録済みの作例は、プレビューの撮影前から `tools/visual-audit.mjs` で検査できます。 [作例の追加手順](README.md#新しい作例を足すとき)
 
 | ファイル | 用途 |
 | :--- | :--- |
 | `sample.json` | `slug`、`name`、`category`、`summary`、`fontsUrl` を定義する作例のメタデータ |
 | `style.css` | `tokens` と `design` のレイヤーに置く配色・書体・組版・レイアウト。`motion` で共通の動きを上書きできる |
-| `README.md` | コンセプト、用途、Signature Move、起動手順 |
+| `README.md` | 見た目の特徴と起動手順 |
 | `preview-front.webp`、`preview-list.webp` | 実ブラウザで撮影したトップと記事一覧。ギャラリーと作例の README に掲載 |
 
 ## カスケードレイヤー
 
-この節は kit 内部の約束です。kit の共通 CSS と作例を保守しやすくするためのもので、自分のサイトの美しさの条件ではありません。kit の監査を使う場合は合わせます。
+キットの共通 CSS と作例では、後ろのレイヤーほど通常の宣言が優先されます。
 
 ```css
 @layer reset, tokens, base, layout, components, design, motion;
@@ -25,15 +25,13 @@
 
 `SORUS_SAMPLE` で読み込む CSS が決まり、レイアウトは `<html data-design="<slug>">` を出力します。作例の各セレクタはカンマで区切った枝ごとに `[data-design='<slug>']` で始め、ネストでは親のスコープを引き継ぎます。単独の `:root` は使いません。`SORUS_SAMPLE` が未設定か空なら `kasumi` を使います。未登録の値はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[サンプル設定](starter/src/lib/sorus-design.ts)・[作例ギャラリーと起動手順](README.md#デザインを選ぶ7つの作例)
 
-[FrontSections.astro](starter/src/components/FrontSections.astro) の `revealSections` で、作例ごとに共通の入場を使うか決めます。「霞」では文字を動かさず背景や輪郭に動きを絞るため、セクションに `.reveal-in` を付けません。 共通の動きを差し替える場合は、`@layer design` より優先される `@layer motion` に書き、`data-design` で対象を指定します。
+「霞」は扉の `.scene` に風景を描き、開幕では景色だけが現れるようにしています。共通の入場を使うかは、作例の `sample.json` の `sectionReveal` で切り替えます。 [扉の実装](starter/src/components/FrontSections.astro)・[自分の風景を描く手順](CSS-CRAFT.md#技法-0--扉に動く風景を描く)
 
 ## 7つのデザインサンプル
 
-作例は出発点です。下の型にない骨格を作ってもかまいません。
- 以下は各作例の選択例です。
 見出し、本文、等幅の各列は `--font-display`、`--font-body`、`--font-mono` の主書体です。
 
-| `SORUS_SAMPLE` | 見出し（欧文・和文） | 本文 | 等幅 | 空間アーキタイプと Signature Move |
+| `SORUS_SAMPLE` | 見出し（欧文・和文） | 本文 | 等幅 | 構図と動きの特徴 |
 | :--- | :--- | :--- | :--- | :--- |
 | [`kenchiku`](samples/kenchiku/) | Plus Jakarta Sans、Noto Sans JP | Plus Jakarta Sans、Noto Sans JP | JetBrains Mono | **建築・水平索引型**。囲いのないマストヘッドと 1px の水平罫。広い一覧では連番と日付・カテゴリから見出し・抜粋、右の 16:10 の写真へ視線を運ぶ。 |
 | [`shosai`](samples/shosai/) | Cormorant Garamond、Shippori Mincho | Noto Sans JP | `ui-monospace` | **書斎・文芸モノグラフ型**。和紙の紙目と二重罫の扉。広い一覧の5件を全幅のリードと見開き2組で組み、幅のある日本語記事の余白に縦書き署名を置く。 |
@@ -41,7 +39,7 @@
 | [`kuro`](samples/kuro/) | Syne、Noto Sans JP | Noto Sans JP | Space Mono | **現代スタジオ・キネティック型**。黒曜石の色とエッジの光。広い一覧の先頭に写真があればカードいっぱいに広げ、5件なら後続は2列2段。対応環境ではスクロールに連動して写真の奥行きと読書進捗を示す。 |
 | [`garou`](samples/garou/) | Instrument Serif、Shippori Mincho | Inter、Noto Sans JP | `ui-monospace` | **白壁画廊・写真集型**。余白のあるマットに写真を額装し、キャプションの前に `No. 01` のような作品番号を置く。広い画面は段違いの2列で、奇数件の最後は中央の展示にする。 |
 | [`tech-docs`](samples/tech-docs/) | Inter、Noto Sans JP | Inter、Noto Sans JP | JetBrains Mono | **技術書・ハンドブック型**。番号・カテゴリ・見出し・日付を横罫で揃える索引。固定ページのツリーと目次は現在地を罫線で示し、コードと引用の囲みを読み分けられるようにする。 |
-| [`kasumi`](samples/kasumi/)（既定） | Cormorant Garamond、Shippori Mincho | Plus Jakarta Sans、Noto Sans JP | IBM Plex Mono | **霞**。すりガラスのような扉の背後で光と霞が漂う。広い一覧は先頭記事を全幅にし、縁に光を巡らせ、後続を2列に組む。 |
+| [`kasumi`](samples/kasumi/)（既定） | Cormorant Garamond、Shippori Mincho | Plus Jakarta Sans、Noto Sans JP | IBM Plex Mono | **霞**。山あいの湖を霧が流れ、朝日や満月が水面に映る。文字は静かな空に置き、記事一覧や詳細には山並みを淡く残す。 |
 
 ### 配色トークン（Light / Dark）
 
@@ -61,19 +59,11 @@
 
 ### 記事0件・画像なしでも成立する画面
 
-記事0件・表示用の写真なしの `minimal-site` を基準に、サイト名、説明、主要なリンクを文字の大小・余白・罫線でまとめます。記事一覧の空状態は短い案内で扱い、ダミー記事や画像用の空枠を置きません。写真がある状態でも同じ文字の階層が伝わることを確かめます。 [minimal-site のフィクスチャ](fixtures/minimal-site/)
+記事0件・表示用の写真なしの `minimal-site` を基準に、サイト名と説明が読め、次に開く場所が分かる扉に整えます。記事一覧の空状態は短い案内で扱い、ダミー記事や画像用の空枠を置きません。写真がある状態でも同じ文字の階層が伝わることを確かめます。 [minimal-site のフィクスチャ](fixtures/minimal-site/)
 
 ## 色と構図の出発点
 
 作例を土台に独自サイトを設計するときは、何を最初に読み、次にどこへ進むかに合わせて骨格を選びます。トップの見出しと余白、画像と文字の強弱、一覧の行や列の配分に同じ判断を通します。ここに書く内容は迷ったときの出発点で、理由があれば変えてかまいません。
-
-### 色
-
-アクセント色は、操作できる場所や現在地を示すために使います。
-
-### 操作と一覧の配置例
-
-実画面で主な操作を見つけられ、どの分類を選択中か、どこで切り替えられるかが分かる。
 
 例えば、5件や写真が混在するときは、水平索引、6列の新聞、全幅リードと2列2段、最後の作品を中央に置く展示など、選んだ骨格で配置を整えます。写真のない項目では文字と余白で行を組み、画像枠を省きます。
 
@@ -86,14 +76,14 @@ Chrome（Edge は `BROWSER_CHANNEL=msedge`）と依存関係をインストー�
 - **レイヤー。** 作例ごとに `@layer tokens` と `@layer design` のブロック、および Dark の配色上書きを求めます。作例と `starter/src/` の CSS で、スタイルルール、キーフレーム、宣言が個別に `@layer` の中にあることを検査します。
 - **モーション。** `@view-transition` が `@media (prefers-reduced-motion: no-preference)` 内にあり、`animation-timeline` が同じメディア条件と `@supports (animation-timeline: …)` の両方の内側にあることを検査します。`@property` の登録とその記述子は最上位に置けます。
 
-半透明の霞を重ねた画面の実効コントラストと、操作時の動きの軽減は、自動監査の両モーション設定での初期表示に加えて実ブラウザで確認します。各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。下の必須項目を満たし、気になる箇所は幅・配色モードとともに記録して、修正後に同じ条件で確認します。 [常時モーションの確認手順](CSS-CRAFT.md#無操作での動きを実ブラウザで確認する)
+風景に重ねた文字の読みやすさと、動きを減らす設定での操作は実ブラウザで確かめます。各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。下の必須項目を満たし、気になる箇所は幅・配色モードとともに記録して、修正後に同じ条件で確認します。 [常時モーションの確認手順](CSS-CRAFT.md#無操作で撮って並べ一枚の絵として見る)
 
 ### 画面の必須項目と注意点
 
 必須は次の2項目です。
 
 - [ ] 一覧を順に読めて、末尾の項目が孤立せず、写真のない記事に空の画像枠が残らない。読み順が明確なら右下に意図した余白を置ける。
-- [ ] 記事0件・写真なしでも、文字・余白・罫線で扉が完成し、次に開ける場所が分かる。
+- [ ] 記事0件・写真なしでも、扉でサイトの内容が伝わり、次に開ける場所が分かる。
 
 ### 組版・操作の確認
 
@@ -101,5 +91,5 @@ Chrome（Edge は `BROWSER_CHANNEL=msedge`）と依存関係をインストー�
 
 - [ ] トップ、一覧、詳細で幅を連続的に変え、見出しの語が不自然に分割されず、文字欠けがなく、長いタイトル、ナビゲーション、目次や添付が画面からはみ出さない。
 - [ ] `sample-site` で記事や画像があるときの視線の流れを確認する。トップの固定ページカード2枚のうち片方が孤立せず、画像なしカードに大きな空枠ができない。
-- [ ] 通常時、ホバー時、キーボード操作時に、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上になる。写真や半透明の霞に重ねた文字は、合成後の背景でコントラストを確かめる。霞が動くときは複数の時点で測る。
+- [ ] 通常時、ホバー時、キーボード操作時に、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上になる。写真や風景に重ねた文字は、合成後の背景でコントラストを確かめる。背景が動くときは複数の時点で測る。
 - [ ] `prefers-reduced-motion: reduce` で装飾のアニメーションが止まり、静止した画面で本文を読めて、操作やフォーカスの移動を追える。
