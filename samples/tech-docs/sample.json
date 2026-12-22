@@ -7,5 +7,17 @@
   "capture": {
     "scheme": "dark",
     "focus": ".card-grid"
+  },
+  "demo": {
+    "ja": {
+      "name": "技術文書",
+      "title": "迷わず動く、手順書を。",
+      "lede": "最初の一歩から調べものまで。必要な手順を、必要な順番で。"
+    },
+    "en": {
+      "name": "Technical notes",
+      "title": "The next step, clearly",
+      "lede": "Get started, find an example, or look up a detail when you need it."
+    }
   }
 }

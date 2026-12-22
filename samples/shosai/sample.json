@@ -7,5 +7,17 @@
   "capture": {
     "scheme": "light",
     "focus": ".card-grid"
+  },
+  "demo": {
+    "ja": {
+      "name": "書斎",
+      "title": "読みかけの頁に、栞を。",
+      "lede": "読み終えた本と、まだ考えていること。机の上から綴ります。"
+    },
+    "en": {
+      "name": "Shosai",
+      "title": "Mark your page",
+      "lede": "Books I’ve finished and thoughts I haven’t, written from the desk."
+    }
   }
 }

@@ -9,5 +9,17 @@
     "focus": ".gallery",
     "width": 1200,
     "offset": 190
+  },
+  "demo": {
+    "ja": {
+      "name": "画廊",
+      "title": "白い壁に、光を一枚。",
+      "lede": "作品のある部屋を歩くように、一枚ずつ眺めるための画廊です。"
+    },
+    "en": {
+      "name": "Garou",
+      "title": "Light on a white wall",
+      "lede": "A gallery to wander through, one work at a time."
+    }
   }
 }

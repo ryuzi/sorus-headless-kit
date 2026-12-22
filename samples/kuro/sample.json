@@ -7,5 +7,17 @@
   "capture": {
     "scheme": "dark",
     "focus": ".section-heading + .card-grid"
+  },
+  "demo": {
+    "ja": {
+      "name": "黒",
+      "title": "闇に、輪郭を置く。",
+      "lede": "暗がりに浮かぶ形を集めた、制作と観察の記録。"
+    },
+    "en": {
+      "name": "Kuro",
+      "title": "From shadow",
+      "lede": "Studio notes on the shapes that come into view after dark."
+    }
   }
 }

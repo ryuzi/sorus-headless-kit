@@ -7,5 +7,17 @@
   "capture": {
     "scheme": "light",
     "focus": ".section-heading + .card-grid"
+  },
+  "demo": {
+    "ja": {
+      "name": "新聞",
+      "title": "今日を読み、あすを考える。",
+      "lede": "暮らしのそばで起きたことを、背景とともに届けます。"
+    },
+    "en": {
+      "name": "Shinbun",
+      "title": "Today in context",
+      "lede": "The stories closest to home, with the details that put them in perspective."
+    }
   }
 }

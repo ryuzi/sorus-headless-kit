@@ -2,6 +2,11 @@ import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const demoLanguages = ['ja', 'en'] as const;
+const demoFields = ['name', 'title', 'lede'] as const;
+type DemoCopy = Record<(typeof demoFields)[number], string>;
+export type SampleDemo = Record<(typeof demoLanguages)[number], DemoCopy>;
+
 interface Manifest {
   slug: string;
   name: string;
@@ -10,7 +15,21 @@ interface Manifest {
   fontsUrl?: string;
   iconUrl?: string;
   sectionReveal?: boolean;
-  capture?: { scheme: 'light' | 'dark'; focus?: string; offset?: number; width?: number };
+  demo?: SampleDemo;
+  capture?: { scheme: 'light' | 'dark'; focus?: string; offset?: number; width?: number; motion?: boolean };
+}
+
+function hasCopyFields(value: unknown, fields: readonly string[]): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' &&
+    Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field));
+}
+
+function isDemo(value: unknown): value is SampleDemo {
+  return hasCopyFields(value, demoLanguages) && demoLanguages.every(lang => {
+    const copy = value[lang];
+    return hasCopyFields(copy, demoFields) &&
+      demoFields.every(field => typeof copy[field] === 'string' && copy[field].trim());
+  });
 }
 
 // Astro bundles this module into a different directory during static rendering.
@@ -39,11 +58,15 @@ for (const path of globSync('*/sample.json', { cwd: catalog }).sort()) {
   if (sample.sectionReveal !== undefined && typeof sample.sectionReveal !== 'boolean') {
     throw new Error(path + ': invalid sectionReveal');
   }
+  if (sample.demo !== undefined && !isDemo(sample.demo)) {
+    throw new Error(path + ': demo requires ja and en, each with name, title and lede');
+  }
   const { capture } = sample;
   if (capture !== undefined && (!capture || !['light', 'dark'].includes(capture.scheme) ||
       (capture.focus !== undefined && (typeof capture.focus !== 'string' || !capture.focus.trim())) ||
       (capture.offset !== undefined && !Number.isFinite(capture.offset)) ||
-      (capture.width !== undefined && (!Number.isInteger(capture.width) || capture.width <= 0)))) {
+      (capture.width !== undefined && (!Number.isInteger(capture.width) || capture.width <= 0)) ||
+      (capture.motion !== undefined && typeof capture.motion !== 'boolean'))) {
     throw new Error(path + ': invalid capture');
   }
   designMeta.set(sample.slug, sample);
@@ -64,6 +87,10 @@ export function getDesignPreset(raw?: string): SampleSlug {
 export function getDesignMeta(sample: SampleSlug) {
   const { name, category, summary, fontsUrl, iconUrl = defaultIcon, sectionReveal = true, capture } = designMeta.get(sample)!;
   return { label: name, name, category, summary, fontsUrl, iconUrl, sectionReveal, capture };
+}
+
+export function getSampleDemo(sample: SampleSlug): SampleDemo | undefined {
+  return designMeta.get(sample)?.demo;
 }
 
 const headingEntities: Record<string, string> = {

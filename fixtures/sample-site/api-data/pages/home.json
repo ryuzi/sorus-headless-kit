@@ -2,17 +2,17 @@
   "schema": 1,
   "slug": "home",
   "lang": "ja",
-  "title": "SORUS と Astro をつなぐ",
-  "excerpt": "公開した記事と固定ページを、Astro で組み立てます。",
+  "title": "記事とページを読む",
+  "excerpt": "公開された記事を読み、ページをたどる。日本語と英語で楽しめる見本です。",
   "path": "/",
   "published_at": "2026-12-16T09:00:00Z",
   "updated_at": "2026-12-16T09:00:00Z",
   "sort_order": 0,
-  "html": "<h2 id=\"overview\">このサンプルで試せること</h2>\n<p>公開 JSON の読み込み、記事一覧と固定ページのツリー表示、日本語と英語の切り替え、下書きプレビューをローカルで確認できます。</p>\n",
+  "html": "<h2 id=\"overview\">このサイトについて</h2>\n<p>記事一覧から気になる話題を選んでみてください。ガイドでは、記事や固定ページがこのサイトに届くまでの流れを紹介します。</p>\n",
   "headings": [
     {
       "level": 2,
-      "text": "このサンプルで試せること",
+      "text": "このサイトについて",
       "id": "overview"
     }
   ],
@@ -25,12 +25,12 @@
     {
       "lang": "en",
       "slug": "home-en",
-      "title": "Connect SORUS and Astro",
+      "title": "Explore articles and pages",
       "path": "/en/"
     }
   ],
   "seo": {
-    "description": "SORUS の公開データから Astro の静的サイトを組み立てるサンプルです。",
+    "description": "SORUS の公開データでつくった、記事と固定ページの見本サイトです。",
     "image": {
       "path": "/og-image/site.png"
     }

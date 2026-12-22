@@ -4,8 +4,8 @@
     {
       "slug": "home-en",
       "lang": "en",
-      "title": "Connect SORUS and Astro",
-      "excerpt": "Build an Astro site with published articles and pages.",
+      "title": "Explore articles and pages",
+      "excerpt": "Read a story or follow a page in this bilingual sample site.",
       "path": "/en/",
       "published_at": "2026-12-16T09:00:00Z",
       "updated_at": "2026-12-16T09:00:00Z",
@@ -14,8 +14,8 @@
     {
       "slug": "home",
       "lang": "ja",
-      "title": "SORUS と Astro をつなぐ",
-      "excerpt": "公開した記事と固定ページを、Astro で組み立てます。",
+      "title": "記事とページを読む",
+      "excerpt": "公開された記事を読み、ページをたどる。日本語と英語で楽しめる見本です。",
       "path": "/",
       "published_at": "2026-12-16T09:00:00Z",
       "updated_at": "2026-12-16T09:00:00Z",

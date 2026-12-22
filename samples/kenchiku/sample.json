@@ -8,5 +8,17 @@
     "scheme": "light",
     "focus": ".card-grid",
     "offset": 195
+  },
+  "demo": {
+    "ja": {
+      "name": "建築",
+      "title": "線を引く。余白が残る。",
+      "lede": "光の入り方から、椅子を置く場所まで。空間をつくるための記録。"
+    },
+    "en": {
+      "name": "Kenchiku",
+      "title": "A line, then space",
+      "lede": "Notes on making rooms, from the first light to the last chair."
+    }
   }
 }

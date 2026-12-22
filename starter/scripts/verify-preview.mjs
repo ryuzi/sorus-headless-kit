@@ -184,6 +184,24 @@ try {
     ['GET', sitePath],
     ['GET', sitePath],
   ]);
+
+  await astro.stop();
+  astro = undefined;
+  process.env.SORUS_USE_FIXTURES = '1';
+  process.env.SORUS_FIXTURE_SET = 'sample-site';
+  process.env.SORUS_SAMPLE = 'kasumi';
+  astro = await dev({
+    root: fileURLToPath(new URL('../', import.meta.url)),
+    server: { host: '127.0.0.1', port: 0, open: false },
+  });
+  previewUrl.port = astro.address.port;
+  const home = await fetch(new URL('/', previewUrl));
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), />朝霧のほとりで<\/h1>/);
+  const fixturePreview = await requestPreview(desktopOrigin + articlePath, 200, 'draft alongside demo fixtures');
+  assert.match(fixturePreview, /<a class="site-brand"[^>]*>SORUS Headless サンプル<\/a>/);
+  assert.match(fixturePreview, />Unsaved article title<\/h1>/);
+  assert.doesNotMatch(fixturePreview, /朝霧のほとりで|>霞<\/a>/);
   console.log('Branded drafts and styled site-data errors rendered. Disallowed URLs, redirects, and invalid JSON were rejected.');
 } finally {
   globalThis.fetch = realFetch;
