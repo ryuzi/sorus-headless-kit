@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "slug": "oklch-color-system",
+  "lang": "ja",
+  "title": "OKLCH と color-mix で設計する明暗両対応カラーシステム",
+  "excerpt": "色の役割をライトとダークでそろえ、OKLCH の軸と color-mix() を使って配色の調整箇所を絞ります。",
+  "path": "/articles/oklch-color-system",
+  "image": {
+    "src": "/uploads/oklch-palette.png",
+    "width": 960,
+    "height": 540,
+    "alt": "明るい面と暗い面に、青、青緑、朱色の色見本を並べた配色図"
+  },
+  "published_at": "2026-12-19T09:00:00Z",
+  "updated_at": "2026-12-19T09:00:00Z",
+  "category": {
+    "name": "デザイン",
+    "slug": "design",
+    "path": "/categories/design"
+  },
+  "html": "<p>ライトとダークで同じ色の値を使うと、背景によってリンクが見つけづらくなります。両テーマで <code>--surface</code>、<code>--text</code>、<code>--accent</code> の役割をそろえ、値は組み合わせごとに決めます。</p>\n<h2 id=\"theme-tokens\">明度を先に決める</h2>\n<p>OKLCH は明度、彩度に相当するクロマ、色相の三つで色を表します。まず背景と本文の明度を離し、リンクは両テーマで青の色相を保ちながら明度とクロマを調整します。</p>\n<table>\n  <caption>テーマ別の色の役割</caption>\n  <thead><tr><th scope=\"col\">役割</th><th scope=\"col\">ライト</th><th scope=\"col\">ダーク</th></tr></thead>\n  <tbody>\n    <tr><th scope=\"row\">記事の背景</th><td>わずかに色味のある白</td><td>青みのある濃い灰色</td></tr>\n    <tr><th scope=\"row\">本文</th><td>背景より十分に暗い墨色</td><td>背景より十分に明るい白</td></tr>\n    <tr><th scope=\"row\">リンク</th><td>落ち着いた濃い青</td><td>明度を上げた青</td></tr>\n  </tbody>\n</table>\n<h2 id=\"mixed-surfaces\">背景になじむ補助色を作る</h2>\n<p>注記の背景には <code>color-mix(in oklch, var(--accent) 12%, var(--surface))</code> を使えます。テーマ側で二つの値を入れ替えると、補助色も連動します。</p>\n<p>同じ混合比でも読みやすさは背景と文字の組み合わせで変わります。本文とリンクの色を通常の背景と混合後の背景の両方に置き、各テーマでコントラストを測ります。</p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "明度を先に決める",
+      "id": "theme-tokens"
+    },
+    {
+      "level": 2,
+      "text": "背景になじむ補助色を作る",
+      "id": "mixed-surfaces"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [],
+  "seo": {
+    "description": "色の役割をライトとダークでそろえ、OKLCH の軸と color-mix() を使って配色の調整箇所を絞ります。",
+    "image": {
+      "path": "/uploads/oklch-palette.png"
+    }
+  }
+}

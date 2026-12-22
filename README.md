@@ -40,19 +40,22 @@ npm run dev
 
 3. `starter/` で `npm run dev` を起動し直し、記事と画像が切り替わることを確認します。
 
-## デザインを選ぶ（3つのプリセット）
+## デザインサンプルを選ぶ
 
 開発サーバーを起動中なら停止し、`starter/` でコマンドを1行実行します。Windows、macOS、Linux で同じコマンドを使えます。
 
-| プリセット | 見た目 | 起動コマンド |
+| サンプル | 見た目 | 起動コマンド |
 | :--- | :--- | :--- |
-| `architectural`（既定） | 方眼とコバルトを使った建築ギャラリー風 | `npm run dev` |
-| `editorial` | 明朝体、和紙の紙目、二重罫線を使った文芸誌風 | `npm run dev:editorial` |
-| `kinetic` | 大きな見出しと翡翠色を使ったデジタルスタジオ風 | `npm run dev:kinetic` |
+| [`kenchiku`](samples/kenchiku/README.md)（既定） | 石材色と墨、細い罫線を使った建築索引 | `npm run dev:kenchiku` |
+| [`shosai`](samples/shosai/README.md) | 明朝体、和紙の紙目、朱の罫線を使った書斎 | `npm run dev:shosai` |
+| [`shinbun`](samples/shinbun/README.md) | 新聞紙色とバーガンディで組む非対称の誌面 | `npm run dev:shinbun` |
+| [`kuro`](samples/kuro/README.md) | 黒曜石と翡翠色、スクロール演出を使ったスタジオ | `npm run dev:kuro` |
+| [`garou`](samples/garou/README.md) | 白壁と額装で写真を見せる画廊 | `npm run dev:garou` |
+| [`tech-docs`](samples/tech-docs/README.md) | ティールと等幅書体で組む技術書 | `npm run dev:tech-docs` |
 
 記事0件・写真なしのサンプルは `npm run dev:minimal` で試せます。起動後は [http://localhost:4321/](http://localhost:4321/) を開きます。
 
-プリセットを継続して使う場合や公開時は、`starter/.env` またはホスティングのビルド時の環境変数に `SORUS_DESIGN` を設定します。 [デザインシステム](DESIGN-SYSTEM.md)
+サンプルを継続して使う場合や公開時は、`starter/.env` またはホスティングのビルド時の環境変数に `SORUS_SAMPLE` を設定します。`SORUS_SAMPLE` が未設定の場合は `SORUS_DESIGN` も読み込みます。旧設定値の `architectural`、`editorial`、`kinetic` は、それぞれ `kenchiku`、`shosai`、`kuro` に対応します。 [デザインシステム](DESIGN-SYSTEM.md)
 
 ## 本番公開
 
@@ -66,7 +69,7 @@ Cloudflare Workers Builds または Pages に Git リポジトリを接続し、
 
 | 設定欄 | 入力例 |
 | :--- | :--- |
-| Root directory | `starter`。スターターの中身を専用リポジトリのルートにコピーした場合は空欄 |
+| Root directory | `starter`。リポジトリに同階層の `samples/` と `fixtures/` を含めてください |
 | Build command | `npm run build` |
 | Build variables（ビルド時の環境変数） | `SORUS_DATA_URL=https://data.example.com`、`SORUS_USE_FIXTURES=0`、`NODE_VERSION=24` |
 | Pages の Build output directory | `dist` |
@@ -144,31 +147,31 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | `starter/src/lib/sorus-url.ts` | アセット URL・本文 HTML のパス解決とプレビュー URL の検証 |
 | `starter/src/lib/sorus-tree.ts` | 固定ページの親子ツリーとフラットな URL（`/<slug>`、`/en/<slug>`） |
 | `starter/src/lib/sorus-client.ts` | 公開データと下書きプレビュー JSON の取得 |
-| `starter/src/lib/sorus-design.ts` | プリセットの選択と Web フォントの指定 |
-| `starter/src/styles/` | 共通 CSS と `designs/` にある3つのプリセット |
+| `starter/src/lib/sorus-design.ts` | サンプルの選択とメタデータの取得 |
+| `starter/src/styles/` | 共通 CSS |
+| `samples/<slug>/` | サンプルごとのメタデータ、CSS、起動手順 |
 | `starter/src/pages/preview.astro` | デスクトップ版から開く下書きプレビュー |
-| `fixtures/sample-site/` | サンプルの JSON、画像、添付資料 |
+| `fixtures/sample-site/` | 日本語5記事と英語1記事を収録した公開 JSON、画像、添付資料 |
 | `fixtures/minimal-site/` | 記事0件・写真なしの表示を確認するサンプル |
-| `.env.example`、`starter/.env.example` | 接続先とフィクスチャの設定例 |
-| `tools/visual-audit.mjs` | 配色、モーション、プリセット別のビルドを確認する監査スクリプト |
+| `.env.example`、`starter/.env.example` | 接続先、フィクスチャ、サンプルの設定例 |
+| `tools/visual-audit.mjs` | 配色、モーション、サンプル別のビルドを確認する監査スクリプト |
 | [AGENTS.md](AGENTS.md) | リポジトリで作業する AI 向けのルール |
 | [ONE-SHOT.md](ONE-SHOT.md) | 独自フロントエンドを作るために生成 AI へ貼る指示文 |
-| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | 3プリセットの配色・組版、CSS の設計方針、ブラウザでの確認項目 |
+| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | サンプルの配色・組版、CSS の設計方針、ブラウザでの確認項目 |
 
 ## コマンド
 
 | コマンド | 実行場所 | 内容 |
 | :--- | :--- | :--- |
 | `npm run dev` | `starter/` | 開発サーバーを起動（既定ポート `4321`） |
-| `npm run dev:editorial` | `starter/` | `editorial` で開発サーバーを起動 |
-| `npm run dev:kinetic` | `starter/` | `kinetic` で開発サーバーを起動 |
+| `npm run dev:<slug>` | `starter/` | [6つのデザインサンプル](#デザインサンプルを選ぶ)からスラッグを選んで起動 |
 | `npm run dev:minimal` | `starter/` | 記事0件・写真なしのサンプルで開発サーバーを起動 |
 | `npm run build` | `starter/` | `dist/` に静的サイトを出力 |
 | `npm run preview` | `starter/` | ビルド済みの静的サイトをローカルで確認 |
 | `npm run check` | `starter/` | `astro check` で Astro と TypeScript の型を検査 |
 | `npm test` | `starter/` | データ取得、URL 解決、親子ツリーなどの単体テスト |
 | `npm run verify:preview` | `starter/` | 下書きの描画と不正なプレビュー URL の拒否を自動確認 |
-| `npm run audit:design` | `starter/` | 文字のコントラストとモーションの条件を検査し、3プリセットを2種のサンプルでビルド |
+| `npm run audit:design` | `starter/` | カタログ、配色、モーションガードを検査し、6サンプルを2種類のフィクスチャでビルド |
 | `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイル、フィクスチャ、型、単体テスト、静的ビルド、下書きプレビューをまとめて確認 |
 

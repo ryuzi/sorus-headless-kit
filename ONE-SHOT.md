@@ -33,7 +33,7 @@
 - `@view-transition { navigation: auto; }` やスクロール連動の動きは `@media (prefers-reduced-motion: no-preference)` 内で有効にします。Scroll-Driven Animations は、さらに `@supports (animation-timeline: scroll())` や `@supports (animation-timeline: view())` で対応状況を検査します。静止状態で本文と操作が成立するように組みます。
 - サイトの内容に根拠のないダークネイビー＋紫・ラベンダーのグラデーションやピル型ボタンの多用、均質な丸角カードの羅列、書体のシステムフォント任せ、4.5:1 未満の文字コントラスト、GSAP など外部アニメーションライブラリへの安易な依存を避けます。
 
-キットが手元にあれば、`starter/src/styles/designs/` にある `architectural`・`editorial`・`kinetic` を土台にできます。 [デザインシステム](DESIGN-SYSTEM.md)
+キットが手元にあれば、`samples/<slug>/` にある `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs` を土台にできます。 `SORUS_SAMPLE` にスラッグを設定して切り替えます。 [デザインシステム](DESIGN-SYSTEM.md)
 
 ### 公開 JSON の5つの入口
 

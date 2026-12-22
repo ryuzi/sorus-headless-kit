@@ -129,7 +129,7 @@
       },
       {
         "type": "article_list",
-        "limit": 4,
+        "limit": 6,
         "title": "最新の記事"
       }
     ]
@@ -142,11 +142,23 @@
       "path": "/categories/field-notes"
     },
     {
+      "lang": "ja",
+      "name": "デザイン",
+      "slug": "design",
+      "path": "/categories/design"
+    },
+    {
+      "lang": "ja",
+      "name": "エッセイ",
+      "slug": "essays",
+      "path": "/categories/essays"
+    },
+    {
       "lang": "en",
       "name": "Field notes",
       "slug": "field-notes",
       "path": "/en/categories/field-notes"
     }
   ],
-  "updated_at": "2026-12-19T09:00:00Z"
+  "updated_at": "2026-12-21T09:00:00Z"
 }

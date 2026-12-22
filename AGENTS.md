@@ -7,7 +7,7 @@
 - `README.md` は利用者の入口、`ONE-SHOT.md` はそのまま生成 AI に貼れる指示文。`DESIGN-SYSTEM.md` は CSS の設計方針、プリセット、視覚確認の手引き。
 - `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。`SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。`SORUS_FIXTURE_SET=minimal-site` を指定すると、記事0件・表示用の写真なしの `fixtures/minimal-site/` に切り替わる。
 - `starter/src/lib/sorus-types.ts` は公開スキーマの型定義。`starter/src/lib/sorus-url.ts` はアセットとプレビューの URL を扱い、`starter/src/lib/sorus-tree.ts` は固定ページの階層を作り、`starter/src/lib/sorus-client.ts` はデータ取得を受け持つ。
-- `starter/src/lib/sorus-design.ts` は `SORUS_DESIGN` によるプリセット選択と書体設定を扱う。`starter/src/styles/` は共通の `@layer` 基盤と `designs/` の3プリセット（`architectural`・`editorial`・`kinetic`）を持つ。
+- `starter/src/lib/sorus-design.ts` は `SORUS_SAMPLE` によるサンプル選択と書体設定を扱う。`starter/src/styles/` は共通の `@layer` 基盤。`samples/<slug>/` は6サンプル（`kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs`）の `sample.json`・`style.css`・`README.md` を持つ。
 - `starter/src/pages/preview.astro` はデスクトップ版の下書きプレビュー。公開サイトは Astro の `output: 'static'` を維持する。
 - `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。`tools/visual-audit.mjs` は配色・モーションガード・プリセットごとのビルドを確認する。
 
@@ -35,14 +35,14 @@
 | コマンド | 実行場所 | 確認する内容 |
 | :--- | :--- | :--- |
 | `npm run dev` | `starter/` | 開発サーバー（既定ポート `4321`）と画面の確認 |
-| `npm run dev:editorial`、`npm run dev:kinetic` | `starter/` | 各プリセットで開発サーバーを起動 |
+| `npm run dev:<slug>` | `starter/` | 指定したデザインサンプルで開発サーバーを起動 |
 | `npm run dev:minimal` | `starter/` | `minimal-site` で開発サーバーを起動 |
 | `npm run build` | `starter/` | 静的サイトを `dist/` に生成 |
 | `npm run preview` | `starter/` | 生成済みの静的サイトを確認 |
 | `npm run check` | `starter/` | Astro と TypeScript の型検査 |
 | `npm test` | `starter/` | データ取得・URL 解決・ツリー構築の単体テスト |
 | `npm run verify:preview` | `starter/` | ローカルの下書き描画と SSRF 防止の自動検証 |
-| `npm run audit:design` | `starter/` | コントラスト、モーションガード、3プリセット×2フィクスチャのビルド |
+| `npm run audit:design` | `starter/` | コントラスト、モーションガード、6サンプル×2フィクスチャのビルド |
 | `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイルとフィクスチャの確認から型検査・テスト・ビルド・プレビュー検証まで |
 

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "slug": "cloudflare-workers-static-assets",
+  "lang": "ja",
+  "title": "Cloudflare Workers Static Assets で個人サイトを配信する",
+  "excerpt": "Astro の静的出力を Workers に渡し、通常のページとカスタム 404 を確認する手順をまとめます。",
+  "path": "/articles/cloudflare-workers-static-assets",
+  "published_at": "2026-12-20T09:00:00Z",
+  "updated_at": "2026-12-20T09:00:00Z",
+  "category": {
+    "name": "技術ノート",
+    "slug": "field-notes",
+    "path": "/categories/field-notes"
+  },
+  "html": "<p>個人サイトを更新したら、まずローカルで静的ファイルを生成します。Astro で組み立てた HTML と画像は <code>dist/</code> に出力され、Cloudflare Workers の Static Assets がそのディレクトリを配信します。</p>\n<h2 id=\"static-output\">ビルドしたディレクトリを指定する</h2>\n<p><code>wrangler.jsonc</code> の <code>assets.directory</code> に出力先を指定します。この例では存在しない URL に対して、ビルド済みの <code>404.html</code> をステータス 404 で返すようにします。</p>\n<pre><code class=\"language-jsonc\">{\n  \"name\": \"personal-site\",\n  \"compatibility_date\": \"2026-12-20\",\n  \"assets\": {\n    \"directory\": \"./dist\",\n    \"not_found_handling\": \"404-page\"\n  }\n}\n</code></pre>\n<h2 id=\"check-the-output\">公開前に三つの応答を確認する</h2>\n<p><code>npm run build</code> を実行したら、Wrangler の開発サーバーで公開先と同じアセット設定を使って確認します。</p>\n<ol>\n  <li>トップと記事一覧を開き、リンク先に移動できることを確認します。</li>\n  <li>記事の画像を開き、生成済みのファイルが読めることを確認します。</li>\n  <li>存在しない URL を開き、404 ページと HTTP ステータスを確認します。</li>\n</ol>\n<p>公開後にも同じ URL をたどると、問題が起きたときに生成物と配信設定のどちらを確認すべきか判断しやすくなります。</p>\n<p><a href=\"https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/\">Cloudflare の静的サイト配信ガイド</a></p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "ビルドしたディレクトリを指定する",
+      "id": "static-output"
+    },
+    {
+      "level": 2,
+      "text": "公開前に三つの応答を確認する",
+      "id": "check-the-output"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [],
+  "seo": {
+    "description": "Astro の静的出力を Workers に渡し、通常のページとカスタム 404 を確認する手順をまとめます。",
+    "image": {}
+  }
+}

@@ -1,5 +1,5 @@
 @layer tokens {
-  [data-design='editorial'] {
+  [data-design='shosai'] {
     --canvas: oklch(.956 .025 81);
     --surface: oklch(.982 .017 85);
     --surface-elevated: oklch(.992 .01 86);
@@ -19,7 +19,7 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    [data-design='editorial'] {
+    [data-design='shosai'] {
       --canvas: oklch(.19 .026 54);
       --surface: oklch(.235 .027 54);
       --surface-elevated: oklch(.267 .028 56);
@@ -34,7 +34,7 @@
 }
 
 @layer design {
-  [data-design='editorial'] body::before {
+  [data-design='shosai'] body::before {
     content: '';
     position: fixed;
     z-index: 10;
@@ -45,27 +45,27 @@
     background-size: 12rem 12rem;
   }
 
-  [data-design='editorial'] :is(h1, h2, h3, h4, .site-brand) {
+  [data-design='shosai'] :is(h1, h2, h3, h4, .site-brand) {
     font-weight: 600;
     letter-spacing: -.015em;
   }
 
-  [data-design='editorial'] :is(h1, h2, h3, h4, .site-brand):lang(ja) {
+  [data-design='shosai'] :is(h1, h2, h3, h4, .site-brand):lang(ja) {
     font-weight: 500;
     letter-spacing: .035em;
     line-height: 1.35;
   }
 
-  [data-design='editorial'] .site-brand { font-size: 1.25rem; }
+  [data-design='shosai'] .site-brand { font-size: 1.25rem; }
 
-  [data-design='editorial'] .site-footer { border-block-start: 3px double var(--line); }
+  [data-design='shosai'] .site-footer { border-block-start: 3px double var(--line); }
 
-  [data-design='editorial'] .hero {
+  [data-design='shosai'] .hero {
     border-block: 3px double var(--line);
     padding-block: clamp(2.5rem, 6.5vi, 5.75rem);
   }
 
-  [data-design='editorial'] .hero-copy::before {
+  [data-design='shosai'] .hero-copy::before {
     content: '';
     display: block;
     inline-size: 2.5rem;
@@ -73,104 +73,104 @@
     margin-block-end: clamp(1rem, 2.5vi, 2rem);
   }
 
-  [data-design='editorial'] .hero h1 {
+  [data-design='shosai'] .hero h1 {
     font-size: clamp(2.75rem, 1.45rem + 4.25vi, 5.8rem);
     line-height: 1.04;
   }
 
-  [data-design='editorial'] .hero h1:lang(ja) {
+  [data-design='shosai'] .hero h1:lang(ja) {
     font-size: clamp(2.1rem, 1.2rem + 3.3vi, 4.85rem);
     line-height: 1.3;
   }
 
-  [data-design='editorial'] .hero .lede {
+  [data-design='shosai'] .hero .lede {
     margin-block-start: clamp(1rem, 2.3vi, 1.75rem);
     line-height: 1.85;
   }
 
-  [data-design='editorial'] .hero--typographic {
+  [data-design='shosai'] .hero--typographic {
     min-block-size: clamp(20rem, 39vi, 33rem);
     padding-inline: clamp(.65rem, 4vi, 3.75rem);
     background: color-mix(in oklch, var(--surface) 72%, var(--canvas));
     text-align: center;
   }
 
-  [data-design='editorial'] .hero--typographic :is(h1, .lede),
-  [data-design='editorial'] .hero--typographic .hero-copy::before { margin-inline: auto; }
+  [data-design='shosai'] .hero--typographic :is(h1, .lede),
+  [data-design='shosai'] .hero--typographic .hero-copy::before { margin-inline: auto; }
 
-  [data-design='editorial'] .hero--typographic .hero-actions { justify-content: center; }
+  [data-design='shosai'] .hero--typographic .hero-actions { justify-content: center; }
 
-  [data-design='editorial'] .hero-with-image > img {
+  [data-design='shosai'] .hero-with-image > img {
     inline-size: 100%;
     max-block-size: 30rem;
     object-fit: cover;
   }
 
-  [data-design='editorial'] :is(.button, .button.secondary) {
+  [data-design='shosai'] :is(.button, .button.secondary) {
     max-inline-size: 100%;
     border-color: currentColor;
     background: transparent;
     overflow-wrap: anywhere;
   }
 
-  [data-design='editorial'] .button { color: var(--accent); }
-  [data-design='editorial'] .button.secondary { color: var(--text); }
+  [data-design='shosai'] .button { color: var(--accent); }
+  [data-design='shosai'] .button.secondary { color: var(--text); }
 
-  [data-design='editorial'] :is(.button, .button.secondary):hover {
+  [data-design='shosai'] :is(.button, .button.secondary):hover {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--on-accent);
   }
 
-  [data-design='editorial'] .listing-header {
+  [data-design='shosai'] .listing-header {
     border-block-start: 3px double var(--line);
     padding-block-start: clamp(1.25rem, 3vi, 2.5rem);
   }
 
-  [data-design='editorial'] .category-nav a[aria-current='page'] {
+  [data-design='shosai'] .category-nav a[aria-current='page'] {
     background: var(--tint);
     color: var(--accent);
   }
 
-  [data-design='editorial'] :is(.front-section > h2, .section-heading) {
+  [data-design='shosai'] :is(.front-section > h2, .section-heading) {
     border-block-end: 3px double var(--line);
     padding-block-end: .65rem;
   }
 
-  [data-design='editorial'] .card-grid { column-gap: clamp(1.1rem, 3vi, 2.5rem); }
+  [data-design='shosai'] .card-grid { column-gap: clamp(1.1rem, 3vi, 2.5rem); }
 
-  [data-design='editorial'] .card-title {
+  [data-design='shosai'] .card-title {
     font-size: clamp(1.25rem, 1.05rem + .65vi, 1.65rem);
     line-height: 1.25;
   }
 
-  [data-design='editorial'] .card-content > p { line-height: 1.8; }
+  [data-design='shosai'] .card-content > p { line-height: 1.8; }
 
-  [data-design='editorial'] :is(.card time, .byline time) {
+  [data-design='shosai'] :is(.card time, .byline time) {
     font-variant-numeric: tabular-nums;
     letter-spacing: .045em;
   }
 
   /* The grid queries its containing section to set its own columns. */
-  [data-design='editorial'] section:has(> .card-grid > .card:nth-child(2):last-child) {
+  [data-design='shosai'] section:has(> .card-grid > .card:nth-child(2):last-child) {
     container: cards / inline-size;
   }
 
   @container cards (min-width: 44rem) {
-    [data-design='editorial'] .card-grid:has(> .card:nth-child(2):last-child) {
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(2):last-child) {
       grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
     }
 
-    [data-design='editorial'] .card-grid:has(> .card:nth-child(2):last-child) > .card {
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(2):last-child) > .card {
       border-block: 1px solid var(--line);
       background: var(--surface);
     }
 
-    [data-design='editorial'] .card-grid:has(> .card:nth-child(2):last-child) > .card > .card-content {
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(2):last-child) > .card > .card-content {
       padding: clamp(1.35rem, 3cqi, 2.25rem);
     }
 
-    [data-design='editorial'] :is(.card-grid:has(> .card:nth-child(3)), .card-grid:has(> .card:only-child)) > .card:first-child {
+    [data-design='shosai'] :is(.card-grid:has(> .card:nth-child(3)), .card-grid:has(> .card:only-child)) > .card:first-child {
       grid-column: 1 / -1;
       grid-row: auto;
       grid-template: auto / minmax(0, 1fr);
@@ -217,19 +217,19 @@
     }
   }
 
-  [data-design='editorial'] :is(.document-header, .preview-message) {
+  [data-design='shosai'] :is(.document-header, .preview-message) {
     border-block-start: 3px double var(--line);
     padding-block-start: clamp(1rem, 2.75vi, 1.85rem);
   }
 
-  [data-design='editorial'] .byline {
+  [data-design='shosai'] .byline {
     align-items: start;
     justify-content: space-between;
     padding-block-start: .7rem;
     border-block-start: 1px solid var(--line);
   }
 
-  [data-design='editorial'] .editorial-spine:lang(ja) {
+  [data-design='shosai'] .editorial-spine:lang(ja) {
     writing-mode: vertical-rl;
     order: 1;
     max-inline-size: 18rem;
@@ -246,12 +246,12 @@
   }
 
   @media (min-width: 56rem) {
-    [data-design='editorial'] .document--article .byline:has(.editorial-spine:lang(ja)) {
+    [data-design='shosai'] .document--article .byline:has(.editorial-spine:lang(ja)) {
       position: relative;
       min-block-size: 2rem;
     }
 
-    [data-design='editorial'] .document--article .editorial-spine:lang(ja) {
+    [data-design='shosai'] .document--article .editorial-spine:lang(ja) {
       position: absolute;
       inset: 0 auto auto calc(100% + 1.5rem);
       inline-size: max-content;
@@ -259,7 +259,7 @@
   }
 
   @media (max-width: 46rem) {
-    [data-design='editorial'] .editorial-spine:lang(ja) {
+    [data-design='shosai'] .editorial-spine:lang(ja) {
       writing-mode: horizontal-tb;
       order: 0;
       max-inline-size: 100%;
@@ -271,18 +271,18 @@
     }
   }
 
-  [data-design='editorial'] .prose { line-height: 1.95; }
+  [data-design='shosai'] .prose { line-height: 1.95; }
 
-  [data-design='editorial'] .prose > * + * { margin-block-start: 1.35em; }
+  [data-design='shosai'] .prose > * + * { margin-block-start: 1.35em; }
 
-  [data-design='editorial'] .prose :is(h2, h3, h4) + * { margin-block-start: .6em; }
+  [data-design='shosai'] .prose :is(h2, h3, h4) + * { margin-block-start: .6em; }
 
-  [data-design='editorial'] .prose h2 {
+  [data-design='shosai'] .prose h2 {
     border-block-end: 1px solid var(--line);
     padding-block-end: .35em;
   }
 
-  [data-design='editorial'] .prose blockquote {
+  [data-design='shosai'] .prose blockquote {
     border-inline-start: 3px double var(--accent);
     padding: .85em 1.2em;
     background: color-mix(in oklch, var(--canvas) 85%, var(--line));
@@ -291,44 +291,44 @@
     font-style: italic;
   }
 
-  [data-design='editorial'] :is(.toc, .scholarly) {
+  [data-design='shosai'] :is(.toc, .scholarly) {
     border-inline-start: 0;
     border-block: 1px solid var(--line);
     padding: 1rem clamp(.85rem, 3vi, 1.6rem);
   }
 
-  [data-design='editorial'] .scholarly div + div {
+  [data-design='shosai'] .scholarly div + div {
     border-block-start: 1px dotted var(--line);
     padding-block-start: .45rem;
   }
 
-  [data-design='editorial'] .toc { border-block-start: 3px double var(--line); }
+  [data-design='shosai'] .toc { border-block-start: 3px double var(--line); }
 
-  [data-design='editorial'] .toc h2 { font-size: 1.2rem; }
-  [data-design='editorial'] .toc ol { gap: 0; }
-  [data-design='editorial'] .toc li + li { border-block-start: 1px dotted var(--line); }
+  [data-design='shosai'] .toc h2 { font-size: 1.2rem; }
+  [data-design='shosai'] .toc ol { gap: 0; }
+  [data-design='shosai'] .toc li + li { border-block-start: 1px dotted var(--line); }
 
-  [data-design='editorial'] .toc a {
+  [data-design='shosai'] .toc a {
     display: block;
     padding-block: .35rem;
     text-decoration-color: transparent;
     overflow-wrap: anywhere;
   }
 
-  [data-design='editorial'] .toc a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+  [data-design='shosai'] .toc a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 
-  [data-design='editorial'] .docs-sidebar {
+  [data-design='shosai'] .docs-sidebar {
     border-inline-start: 3px double var(--line);
     padding-inline-start: .6rem;
   }
 
-  [data-design='editorial'] .docs-sidebar a {
+  [data-design='shosai'] .docs-sidebar a {
     border-inline-start: 2px solid transparent;
     color: var(--muted);
     overflow-wrap: anywhere;
   }
 
-  [data-design='editorial'] .docs-sidebar a[aria-current='page'] {
+  [data-design='shosai'] .docs-sidebar a[aria-current='page'] {
     border-inline-start-color: var(--accent);
     color: var(--accent);
     font-weight: 500;
