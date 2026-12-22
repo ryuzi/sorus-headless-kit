@@ -1,82 +1,87 @@
 # SORUS ヘッドレス制作キット
 
-SORUS で記事を書き、公開データを使って読者向けのサイトを作るキットです。Astro の作例はサンプルデータだけでも動きます。
-
-**生成 AI と独自サイトを作るなら**、[ONE-SHOT.md](ONE-SHOT.md) を丸ごとコピーしてチャットに貼り付けるだけで始められます。動きと光の作り方は、純 CSS の手引き [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。
+SORUS で書いた記事を使って、自分のデザインで読者向けサイトを作るキットです。<br>
+7つの作例は、SORUS が手元になくてもサンプルデータで試せます。
 
 ```text
-SORUS で記事・固定ページを公開
-  ↓
-データの置き場（https://data.example.com）
-  ↓ JSON を読み込んでページを生成
-読者が見るサイト（https://example.com）
+SORUS で公開
+  ↓ データの置き場（https://data.example.com）
+    ↓ 読者が見るサイト（https://example.com）
 ```
 
-画像と添付資料は、読者のブラウザがデータの置き場から読み込みます。
+## やりたいことから始める（3つの入口）
 
-## 3分クイックスタート
+### 1. まず見た目と動きを試す
+
+[キットを取得](#キットを取得する)したら、キットのフォルダで次の3行を実行します。
+
+```sh
+cd starter
+npm ci
+npm run dev:kasumi
+```
+
+ブラウザで [http://localhost:4321/](http://localhost:4321/) を開き、そのまま数秒待つと霞と光がゆっくり動きます。
+
+### 2. 生成 AI に独自サイトを作ってもらう
+
+[ONE-SHOT.md](ONE-SHOT.md) を丸ごとコピーして、普段使っている生成 AI のチャットに貼るだけで始められます。
+
+### 3. 公開中の SORUS サイトにつなぐ
+
+キットを取得したら、`starter/.env.example` を `starter/.env` にコピーし、次の2行を設定します。URL は自分の配信元に置き換えます。 [キットの取得手順](#キットを取得する)
+
+```dotenv
+SORUS_DATA_URL=https://data.example.com
+SORUS_USE_FIXTURES=0
+```
+
+配信元の `/api-data/site.json` をブラウザで開き、最上位に `"schema": 1` があることを確かめます。同じ PC で動く SORUS も使えます。`starter/` で初回だけ `npm ci` を実行し、`npm run dev` で起動します。起動済みの場合は再起動し、自分の記事と画像が表示されることを確かめます。
 
 ### キットを取得する
 
-[Node.js](https://nodejs.org/ja/download) 24 以上（npm は同梱）を入れてから、このリポジトリを取得します。
+[Node.js](https://nodejs.org/ja/download) 24 以上（npm は同梱）を入れ、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) を展開して、そのフォルダをターミナルで開きます。Git があれば、次のコマンドでも取得できます。
 
 ```sh
 git clone https://github.com/ryuzi/sorus-headless-kit.git
 cd sorus-headless-kit
 ```
 
-Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) をダウンロードして展開し、そのフォルダを開きます。
-
-### サンプルデータで起動する
-
-このリポジトリのルートで実行します。
-
-```sh
-cd starter
-npm ci
-npm run dev
-```
-
-ブラウザで [http://localhost:4321/](http://localhost:4321/) を開きます。開発サーバーは、`SORUS_DATA_URL` が未設定ならサンプルを表示します。接続先を設定済みの場合は `SORUS_USE_FIXTURES=1` でサンプルに切り替えられます。
-
-静的サイトを出力する `npm run build` は、サンプルと自分のサイトのどちらを公開するかの指定が必要です。サンプルを出力するときは `starter/.env` に `SORUS_USE_FIXTURES=1` を書きます。
-
-### 公開中の SORUS サイトにつなぐ
-
-1. データ配信元の `/api-data/site.json` を開き、最上位に `"schema": 1` があることを確認します。同じ PC で動いている SORUS にも接続できます。
-2. [starter/.env.example](starter/.env.example) を `starter/.env` にコピーし、配信元のベース URL を設定します。URL は `/api-data/` の手前までです。
-
-   ```dotenv
-   SORUS_DATA_URL=https://data.example.com
-   SORUS_USE_FIXTURES=0
-   ```
-
-3. `starter/` で `npm run dev` を起動し直し、記事と画像が切り替わることを確認します。
-
-## デザインを選ぶ（6つの作例）
+## デザインを選ぶ（7つの作例）
 
 ダークモードで撮影したトップと記事一覧を見比べて、作りたいサイトに近い作例を選べます。開発サーバーを起動中なら停止し、`starter/` で選んだコマンドを1行実行します。Windows、macOS、Linux で同じコマンドを使えます。
 
-| 作例 | 向いているサイト | 特徴と起動コマンド | トップ | 記事一覧 |
+| 作例 | 向いているサイトと起動 | 動きの特徴 | トップ | 記事一覧 |
 | :--- | :--- | :--- | :--- | :--- |
-| [建築索引](samples/kenchiku/)（既定） | ブログ・個人サイト | 石材色と墨、1px の水平罫で組む索引<br>`npm run dev:kenchiku` | <img src="samples/kenchiku/preview-front.webp" width="200" alt="建築索引のトップ"> | <img src="samples/kenchiku/preview-list.webp" width="200" alt="建築索引の記事一覧"> |
-| [書斎](samples/shosai/) | 文芸・出版 | 和紙の紙目、明朝体、二重罫で組む文芸誌<br>`npm run dev:shosai` | <img src="samples/shosai/preview-front.webp" width="200" alt="書斎のトップ"> | <img src="samples/shosai/preview-list.webp" width="200" alt="書斎の記事一覧"> |
-| [新聞](samples/shinbun/) | メディア・ニュース | 新聞紙色とバーガンディ、主記事と短報を組む非対称の紙面<br>`npm run dev:shinbun` | <img src="samples/shinbun/preview-front.webp" width="200" alt="新聞のトップ"> | <img src="samples/shinbun/preview-list.webp" width="200" alt="新聞の記事一覧"> |
-| [黒曜](samples/kuro/) | スタジオ・ポートフォリオ | 黒曜石と翡翠色、写真と読書進捗のスクロール演出<br>`npm run dev:kuro` | <img src="samples/kuro/preview-front.webp" width="200" alt="黒曜のトップ"> | <img src="samples/kuro/preview-list.webp" width="200" alt="黒曜の記事一覧"> |
-| [白壁画廊](samples/garou/) | 写真・作品集 | 白壁を思わせる余白とマット額装、作品番号<br>`npm run dev:garou` | <img src="samples/garou/preview-front.webp" width="200" alt="白壁画廊のトップ"> | <img src="samples/garou/preview-list.webp" width="200" alt="白壁画廊の記事一覧"> |
-| [技術書](samples/tech-docs/) | 技術文書・ハンドブック | 仕様書のような索引、ティールの罫線と等幅書体<br>`npm run dev:tech-docs` | <img src="samples/tech-docs/preview-front.webp" width="200" alt="技術書のトップ"> | <img src="samples/tech-docs/preview-list.webp" width="200" alt="技術書の記事一覧"> |
+| [霞](samples/kasumi/) | アート・エッセイ・スタジオ<br>`npm run dev:kasumi` | **操作なしでも常時ゆらぐ**。霞、光線、1px の光輪、光点 | <img src="samples/kasumi/preview-front.webp" width="200" alt="霞のトップ"> | <img src="samples/kasumi/preview-list.webp" width="200" alt="霞の記事一覧"> |
+| [建築索引](samples/kenchiku/)（既定） | ブログ・個人サイト<br>`npm run dev:kenchiku` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/kenchiku/preview-front.webp" width="200" alt="建築索引のトップ"> | <img src="samples/kenchiku/preview-list.webp" width="200" alt="建築索引の記事一覧"> |
+| [書斎](samples/shosai/) | 文芸・出版<br>`npm run dev:shosai` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/shosai/preview-front.webp" width="200" alt="書斎のトップ"> | <img src="samples/shosai/preview-list.webp" width="200" alt="書斎の記事一覧"> |
+| [新聞](samples/shinbun/) | メディア・ニュース<br>`npm run dev:shinbun` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/shinbun/preview-front.webp" width="200" alt="新聞のトップ"> | <img src="samples/shinbun/preview-list.webp" width="200" alt="新聞の記事一覧"> |
+| [黒曜](samples/kuro/) | スタジオ・ポートフォリオ<br>`npm run dev:kuro` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/kuro/preview-front.webp" width="200" alt="黒曜のトップ"> | <img src="samples/kuro/preview-list.webp" width="200" alt="黒曜の記事一覧"> |
+| [白壁画廊](samples/garou/) | 写真・作品集<br>`npm run dev:garou` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/garou/preview-front.webp" width="200" alt="白壁画廊のトップ"> | <img src="samples/garou/preview-list.webp" width="200" alt="白壁画廊の記事一覧"> |
+| [技術書](samples/tech-docs/) | 技術文書・ハンドブック<br>`npm run dev:tech-docs` | 開幕・スクロール・ホバー・ページ遷移 | <img src="samples/tech-docs/preview-front.webp" width="200" alt="技術書のトップ"> | <img src="samples/tech-docs/preview-list.webp" width="200" alt="技術書の記事一覧"> |
 
-記事0件・写真なしのサンプルは `npm run dev:minimal` で試せます。起動後は [http://localhost:4321/](http://localhost:4321/) を開きます。
+記事0件・写真なしの `minimal-site` は `npm run dev:minimal` で試せます。作例も指定する場合は `npm run dev:kasumi -- --fixture minimal-site` のように実行します。
 
-6作例の動きは、すべて JavaScript なしの純 CSS です。開幕の演出、`:has()` のスポットライト、スクロール連動の奥行き、`@property` の光、ページ遷移の画像モーフを、コピーできるスニペットと「どの作例で見られるか」の対応表で説明しています。 [CSS-CRAFT.md](CSS-CRAFT.md)
+作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。公開先のビルドにも同じ値を設定します。`SORUS_SAMPLE` が未設定か空なら `kenchiku` が選ばれます。見た目を調整するには、選んだ作例の `samples/<slug>/style.css` を編集します。
 
-作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。Cloudflare Workers Builds や Pages で公開するときは、ホストのビルド時の環境変数にも設定します。`SORUS_SAMPLE` が未設定なら `kenchiku` になります。自分の好みに合わせるには、選んだ作例の `samples/<スラッグ>/style.css` を書き換えます。 [デザインシステム](DESIGN-SYSTEM.md)
+開発サーバーは、`SORUS_DATA_URL` が未設定ならサンプルを表示します。配信元を設定済みの場合は `SORUS_USE_FIXTURES=1` でサンプルに切り替えられます。静的サイトを作る `npm run build` には、配信元か `SORUS_USE_FIXTURES=1` の指定が必要です。
+
+## どのドキュメントを開けばいいか
+
+| ドキュメント | 開くとき |
+| :--- | :--- |
+| [README.md](README.md) | 作例を試す、SORUS につなぐ、サイトを公開する |
+| [ONE-SHOT.md](ONE-SHOT.md) | 生成 AI に独自サイトの制作を頼む |
+| [CSS-CRAFT.md](CSS-CRAFT.md) | 純 CSS で霞、光、スクロール、ページ遷移の動きを作る |
+| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | 組版・配色・CSS の構成を確認し、画面を検証する |
+| [AGENTS.md](AGENTS.md) | このリポジトリで作業するときのルールを確認する |
 
 ## 本番公開
 
 ### 1. データの置き場を用意する
 
-SORUS の公開サーバーを使うか、静的書き出しの `api-data/`、画像、添付資料をまとめて配信します。`https://data.example.com/api-data/site.json` が HTTP `200` を返し、最上位に `"schema": 1` があることを確認します。 [ほかのサイトやアプリで記事を使う](https://sorus.app/guide-publish-headless)
+SORUS の公開サーバーを使うか、静的書き出しの `api-data/`、画像、添付資料をまとめて配信します。読者のブラウザは画像と添付資料をこの配信元から読み込みます。`https://data.example.com/api-data/site.json` が HTTP `200` を返し、最上位に `"schema": 1` があることを確認します。 [ほかのサイトやアプリで記事を使う](https://sorus.app/guide-publish-headless)
 
 ### 2. 読者向けサイトをビルドして公開する
 
@@ -96,11 +101,14 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 {
   "name": "sorus-reader-site",
   "compatibility_date": "2026-12-21",
+  "previews": {},
   "assets": {
     "directory": "./dist"
   }
 }
 ```
+
+`npx wrangler preview` には `previews` が必要です。プレビュー専用の設定がなければ空のオブジェクトで構いません。 [Worker Previews の設定](https://developers.cloudflare.com/workers/previews/configuration/)
 
 - 公開先に `https://example.com` を割り当てます。 [Workers での Astro 静的サイト公開](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/)・[Pages のビルド設定](https://developers.cloudflare.com/pages/configuration/build-configuration/)
 - SORUS の公開に合わせて再ビルドする場合は、ホストで本番ブランチ用の Deploy Hook を作成し、発行された HTTPS URL を控えます。 [Workers の Deploy Hooks](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/)・[Pages の Deploy Hooks](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)
@@ -144,10 +152,19 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 | 起きること | 次にすること |
 | :--- | :--- |
 | `npm run dev` が `Cannot find module` などで起動しない | `starter/` で `npm ci` を実行してから、もう一度起動します。`node -v` が `v24` 以上かも確かめます |
-| `Unknown SORUS_SAMPLE` と出る | `SORUS_SAMPLE` を `kenchiku`、`shosai`、`shinbun`、`kuro`、`garou`、`tech-docs` のいずれかにします |
+| `Unknown SORUS_SAMPLE` と出る | `SORUS_SAMPLE` を `kenchiku`、`shosai`、`shinbun`、`kuro`、`garou`、`tech-docs`、`kasumi` のいずれかにします |
 | `npm run build` が取得先の指定がないと言って止まる | `starter/.env` か公開先のビルド時の環境変数に、`SORUS_DATA_URL`（自分のサイト）か `SORUS_USE_FIXTURES=1`（サンプル）を設定します |
 | データの取得が `HTTP 404` などで失敗する | `SORUS_DATA_URL` は `/api-data/` の手前までです。`<URL>/api-data/site.json` をブラウザで開いて確かめます |
-| 画面がサンプルのまま変わらない | `SORUS_USE_FIXTURES=0` にして、開発サーバーを起動し直します |
+| 画面がサンプルのまま変わらない | `SORUS_DATA_URL` を設定して `SORUS_USE_FIXTURES=0` にし、`npm run dev` で起動し直します |
+| 動きが見えない（静止している） | 「動きを減らす」（`prefers-reduced-motion: reduce`）が有効な間は、装飾の動きが自動で止まります。動きを試すときは OS の設定（Windows の「アニメーション効果」など）や、ブラウザの開発者ツールでのエミュレーションを確認します |
+
+## 新しい作例を足すとき
+
+- [ ] `samples/<slug>/` に `sample.json`、`style.css`、`README.md` を作る。
+- [ ] スラッグを [sorus-design.ts](starter/src/lib/sorus-design.ts) と [選択のテスト](starter/src/lib/__tests__/sorus-design.test.ts) に追加する。
+- [ ] [starter/package.json](starter/package.json) に `dev:<slug>` を追加する。
+- [ ] `starter/` で `npm run dev:<slug>` と `npm run dev:<slug> -- --fixture minimal-site` を実行し、通常と記事0件の表示を確認する。
+- [ ] ギャラリーに載せるときは、実ブラウザでトップと記事一覧を撮影し、作例フォルダに `preview-front.webp` と `preview-list.webp` を置く。このページのギャラリーと作例の README に画像を掲載する。
 
 ## 公開データの契約
 
@@ -174,16 +191,12 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 | `starter/src/lib/sorus-client.ts` | 公開データと下書きプレビュー JSON の取得 |
 | `starter/src/lib/sorus-design.ts` | サンプルの選択とメタデータの取得 |
 | `starter/src/styles/` | 共通 CSS |
-| [`samples/`](samples/) | 6つの作例。各 `<slug>/` に `sample.json`、`style.css`、`README.md`、トップと記事一覧の WebP プレビュー |
+| [`samples/`](samples/) | 7つの作例。各 `<slug>/` に `sample.json`、`style.css`、`README.md`、トップと記事一覧の WebP プレビュー |
 | `starter/src/pages/preview.astro` | デスクトップ版から開く下書きプレビュー |
 | `fixtures/sample-site/` | 日本語5記事と英語1記事を収録した公開 JSON、画像、添付資料 |
 | `fixtures/minimal-site/` | 記事0件・写真なしの表示を確認するサンプル |
 | `.env.example`、`starter/.env.example` | 接続先、フィクスチャ、サンプルの設定例 |
 | `tools/visual-audit.mjs` | 配色、モーション、サンプル別のビルドを確認する監査スクリプト |
-| [AGENTS.md](AGENTS.md) | リポジトリで作業する AI 向けのルール |
-| [ONE-SHOT.md](ONE-SHOT.md) | 独自フロントエンドを作るために生成 AI へ貼る指示文 |
-| [CSS-CRAFT.md](CSS-CRAFT.md) | 純 CSS の動き・光・奥行きの手引き。開幕、スクロール連動、`:has()`、`@property`、View Transitions のレシピ |
-| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | サンプルの組版、CSS の設計方針、ブラウザでの確認項目 |
 
 ## コマンド
 
@@ -192,13 +205,14 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 | `npm run dev` | `starter/` | 開発サーバーを起動（既定ポート `4321`） |
 | `npm run dev:kenchiku`、`npm run dev:shosai`、`npm run dev:shinbun` | `starter/` | 建築索引、書斎、新聞のいずれかで起動 |
 | `npm run dev:kuro`、`npm run dev:garou`、`npm run dev:tech-docs` | `starter/` | 黒曜、白壁画廊、技術書のいずれかで起動 |
+| `npm run dev:kasumi` | `starter/` | 霞で起動 |
 | `npm run dev:minimal` | `starter/` | 記事0件・写真なしのサンプルで開発サーバーを起動 |
 | `npm run build` | `starter/` | `dist/` に静的サイトを出力 |
 | `npm run preview` | `starter/` | ビルド済みの静的サイトをローカルで確認 |
 | `npm run check` | `starter/` | `astro check` で Astro と TypeScript の型を検査 |
 | `npm test` | `starter/` | データ取得、URL 解決、親子ツリーなどの単体テスト |
 | `npm run verify:preview` | `starter/` | 下書きの描画と不正なプレビュー URL の拒否を自動確認 |
-| `npm run audit:design` | `starter/` | カタログ、配色、CSS レイヤー、モーションガードを検査し、6作例 × 2フィクスチャの全12組をビルド |
+| `npm run audit:design` | `starter/` | カタログ、配色、CSS レイヤー、モーションガードを検査し、7作例 × 2フィクスチャの全14組をビルド |
 | `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイル、フィクスチャ、型、単体テスト、静的ビルド、下書きプレビューをまとめて確認 |
 

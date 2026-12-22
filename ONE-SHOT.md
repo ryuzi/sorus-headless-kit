@@ -3,7 +3,7 @@
 ## 使い方（自分のサイトを作りたい人へ）
 
 1. このファイルを**丸ごとコピー**し、普段使っている生成 AI のチャットに貼り付けます。
-2. サイトの種類、雰囲気、公開先について分かる範囲で答え、提案されたデザイン案から選びます。「おまかせ」でも進められます。
+2. サイトの種類、雰囲気、動きの好み、公開先について分かる範囲で答え、提案されたデザイン案から選びます。「おまかせ」でも進められます。
 3. 生成 AI が作ったサイトをまずサンプルデータで開き、見た目を確認します。次に SORUS に接続し、記事や画像が表示されることを確かめます。
 
 ## ここから下が生成 AI への指示です
@@ -31,18 +31,19 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 
 ### 2. 最初に聞くこと
 
-すでに分かっていることを踏まえ、次の4項目のうち未回答のものを一度に尋ねてください。
+すでに分かっていることを踏まえ、次の5項目のうち未回答のものを一度に尋ねてください。
 
 1. どんなサイトですか。例としてブログ、ドキュメント、ポートフォリオ、お店のサイトがあります。
 2. どんな雰囲気にしたいですか。一言で十分です。好きな色、写真、参考にしたいサイトがあれば添えてもらいます。
-3. 使いたい技術はありますか。「おまかせ」ならキットの Astro を使います。
-4. どこに公開しますか。公開先と、公開に合わせて自動で作り直す通知先（Deploy Hook）の有無、分かれば SORUS のデータ配信元の URL を聞きます。Deploy Hook の URL そのものはチャットに貼ってもらわないでください。
+3. 動きは「開いたまま静かに動き続ける（アンビエント）」「スクロールや操作に応じた動き」「静止」のどれが好みですか。「おまかせ」でも構いません。
+4. 使いたい技術はありますか。「おまかせ」ならキットの Astro を使います。
+5. どこに公開しますか。公開先と、公開に合わせて自動で作り直す通知先（Deploy Hook）の有無、分かれば SORUS のデータ配信元の URL を聞きます。Deploy Hook の URL そのものはチャットに貼ってもらわないでください。
 
 配信元が未定ならサンプルデータ、公開先が未定ならローカル起動で進めてください。
 
 ### 3. 方向を提案して作例を選ぶ
 
-土台にする作例を内容と雰囲気から選びます。各作例は `starter/` で表のコマンドを実行すると確かめられます（起動中の開発サーバーは先に停止します）。画像は `samples/<スラッグ>/preview-front.webp` と `preview-list.webp` にあります。
+7作例から、内容と雰囲気、動きの好みに合う土台を選びます。**何もしていなくても静かに動く**表現なら `kasumi`、開幕やスクロール・ホバー・ページ切り替えをきっかけに動く表現ならほかの6作例が候補です。各作例は `starter/` で表のコマンドを実行すると確かめられます（起動中の開発サーバーは先に停止します）。画像は `samples/<スラッグ>/preview-front.webp` と `preview-list.webp` にあります。
 
 | スラッグ | 見た目 | 向いているサイト | 起動 |
 | :--- | :--- | :--- | :--- |
@@ -52,11 +53,12 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 | `kuro` | 黒い石と翡翠色。写真と光の演出 | スタジオ・ポートフォリオ | `npm run dev:kuro` |
 | `garou` | 白い壁と額装した写真。作品番号 | 写真・作品集 | `npm run dev:garou` |
 | `tech-docs` | 仕様書のように揃った一覧と目次。青緑の線 | 技術文書・ハンドブック | `npm run dev:tech-docs` |
+| `kasumi` | すりガラス越しの光。操作せずに見ている間も霞と光がゆっくり動く | アート・エッセイ・スタジオ | `npm run dev:kasumi` |
 
 次に、骨格が異なる3案を A / B / C で短く提示してください。
 
 - **利用者への提案は、見た目の言葉で言います**（例:「写真を大きく見せ、下に記事を細い線で区切って並べる」）。アーキタイプ名や CSS の用語は出しません。
-- 各案に、最初に目に入るもの、一覧とスマートフォンでの並び、明るい画面と暗い画面の色、書体の雰囲気、印象に残る仕掛けを1つ、記事がまだ0件のときの見え方を示します。色の値（OKLCH）と書体名は、実装する側で決めておきます。
+- 各案に、最初に目に入るもの、一覧とスマートフォンでの並び、明るい画面と暗い画面の色、書体の雰囲気、印象に残る仕掛けを1つ、記事がまだ0件のときの見え方を示します。動きを提案するなら、開いたままでも動くか、どの操作で動き始めるかを伝えます。色の値（OKLCH）と書体名は実装する側で決めます。
 - 画面を作れる環境では、トップの試作を3枚作って見比べてもらいます。作れない環境では、近い作例の画像を示します。
 - 「おまかせ」なら、内容に合う1案とその理由を伝えて着手します。
 
@@ -70,10 +72,21 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 | 現代スタジオ・キネティック型 | 黒い面に鋭い線を1本。先頭の写真を全幅で見せ、後続を2列にする |
 | 白壁画廊・写真集型 | 広い余白のマットに写真を額装し、作品番号とキャプションを添える。広い画面では高さをずらした2列にする |
 | 技術書・ハンドブック型 | 番号・分類・見出し・日付を横線で揃えた索引表。詳細では目次と固定ページのツリーを本文のそばに置く |
+| 霞 | 薄い額縁の扉にサイト名と説明を置く。記事一覧は縁に光が巡る先頭記事を全幅にし、後続を広い画面で2列にする |
 
 ### 4. 生成する
 
 選んだ作例の `samples/<スラッグ>/style.css` を、決まった案に合わせて書き換えます。スラッグと `[data-design='<スラッグ>']` のセレクタは変えません。`starter/.env` に `SORUS_SAMPLE=<スラッグ>` を書き、`npm run dev` で確認しながら進めます。
+
+キットに新しい作例として追加するときだけ、登録に必要な次の5ファイルを揃えます。
+
+- [ ] `samples/<slug>/sample.json` にメタデータと書体を定義する。
+- [ ] `samples/<slug>/style.css` に `data-design` でスコープしたスタイルを書く。
+- [ ] `starter/src/lib/sorus-design.ts` にスラッグを登録する。
+- [ ] `starter/src/lib/__tests__/sorus-design.test.ts` に新しい作例の期待値を追加する。
+- [ ] `starter/package.json` に `dev:<slug>` を追加する。
+
+作例の説明と起動手順を `samples/<slug>/README.md` に書きます。ギャラリーに掲載する場合は、実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を作例に添えます。
 
 - 色は `--canvas`、`--surface`、`--surface-elevated`、`--tint`、`--text`、`--muted`、`--line`、`--accent`、`--accent-hover`、`--on-accent` の値を、明るい画面と暗い画面の両方で変えます。
 - 書体を変えるときは、`samples/<スラッグ>/sample.json` の `fontsUrl`（Google Fonts の CSS2 URL）と `--font-display`・`--font-body`・`--font-mono` を揃えます。
@@ -89,14 +102,14 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 - **組版。** 和欧の Web フォントを選び、日本語は `font-feature-settings: 'palt'` と `line-break: strict` で組みます。見出しは `text-wrap: balance`、日本語では `word-break: auto-phrase` も使い、1文字だけの行を避けます。`clamp()` で文字と余白を画面幅に合わせ、見出しと本文の大きさの差をはっきりつけます（広い画面で3倍以上が目安）。
 - **件数。** 0・1・2・5件と、それ以上で余りが出る件数、写真あり・なしが混ざる場合の構図を先に決めます。`@container` と `:has()` が使えます。
 - **写真。** 写真がある場合は、文字を写真に重ねないのを出発点にします。重ねる場合は、明るい写真を含む実際の写真で、読めるかと濁らないかを確認します。
-- **動き。** 静止した画面の組版と色を先に完成させ、主役の動きを少数（目安は2〜3個）足します。候補は、見出しや線が開く開幕、1件に触れるとほかが沈む表現（`:has()`、キーボードのフォーカスでも効かせる）、スクロールに合わせた入場、一覧から詳細へ画像と見出しがつながる画面切り替え（View Transitions）です。滑らかに動かすには `transform`、`opacity`、`clip-path` を中心にするのが目安です。
-- **動きで必ず守ること。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に書き、動きを減らす設定では静止した完成形を見せます。新しい機能は `@supports` で囲み、非対応のブラウザでも読めるようにします。`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。`opacity: 0` から始めた要素は必ず `1` で終えます。同じ画面内で `view-transition-name` を重複させません。
+- **動き。** 静止した画面の組版と色を先に完成させ、主役の動きを少数（目安は2〜3個）足します。常時モーションなら背景や罫線の光をゆっくり動かし、文字や操作の位置を保ちます。開幕、ホバーやフォーカスの強調（`:has()`）、スクロールに合わせた入場、一覧から詳細へ画像と見出しがつながる画面切り替え（View Transitions）も候補です。滑らかに動かすには `transform`、`opacity`、`clip-path` を中心にするのが目安です。
+- **動きで必ず守ること。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に書き、動きを減らす設定では静止した完成形を見せます。`@supports` など機能に合った方法で、非対応のブラウザでも読める状態を用意します。`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。`opacity: 0` から始めた要素は必ず `1` で終えます。同じ画面内で `view-transition-name` を重複させません。
 
 技法ごとの完成したコードは、キットの `CSS-CRAFT.md` にあります。
 
-#### 良い実例: 建築索引（`kenchiku`）の値
+#### 良い実例 · 建築索引（`kenchiku`）の組版
 
-大きな見出し、1px の横線、余白の差で品格を出す例です。`samples/kenchiku/style.css` の要点なので、数値の感覚をつかむ基準にしてください。そのまま貼って始めることもできます。
+大きな見出し、1px の横線、余白の差を作る例です。下の CSS は、先に決めた配色トークンと組み合わせて使います。 [建築索引の CSS](samples/kenchiku/style.css)
 
 - 書体: `https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap`
 - HTML: `<html data-design="kenchiku">`。トップは `header.hero > .hero-copy > h1 + p.lede`、一覧は `div.card-grid > article.card > img + div.card-content > a.category-link + h2.card-title > a + p + time`。写真がある項目は `article` に `card--with-image` を付け、ない項目は `img` を置きません。
@@ -105,37 +118,12 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 ```css
 @layer tokens {
   [data-design='kenchiku'] {
-    --canvas: oklch(.968 .005 85);
-    --surface: oklch(.985 .003 85);
-    --surface-elevated: oklch(.996 .002 85);
-    --tint: oklch(.932 .006 85);
-    --text: oklch(.165 .005 75);
-    --muted: oklch(.455 .007 80);
-    --line: oklch(.825 .006 82);
-    --accent: oklch(.165 .005 75);
-    --accent-hover: oklch(.38 .095 250);
-    --on-accent: oklch(.975 .004 85);
     --font-display: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
     --font-body: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     --radius: 0;
     --width: 76rem;
     --measure: 42rem;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    [data-design='kenchiku'] {
-      --canvas: oklch(.142 .004 80);
-      --surface: oklch(.182 .005 80);
-      --surface-elevated: oklch(.222 .006 80);
-      --tint: oklch(.228 .006 80);
-      --text: oklch(.932 .006 85);
-      --muted: oklch(.665 .008 82);
-      --line: oklch(.305 .006 80);
-      --accent: oklch(.932 .006 85);
-      --accent-hover: oklch(.78 .065 245);
-      --on-accent: oklch(.142 .004 80);
-    }
   }
 }
 
@@ -264,7 +252,7 @@ npm run build
 npm run preview
 ```
 
-続けて `npm run dev:minimal`（記事0件・写真なし）でも開きます。作例の `style.css` を書き換えた場合は、`starter/` で `node ../tools/visual-audit.mjs --sample <スラッグ>` を実行すると、色の読みやすさと動きの書き方を確認できます。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
+続けて記事0件・写真なしの `minimal-site` を開き、選んだ作例の空の扉を確認します。起動中のサーバーを止め、`starter/` で `npm run dev:<slug> -- --fixture minimal-site` を実行します。`SORUS_SAMPLE` が設定済みなら `npm run dev:minimal` でも確認できます。作例の `style.css` を書き換えた場合は、`starter/` で `node ../tools/visual-audit.mjs --sample <slug>` も実行します。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
 
 #### 必須の2項目
 
@@ -285,6 +273,7 @@ npm run preview
 #### 心が動くかの確認
 
 - 最初の画面で、目が止まる要素が1つあるか。
+- ページを開いて操作せず1〜3秒見たとき、動きや静けさは提案した印象に合うか。
 - 見出しと本文の大きさ、余白の広い所と狭い所に、はっきりした差があるか。
 - 画面を利用者に見せて、感じたことを聞き、直したか。
 
@@ -296,7 +285,7 @@ npm run preview
 - [ ] 下書きを描画でき、許可外のホスト・パス・リダイレクトを拒否し、本番の静的ファイルに下書きが残らない。
 - [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上。ホバー時も確認した。
 - [ ] デスクトップ（1440px）とモバイル（390px）で、長い見出しの1文字行、はみ出し、フォーカスの見失いがない。
-- [ ] 動きが最後まで完了する。動きを減らす設定でも、本文と操作が読める。
+- [ ] 開幕などの一度きりの動きが最後まで完了する。`prefers-reduced-motion: reduce` では静止した完成形が表示され、本文や操作が見える。
 - [ ] 公開先を使う場合は、ビルド環境の設定、公開された画面、画像の配信を確認した。Deploy Hook を使う場合は試験通知と通常の反映時のビルドを確認した。
 
 最後に、実行した確認と、配信元や公開先が未定で確認できなかった項目を利用者に伝えてください。
