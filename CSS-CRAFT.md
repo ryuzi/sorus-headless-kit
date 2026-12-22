@@ -2,7 +2,7 @@
 
 SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・光・奥行きの技法集です。開いたまま動き続ける風景から、表示直後やスクロール、ホバー、ページ遷移で動く演出まで扱います。 [作例ギャラリー](README.md#デザインを選ぶ7つの作例)
 
-港のコードはこの手引きの作例です。ほかのコードは共通 CSS と各作例の `style.css` の抜粋です。作例のルールは `@layer design` に置き、共通の動きを上書きするときは `@layer motion`、`@property` の登録はスタイルシートの最上位を使います。別の作例に移すときは、対象の `data-design` と参照するトークンを揃えます。共通の入場（`.reveal-in`）、読書進捗、View Transitions は共通 CSS にあります。 [共通のモーション CSS](starter/src/styles/motion.css)
+コードは共通 CSS と各作例の `style.css` の抜粋です。作例のルールは `@layer design` に置き、共通の動きを上書きするときは `@layer motion`、`@property` の登録はスタイルシートの最上位を使います。別の作例に移すときは、対象の `data-design` と参照するトークンを揃えます。共通の入場（`.reveal-in`）、読書進捗、View Transitions は共通 CSS にあります。 [共通のモーション CSS](starter/src/styles/motion.css)
 
 ## なぜ「動きと光」が感動を決めるのか
 
@@ -22,280 +22,362 @@ SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・�
 
 ## 技法 0 — 扉に動く風景を描く
 
-まず、サイトの題材から一枚の絵を思い浮かべます。何が見え、どこから光が来て、どこに文字を置けるでしょうか。「霞」なら、左に静かな空、右に朝日か満月、その下に山と湖があります。手前の霧が遠くの雲より速く流れるので、湖までの距離が伝わります。 [動く「霞」の作例](samples/kasumi/)・[実装](samples/kasumi/style.css)
+まず、サイトの題材から一枚の絵を思い浮かべます。何が見え、どこから光が来て、どこに文字を置けるでしょうか。「霞」なら、左に静かな空、右に朝日か満月、その下に山と湖があります。手前の霧が遠くの雲より速く流れるので、湖までの距離が伝わります。小さな舟が一艘あるだけで、景色の大きさと人の気配も伝わります。 [動く「霞」の作例](samples/kasumi/)・[実装](samples/kasumi/style.css)
 
-奥の空から手前へ絵を重ね、遠いものほど空の色に近づけます。ぼかしたグラデーションだけでは、何を見ているか伝わりません。まず輪郭で何の風景かを伝え、ぼかしは光や空気の境に使います。
+奥の空から手前へ絵を重ね、遠いものほど空の色に近づけます。まず輪郭で何の風景かを伝えます。そこに質感、層の間の空気、光の照り返しが加わると、図形の重なりが風景に見えてきます。
 
-| 題材 | 奥から手前へ | 文字を置くところ |
-| :--- | :--- | :--- |
-| 雨の夜の街 | 雲 → 遠いビル → 街灯 → 路面の反射 → 手前の雨 | 灯りの少ない壁 |
-| 深海 | 水の色 → 遠くの魚 → 岩棚 → 海藻 → 漂う粒 | 開けた水の中 |
-| 紅葉の庭 | 空 → 淡い木立 → 池 → 枝 → 舞う葉 | 枝の切れ間 |
-| 星の降る砂漠 | 星 → 遠い砂丘 → 砂の筋 → 手前の岩 | 地平線の上の静かな空 |
+| 題材 | 奥から手前へ | 文字を置くところ | 「霞」の部品の読み替え |
+| :--- | :--- | :--- | :--- |
+| 雨の夜の街 | 雲 → 遠いビル → 街灯 → 路面の反射 → 手前の雨 | 灯りの少ない壁 | 稜線をビルの屋根に、月を街灯に、湖を濡れた路面に。水面の筋を縦に伸ばすと雨脚になる |
+| 深海 | 水の色 → 遠くの魚 → 岩棚 → 海藻 → 漂う粒 | 開けた水の中 | 稜線と岩肌を岩棚に、霧を底の濁りに。星の粒を大きくすると漂う粒になる |
+| 紅葉の庭 | 空 → 淡い木立 → 池 → 枝 → 舞う葉 | 枝の切れ間 | 森を丸い樹冠に、湖と逆さの山を池に映る木立に、杉を画面の外から伸びる枝に |
+| 星の降る砂漠 | 星 → 遠い砂丘 → 砂の筋 → 手前の岩 | 地平線の上の静かな空 | 稜線を長くなめらかな砂丘に、霧を舞う砂に。岩肌を横に引き伸ばすと風紋になる |
 
-以下は朝と夜の港を描く例です。選んだ作例の `style.css` に順に貼り、`harbor` を作例のスラッグに置き換えます。すでに風景を描いている作例では、元の風景のルールと差し替えます。キットの扉には、装飾専用の `.scene` に空の `<i>` が並んでいます。`nth-child()` で奥から順に選べるので、HTML の変更は不要です。 [扉の構造](starter/src/components/FrontSections.astro)
+以下の CSS はすべて「霞」の `style.css` の抜粋です。風景を主役にするなら、「霞」を出発点に選びます。ほかの作例に加えるときは、「朝」「夜」の色、「素材」、`main` のグリッド、「風景」、動きの節を写し、`kasumi` をその作例のスラッグに置き換えます。まず霞の景色がそのまま動く状態にして、空の色、輪郭、質感の順に自分の題材へ差し替えると、途中で絵が崩れません。キットの扉には、装飾専用の `.scene` に空の `<i>` が16枚並んでいます。`nth-child()` で奥から順に選べるので、HTML の変更は不要です。 [扉の構造](starter/src/components/FrontSections.astro)
 
-### 空と文字の場所を決める
+### 絵の寸法と空を決める
 
-絵を文字の背後に置き、見出しとリンクは最初から表示します。港の例では、左上の空を静かに保つため、左から空色を重ねます。狭い画面ではその覆いを上からかけ、景色を文字の下に見せます。
+山の高さ `--rise` と湖の深さ `--shore` を決め、ほかの層はこの2つの割合で置きます。画面の幅が変わっても、光と山と水の位置関係が保たれます。`--stage` は絵の幅です。狭い画面では絵を縮めずに左右を切り取るので、山が細く潰れません。どこを見せるかは `--pan` で選びます。
 
 ```css
 @layer design {
-  [data-design='harbor'] .hero {
-    --sky: #f9e6ce;
-    --horizon: #ef9d78;
-    --far: #a77c78;
-    --near: #584454;
-    --sea: #a66d75;
-    --pier: #322b3f;
-    --glow: #fff1bc;
-    --cloud: #fff8e6;
-    --ink: #38243a;
-    --light-x: 74%;
+  [data-design='kasumi'] .hero {
+    --rise: clamp(15rem, 30vi, 34rem);
+    --shore: clamp(9rem, 24svh, 18rem);
+    --stage: max(100%, 62rem);
+    --pan: calc((100% - var(--stage)) * .72);
+    --light-x: 66%;
+    --light-y: calc(var(--shore) + var(--rise) * .74);
     position: relative;
     isolation: isolate;
     overflow: clip;
-    align-content: start;
-    align-items: start;
-    min-block-size: max(36rem, 76svh);
-    padding: clamp(2rem, 6vi, 6rem);
-    padding-block-end: 18rem;
-    color: var(--ink);
   }
 
-  [data-design='harbor'] .hero-copy { max-inline-size: 28rem; }
-  [data-design='harbor'] .hero .lede { color: inherit; }
-
-  [data-design='harbor'] .hero .button {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--sky);
-  }
-
-  [data-design='harbor'] .hero .button:hover,
-  [data-design='harbor'] .hero .button.secondary {
-    background: var(--sky);
-    color: var(--ink);
-  }
-
-  [data-design='harbor'] .hero .button.secondary:hover {
-    background: var(--ink);
-    color: var(--sky);
-  }
-
-  [data-design='harbor'] .scene {
-    display: block;
-    position: absolute;
-    inset: 0;
+  [data-design='kasumi'] .scene {
     z-index: -1;
+    background: linear-gradient(to top,
+      var(--horizon) calc(var(--shore) + var(--rise) * .1),
+      var(--dusk) calc(var(--shore) + var(--rise) * .6),
+      var(--sky) calc(var(--shore) + var(--rise) * 1.2),
+      var(--canvas));
+  }
+
+  [data-design='kasumi'] .scene > i {
+    inset-block-end: var(--shore);
+    inset-inline-start: var(--pan);
+    inline-size: var(--stage);
+    block-size: var(--rise);
+  }
+}
+```
+
+空は地平が最も明るく、上へ行くほど深くなり、最後にページの背景色 `--canvas` へ溶けます。`--horizon` を暖かくすると朝夕に、`--sky` に近づけると曇り空になります。
+
+### 光を置き、まわりの空気を染める
+
+太陽や月は小さな円ですが、光は山の幅より広く届かせます。中心から外へ、はじめは速く、あとはゆっくり薄くすると、光の縁が見えず、空気が湿って見えます。
+
+```css
+@layer design {
+  [data-design='kasumi'] .scene > i:nth-child(2)::before {
+    inset: calc(var(--rise) * -1.1) calc(var(--rise) * -1.5);
+    background: radial-gradient(closest-side,
+      var(--halo),
+      color-mix(in srgb, var(--halo) 72%, transparent) 13%,
+      color-mix(in srgb, var(--halo) 40%, transparent) 30%,
+      color-mix(in srgb, var(--halo) 17%, transparent) 52%,
+      color-mix(in srgb, var(--halo) 5%, transparent) 76%,
+      transparent);
+    content: '';
+  }
+}
+```
+
+`--halo` を橙にすると朝日、空より少し明るい青にすると月の光です。`inset` を小さくすると、街灯やランタンのような近い灯りになります。
+
+### 輪郭を、大きな形から細かな乱れへ描く
+
+山、森、杉は、SVG のパスで切り抜いた形です。「霞」の遠い山は `d='M0 500V280l14 0 8-3 14 6 14-7 …'` と始まります。`viewBox='0 0 2000 500'` の方眼で左下の `0 500` から高さ 280 まで上がり、あとは「右へ 8、上へ 3」のような短い線を 160 本ほどつないでいます。塗りは下ほど透明なグラデーションなので、足元が自然に霧へ消えます。
+
+平たい図形に見える輪郭は、たいてい点が足りません。次の三段階で描くと、自然な細かさになります。
+
+| 段階 | 稜線 | 木立 | 建物 |
+| :--- | :--- | :--- | :--- |
+| 大きな形 | 高さの違う峰を2つか3つ。光の下は谷にする | 岸から画面の端へ高くなる斜面 | 高い棟の集まる場所と、低い町並み |
+| 中くらいの起伏 | 肩、鞍部、なだらかな尾根 | 木の背丈の違いと、ところどころの隙間 | 棟ごとに違う幅と高さ |
+| 細かな乱れ | 数歩ごとの小さな凹凸 | 裾が広く先の細い枝ぶり | アンテナ、階段室、屋上の段差 |
+
+点の数が多いので、短いスクリプトに描かせると確実です。`outline.mjs` に保存して `node outline.mjs ridge` を実行すると、CSS に貼れる `url(…)` が出ます。`trees` で木立、`roofs` で街並みになります。貼り終えたらファイルは不要です。
+
+```js
+let seed = 4; // 変えると、同じ骨組みで別の形になる
+const rand = (a, b) => a + (b - a) * ((seed = seed * 48271 % 2147483647) / 2147483647);
+
+// 大きな形: [横の位置, 高さ] で山と谷だけを決める。0 が上端、500 が足元
+const big = [[0, 290], [480, 340], [980, 120], [1320, 290], [1640, 60], [2000, 210]];
+const at = (x) => {
+  const i = Math.max(1, big.findIndex(([end]) => end >= Math.min(x, 2000)));
+  const [ax, ay] = big[i - 1], [bx, by] = big[i];
+  return ay + (by - ay) * (1 - Math.cos(Math.PI * (x - ax) / (bx - ax))) / 2;
+};
+
+const draw = {
+  ridge() { // 稜線: 前の揺れを引き継ぐ中くらいの起伏に、細かな乱れを足す
+    let d = '';
+    for (let x = 0, sway = 0; x < 2020; x += rand(7, 19)) {
+      sway = sway * .9 + rand(-7, 7);
+      d += `L${x.toFixed()} ${(at(x) + sway + rand(-2, 2)).toFixed()}`;
+    }
+    return d;
+  },
+  trees() { // 木立: 裾が広く先の細い木を、背丈をばらつかせて並べる
+    let d = '';
+    for (let x = 0; x < 2000;) {
+      const h = rand(10, 48), w = 3 + h * .2;
+      d += `L${x.toFixed()} ${(at(x) + rand(-4, 4)).toFixed()}l${[w * .7, -h * .45, w * .3, -h * .55, w * .3, h * .55, w * .7, h * .45].map((v) => v.toFixed(1)).join(' ')}`;
+      x += w * 2 + rand(0, 7);
+    }
+    return d;
+  },
+  roofs() { // 屋根: 棟ごとに幅と高さを変え、アンテナ、階段室、段差を載せる
+    let d = '';
+    for (let x = 0; x < 2000;) {
+      const w = rand(40, 110), y = at(x + w / 2) + rand(-42, 42);
+      const top = [`h${w * .3}v-${rand(16, 44)}h2V${y}`, `h${w * .2}v-9h${w * .3}v9`, `h${w * .1}v-${rand(10, 26)}h${w * .5}V${y}`, ''];
+      d += `V${y}${top[Math.floor(rand(0, 4))]}H${x += w}`;
+    }
+    return d.replace(/\d+\.\d+/g, (v) => (+v).toFixed(1));
+  },
+};
+const d = draw[process.argv[2] ?? 'ridge']();
+console.log(`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 500' preserveAspectRatio='none'><linearGradient id='g' x2='0' y2='1'><stop offset='.35'/><stop offset='1' stop-opacity='0'/></linearGradient><path fill='url(%23g)' d='M0 500${d}V500Z'/></svg>")`);
+```
+
+山の数と位置は `big`、同じ骨組みの別案は `seed` で変わります。`rand(-7, 7)` を大きくすると険しい岩山、小さくすると砂丘や丘になります。舟や人のような小さな主役は、`clip-path` か短いパスで、ひと目で分かる姿勢を選んで描きます。
+
+### 稜線に光と岩肌を与える
+
+同じ形を 1px ずらして2枚重ねます。奥の1枚は光に近いところだけ明るいので、稜線の細い縁が光ります。手前の1枚は、光のそばで光の色を帯び、足元では霧の色に近づきます。遠い山には、ノイズを斜めから照らした岩肌を薄く重ねます。
+
+```css
+@layer design {
+  [data-design='kasumi'] .scene > i:is(:nth-child(3), :nth-child(5), :nth-child(7), :nth-child(11)) {
+    background: radial-gradient(circle calc(var(--rise) * .8) at var(--light-x) 10%, color-mix(in srgb, var(--orb) 60%, var(--tone)), var(--tone));
+    mask: var(--shape) 0 0 / 100% 100%;
+  }
+
+  [data-design='kasumi'] .scene > i:is(:nth-child(3), :nth-child(5), :nth-child(7), :nth-child(11))::before {
+    inset-block-start: 1px;
+    background:
+      radial-gradient(ellipse 30% 130% at var(--light-x) 30%, color-mix(in srgb, var(--halo) var(--bathe, 0%), transparent), transparent),
+      linear-gradient(var(--tone), color-mix(in srgb, var(--tone) 70%, var(--mist)));
+    mask: var(--shape) 0 0 / 100% 100%;
+    content: '';
+  }
+
+  [data-design='kasumi'] .scene > i:is(:nth-child(3), :nth-child(5))::after {
+    background: var(--rock) 0 0 / 100% 170%;
+    mix-blend-mode: soft-light;
+    opacity: .34;
+    content: '';
+  }
+
+  [data-design='kasumi'] .scene > i:nth-child(3) { --shape: var(--far); --tone: var(--ridge-1); --bathe: 60%; }
+  [data-design='kasumi'] .scene > i:nth-child(5) { --shape: var(--second); --tone: var(--ridge-2); --bathe: 40%; block-size: calc(var(--rise) * .72); }
+}
+```
+
+`--tone` は層の色です。遠い `--ridge-1` から手前の `--ridge-5` へ、空の色から暗い色に進めます。`--bathe` は光の染み込み方で、遠いほど大きくします。岩肌の `opacity` を上げると荒々しく、下げると霞みます。
+
+手前の杉は枝ぶりが細かいので、一色の影絵でも絵になります。岩や壁のような広い面を手前に置くときは、同じ3枚重ねを使います。砂漠の試作では、黒く塗っただけの岩が切り紙に見え、縁の光と岩肌を加えると、手で触れそうな岩になりました。
+
+### 質感をノイズで織る
+
+「霞」の霧、水面、岩肌、星、空の粒子は、SVG の `feTurbulence` が作るノイズです。波線や等間隔の縞は繰り返しがすぐ目につきますが、ノイズは大小の揺らぎが混ざるので自然に見えます。次は、霧、水面の筋、岩肌の素材です。
+
+```css
+@layer tokens {
+  [data-design='kasumi'] {
+    --billow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='320'><linearGradient id='g' x2='0' y2='1'><stop stop-color='white' stop-opacity='0'/><stop offset='.5' stop-color='white'/><stop offset='.68' stop-color='white'/><stop offset='1' stop-color='white' stop-opacity='0'/></linearGradient><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0036 .0095' numOctaves='6' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='n'/><feComposite in='SourceGraphic' in2='n' operator='arithmetic' k2='1.5' k3='2.6' k4='-1.9'/></filter><rect width='1400' height='320' fill='url(%23g)' filter='url(%23f)'/></svg>");
+    --streaks: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='240'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0111 .17' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8 0 0 0 -4.3'/></filter><rect width='900' height='240' filter='url(%23f)'/></svg>");
+    --rock: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='400'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.007 .009' numOctaves='6' seed='7'/><feDiffuseLighting surfaceScale='22' lighting-color='white'><feDistantLight azimuth='-38' elevation='32'/></feDiffuseLighting></filter><rect width='1000' height='400' filter='url(%23f)'/></svg>");
+  }
+}
+```
+
+形は `baseFrequency` の2つの数でほぼ決まります。左が横、右が縦の細かさで、小さいほど大きく伸びます。横だけ小さければ横に、縦だけ小さければ縦に流れます。
+
+| 見せたいもの | `baseFrequency` | 見え方 |
+| :--- | :--- | :--- |
+| 霧の塊 `--billow` | `.0036 .0095` | 横に長い、大きな雲のかたまり。両方を2倍にすると、ちぎれ雲になる |
+| 薄い霧 `--wisp` | `.005 .024` | 塊の間をすり抜ける、細いたなびき |
+| 水面の筋 `--streaks` | `.0111 .17` | 細く途切れた横の筋。縦を `.06` にすると、大きくゆったりした波になる |
+| 岩肌 `--rock` | `.007 .009` | 向きのないごつごつした面。`.004 .03` にすると風紋になる |
+| 星 | `.43` | 散らばった点。`.12` にすると漂う粒になる |
+| 空の粒子 | `1.1` | 紙目のような細かさ。グラデーションの縞を隠す |
+| 雨脚 | `.3 .0056` | 水面の筋を縦にしたもの。速く落とし、わずかに傾ける |
+
+ほかの値は、量と硬さを変えます。
+
+- `feColorMatrix` の最後の行は、`8 0 0 0 -4.3` の `8` が縁の硬さ、`-4.3` が量です。`-3.7` にすると筋が増え、`3` と `-1.5` にすると柔らかくなります。
+- 霧の `k3` を大きくすると縁がちぎれ、`k4` を小さくすると霧が減って切れ間が増えます。`numOctaves` を減らすと、細部のないぼけた帯になります。
+- 岩肌の `surfaceScale` は凹凸の深さ、`azimuth` は光の向きです。太陽や月のある側から照らします。
+- `stitchTiles='stitch'` は左右の端をつなぎます。横に流す素材に使います。岩肌はつながらないので、繰り返さず1枚で面を覆います。SVG の中の `#` は `%23` と書きます。
+
+素材は `mask-composite: intersect` で掛け合わせられます。粒のノイズに縦横の縞を重ねるとビルの窓明かりに、縦に伸ばした筋に水面の筋を重ねると濡れた路面ににじむ灯りになります。
+
+### 層の間に霧を流す
+
+山と山の間に霧を1枚ずつ挟むと、重なった形の間に距離が生まれます。`mask` で霧の形に切り抜いた帯を、模様一枚分だけ左へはみ出させ、ちょうど一枚分だけ右へ動かします。始めと終わりが同じ絵になるので、継ぎ目が見えません。塊と薄い霧を違う速さで重ねると、形が変わり続けて見えます。
+
+```css
+@layer design {
+  [data-design='kasumi'] .scene > i:is(:nth-child(1), :nth-child(4), :nth-child(6), :nth-child(10), :nth-child(12), :nth-child(16))::before,
+  [data-design='kasumi'] .scene > i:is(:nth-child(1), :nth-child(4), :nth-child(6), :nth-child(10), :nth-child(12), :nth-child(16))::after {
+    inset-inline: calc(var(--tile) * -1) 0;
+    background: var(--mist);
+    mask: var(--weave) var(--shift, 0) 0 / var(--tile) 100% repeat-x;
+    content: '';
+  }
+
+  [data-design='kasumi'] .scene > i:nth-child(4) { inset-block-end: calc(var(--shore) + var(--rise) * .1); block-size: calc(var(--rise) * .54); opacity: .74; --tile: 1100px; --pace: 84s; }
+  [data-design='kasumi'] .scene > i:nth-child(10) { inset-block-end: calc(var(--shore) - var(--rise) * .08); block-size: calc(var(--rise) * .3); opacity: .9; --tile: 1500px; --pace: 52s; --shift: 260px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kasumi'] .scene > i:is(:nth-child(1), :nth-child(4), :nth-child(6), :nth-child(10), :nth-child(12), :nth-child(16))::before {
+      animation: kasumi-flow var(--pace) linear infinite;
+    }
+
+    [data-design='kasumi'] .scene > i:is(:nth-child(1), :nth-child(4), :nth-child(6), :nth-child(10), :nth-child(12), :nth-child(16))::after {
+      animation: kasumi-flow calc(var(--pace) * .68) linear infinite;
+    }
+
+    @keyframes kasumi-flow { to { transform: translate3d(var(--tile), 0, 0); } }
+  }
+}
+```
+
+`--pace` は一枚分を流れる秒数です。遠い雲は 240 秒、足元の霧は 38 秒で、手前ほど速く流れます。`opacity` は濃さです。霧が濃すぎて形が消えたら、まず手前の層から下げます。
+
+### 水面に景色と光を映す
+
+水が水に見えるのは、まわりを映しているからです。岸に近いほど空の明るい色を、手前ほど深い色を置きます。そこに山を逆さに映し、`--ripple` の筋で崩します。
+
+```css
+@layer design {
+  [data-design='kasumi'] .scene > i:nth-child(8) {
+    inset-block-end: 0;
+    block-size: var(--shore);
     overflow: clip;
-    pointer-events: none;
-    background: linear-gradient(var(--sky), var(--horizon) 72%);
+    background:
+      radial-gradient(ellipse 17% 118% at var(--light-x) 0%, var(--halo), transparent),
+      linear-gradient(var(--horizon), var(--lake) 62%, color-mix(in srgb, var(--lake), var(--canvas)));
   }
 
-  [data-design='harbor'] .scene > i { position: absolute; display: block; }
-
-  [data-design='harbor'] .scene::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(105deg, var(--sky) 16%, transparent 68%);
-    mask-image: linear-gradient(black 34%, transparent 64%);
-  }
-
-  @media (max-width: 42rem) {
-    [data-design='harbor'] .hero-with-image { grid-template-columns: minmax(0, 1fr); }
-    [data-design='harbor'] .scene::before {
-      background: linear-gradient(var(--sky) 25%, transparent 63%);
-      mask-image: none;
-    }
-  }
-}
-```
-
-### 太陽や月を空に置く
-
-円を切り抜かなくても、中心から色を広げるグラデーションで、輪郭のある円と外ににじむ光を一緒に描けます。`--light-x` が光の横位置です。
-
-```css
-@layer design {
-  [data-design='harbor'] .scene > i:nth-child(2) {
-    inset: 0;
-    background: radial-gradient(circle at var(--light-x) 54%,
-      var(--glow) 0 2.25rem, transparent 2.3rem),
-      radial-gradient(ellipse at var(--light-x) 54%,
-        color-mix(in srgb, var(--glow) 62%, transparent), transparent 42%);
-  }
-}
-```
-
-### 建物や稜線を切り抜く
-
-`mask` に SVG を直接書くと、背景の色を輪郭の内側にだけ残せます。以下の `viewBox='0 0 120 44'` は幅 120、高さ 44 の方眼です。左上が `0 0` で、右と下へ行くほど数が増えます。`M` は描き始めの点、`H` と `V` は横と縦、`L` は次の点までの直線、`Z` は始点に戻って形を閉じます。`V13` を `V8` にすると屋根が高くなります。山なら `L` で峰と谷をつなぎ、`C` で曲線も描けます。
-
-```css
-@layer design {
-  [data-design='harbor'] .scene > i:nth-child(3) {
-    inset: 53% 0 25%;
-    background: var(--far);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M0 35H10V30H15V33H21V19H26V28H30V24H37V32H43V22H47V13H50V22H54V33H65V28H70V34H80V29H85V20H89V27H94V24H100V33H107V30H114V34H120V44H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  }
-
-  [data-design='harbor'] .scene > i:nth-child(4) {
-    inset: 48% 0 25%;
-    background: var(--near);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M0 43H79V41H84V38H96V4L100 1 118 9V11L99 5V38H103V17L106 13 120 20V22L106 16V38H120V44H0Z M111 8H111.5V30H114V32H109V30H111Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  }
-}
-```
-
-`%3C` と `%3E` は URL に入れた `<` と `>` です。`preserveAspectRatio='none'` で輪郭を面いっぱいに伸ばしています。幅によって形が伸びすぎるときは、輪郭の一部が画面外に続くように配置します。
-
-### 雲や霧を継ぎ目なく流す
-
-左右の端が同じ高さと傾きになる形を描き、横に繰り返します。動く帯は左に模様一枚分はみ出させ、ちょうど一枚分だけ右へ動かすと、始めと終わりが同じ絵になります。奥は淡くゆっくり、手前は少し濃く速くします。
-
-```css
-@layer design {
-  [data-design='harbor'] .scene {
-    --tile: 28rem;
-    --cloud-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 14C14 14 22 3 39 7S59 18 77 12 98 4 106 10Q114 14 120 14V18C106 18 100 12 85 17S56 23 38 16 16 18 0 18Z'/%3E%3C/svg%3E");
-  }
-
-  [data-design='harbor'] .scene > i:nth-child(1) { inset: 33% 0 auto; }
-  [data-design='harbor'] .scene > i:nth-child(8) { inset: 66% 0 auto; }
-
-  [data-design='harbor'] .scene > i:is(:nth-child(1), :nth-child(8))::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto calc(-1 * var(--tile));
-    block-size: 3rem;
-    background: var(--cloud);
-    mask: var(--cloud-shape) 0 0 / var(--tile) 100% repeat-x,
-      linear-gradient(transparent, black 40% 70%, transparent);
+  [data-design='kasumi'] .scene > i:nth-child(8)::before {
+    inset-block: 0 auto;
+    block-size: calc(var(--rise) * .56);
+    transform: scaleY(-1);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--ridge-3) 85%, transparent) 90%);
+    mask: var(--second) 0 0 / 100% 100%, var(--ripple) 0 0 / 700px 100%;
     mask-composite: intersect;
-    opacity: .36;
-  }
-
-  [data-design='harbor'] .scene > i:nth-child(8)::before { block-size: 2rem; opacity: .48; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [data-design='harbor'] .scene > i:nth-child(1)::before { animation: harbor-flow 58s linear infinite; }
-    [data-design='harbor'] .scene > i:nth-child(8)::before { animation: harbor-flow 31s linear infinite; }
-
-    @keyframes harbor-flow {
-      to { transform: translateX(var(--tile)); }
-    }
+    content: '';
   }
 }
 ```
 
-### 水面に光を返す
-
-空の光と同じ横位置に、波で途切れる反射を置きます。横長の筋を重ね、楕円のマスクで端を溶かします。足元の桟橋が水より濃いので、視線は岸から沖へ移ります。
+光の道は、同じ筋を2枚重ね、大きさを変えて逆向きに滑らせます。重なりが絶えず変わるので、きらめいて見えます。
 
 ```css
 @layer design {
-  [data-design='harbor'] .scene > i:nth-child(5) {
-    inset: 75% 0 0;
-    background: linear-gradient(var(--far), var(--sea) 22%, var(--near));
-  }
-
-  [data-design='harbor'] .scene > i:nth-child(6) {
-    inset: 75% 0 0;
-    mask-image: radial-gradient(ellipse 16% 78% at var(--light-x) 15%, black, transparent);
-  }
-
-  [data-design='harbor'] .scene > i:nth-child(6)::before {
+  [data-design='kasumi'] .scene > i:nth-child(9)::before,
+  [data-design='kasumi'] .scene > i:nth-child(9)::after {
+    inset-inline: -600px;
+    background: linear-gradient(var(--glint) 40%, color-mix(in srgb, var(--glint), var(--halo)));
+    mask: var(--streaks) 0 0 / 600px 100% repeat-x;
     content: '';
-    position: absolute;
-    inset: -6px 0 0;
-    background: repeating-linear-gradient(177deg,
-      transparent 0 5px, var(--glow) 6px 7px, transparent 8px 14px,
-      color-mix(in srgb, var(--glow) 50%, transparent) 15px 16px, transparent 17px 23px);
-    opacity: .7;
   }
 
-  [data-design='harbor'] .scene > i:nth-child(7) {
-    inset: 83% 0 0;
-    background: var(--pier);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 9L31 20 26 24H0Z M6 1H7.5V14H6Z M14 7H15V17H14Z M24 14H25V20H24Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  [data-design='kasumi'] .scene > i:nth-child(9)::after {
+    mask-position: 210px 0;
+    mask-size: 600px 73%;
+    mask-repeat: repeat;
+    opacity: .75;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-design='harbor'] .scene > i:nth-child(6)::before {
-      animation: harbor-ripple 4s ease-in-out infinite alternate;
-    }
-
-    @keyframes harbor-ripple {
-      to { opacity: .4; transform: translateY(6px); }
-    }
+    [data-design='kasumi'] .scene > i:nth-child(9)::before { --tile: 600px; animation: kasumi-flow 27s linear infinite; }
+    [data-design='kasumi'] .scene > i:nth-child(9)::after { --tile: -600px; animation: kasumi-flow 33s linear infinite; }
   }
 }
 ```
 
-### 開幕と空の粒子を加え、夜の景色を描く
+`--glint` を強い白にすると晴れた朝、`--halo` に近づけると夕暮れになります。濡れた路面なら、灯りの映り込みを縦に長く伸ばします。砂や雪なら山の映り込みを消し、風紋を置いて、光の側だけ明るくします。
 
-地平が見えてから光が昇ると、景色に時間が生まれます。動きを減らす設定では、これまでの静止した絵がそのまま見えます。空に色の縞が出るときは、薄い粒子を重ねて境目を目立たなくします。大きなノイズ模様を描いた試作では初回表示が約1秒止まりました。小さなタイルを繰り返し、装飾だけを開幕のあとに描きます。
+### 絵の端を溶かし、文字の場所を静かにする
 
-明暗は別の時刻として描きます。朝は水平線が暖かく広がり、夜は小さな月と冷たい反射が残ります。色に加え、光の大きさや高さを変えると、時刻の差が伝わります。
+絵の上下を `--canvas` に溶かすと、額縁のない風景になり、下の記事へ自然に続きます。薄い粒子は、空のグラデーションに出る色の縞を隠します。文字の後ろには `--canvas` の色を柔らかく敷き、左右の端は少し沈めて、目を光へ導きます。
 
 ```css
 @layer design {
-  [data-design='harbor'] .scene::after {
+  [data-design='kasumi'] .scene::after {
+    background:
+      linear-gradient(var(--canvas), transparent 17%),
+      linear-gradient(to top, var(--canvas), color-mix(in srgb, var(--canvas) 55%, transparent) calc(var(--shore) * .12), transparent calc(var(--shore) * .36)),
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 4 0 0 -1.5 0 4 0 0 -1.5 0 4 0 0 -1.5 0 0 0 0 .026'/></filter><rect width='256' height='256' filter='url(%23f)'/></svg>");
     content: '';
-    position: absolute;
-    inset: 0;
-    opacity: .055;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E") repeat;
   }
 
-  @media (prefers-color-scheme: dark) {
-    [data-design='harbor'] .hero {
-      --sky: #17263e;
-      --horizon: #465574;
-      --far: #555775;
-      --near: #252e49;
-      --sea: #3f516c;
-      --pier: #151d30;
-      --glow: #dfedff;
-      --cloud: #8d9bb7;
-      --ink: #f3ebdf;
-    }
-
-    [data-design='harbor'] .scene > i:nth-child(2) {
-      background: radial-gradient(circle at var(--light-x) 46%,
-        var(--glow) 0 1.45rem, transparent 1.5rem),
-        radial-gradient(ellipse at var(--light-x) 46%,
-          color-mix(in srgb, var(--glow) 25%, transparent), transparent 28%);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [data-design='harbor'] .scene > i:is(:nth-child(3), :nth-child(4)) {
-      animation: harbor-appear 1.3s ease-out backwards;
-    }
-
-    [data-design='harbor'] .scene > i:nth-child(2) {
-      animation: harbor-rise 2.1s ease-out .25s backwards;
-    }
-
-    [data-design='harbor'] .scene::after {
-      animation: harbor-appear .55s linear .5s backwards;
-    }
-
-    @keyframes harbor-appear { from { visibility: hidden; opacity: 0; } }
-    @keyframes harbor-rise { from { opacity: 0; transform: translateY(2.5rem); } }
+  [data-design='kasumi'] .scene > i:nth-child(14) {
+    inset-block: 0;
+    block-size: auto;
+    background:
+      radial-gradient(ellipse calc(var(--copy) * .8) 19rem at calc(var(--gutter) + var(--copy) * .52) 14rem, color-mix(in srgb, var(--canvas) var(--calm), transparent) 40%, transparent),
+      radial-gradient(ellipse 72% 90% at var(--light-x) 60%, transparent 40%, color-mix(in srgb, var(--canvas) var(--hush), transparent));
   }
 }
 ```
 
-位置を決めるときも動かすときも、この例では `inset` と `transform` を使います。同じ要素に `translate` と `transform` を併用した試作では、ビルド時に CSS を圧縮する処理で両者がまとめられ、配置が崩れました。開幕と流れを重ねたいときは、開幕を層に、流れをその中の疑似要素に掛けると、それぞれを調整できます。
+`--calm` は文字の後ろの静けさ、`--hush` は端の沈み方です。星や雨のように全面へ広がるものは、`mask` で文字の列だけ薄くします。電線や枝のような手前のものは、画面の外から始めるか、`mask` で端を溶かします。途中で切れると、貼り付けた絵に見えます。
+
+### 開幕を付け、夜を描く
+
+文字は最初から見せ、景色だけをあとから現します。先に文字だけが描かれるので、ノイズの描画に時間がかかっても、読み始めを待たせません。手前の木が霧の中に立ち、奥から山が現れ、最後に光が昇ります。
+
+```css
+@layer design {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kasumi'] .scene { animation: kasumi-appear .8s ease-out 60ms backwards; }
+
+    [data-design='kasumi'] .scene > i:is(:nth-child(3), :nth-child(5), :nth-child(7), :nth-child(11)) {
+      animation: kasumi-emerge calc(2.9s - var(--i) * .12s) var(--ease-expo) calc((11 - var(--i)) * 70ms) backwards;
+    }
+
+    [data-design='kasumi'] .scene > i:nth-child(2)::after { animation: kasumi-ascend 3.6s cubic-bezier(.17, .72, .22, 1) backwards; }
+
+    @keyframes kasumi-emerge { from { opacity: 0; transform: translateY(calc(var(--rise) * .09)); } }
+    @keyframes kasumi-ascend { from { opacity: 0; transform: translateY(calc(var(--rise) * .42)); } 45% { opacity: 1; } }
+    @keyframes kasumi-appear { from { visibility: hidden; opacity: 0; } }
+  }
+}
+```
+
+明暗は別の時刻として描きます。「霞」の夜は、色に加えて、月の模様と星を足し、水面の筋を弱め、端を深く沈めます。昼の色をそのまま暗くした絵にはなりません。値は `style.css` の「朝」と「夜」を見比べてください。
+
+位置を決めるときも動かすときも、「霞」では `inset` と `transform` を使います。同じ要素に `translate` と `transform` を併用した試作では、ビルド時に CSS を圧縮する処理で両者がまとめられ、配置が崩れました。開幕と流れを重ねたいときは、開幕を層に、流れをその中の疑似要素に掛けると、それぞれを調整できます。
+
+### 平たく見えたら、上から順に直す
+
+| 見え方 | 足りないもの | 直すところ |
+| :--- | :--- | :--- |
+| 切り紙や積み木に見える | 輪郭の細かさ | 中くらいの起伏と細かな乱れを足す。同じ形の繰り返しを崩す |
+| 形が一枚の板に貼り付いている | 層の間の空気 | 足元を溶かし、間に霧を挟む。遠い層を空の色へ近づける |
+| 面がつるりとしている。手前が黒い板に見える | 質感 | 岩肌、筋、粒子をノイズで重ねる。波線や等間隔の縞は、ノイズの筋に替える |
+| 光だけが浮いている | まわりへの照り返し | 空、稜線の縁、近い面、水面にも光の色を回す |
 
 ### 無操作で撮って並べ、一枚の絵として見る
 
-1. 実ブラウザでトップを開き、手を触れず数秒おきに同じ位置を撮ります。画像を並べて自分で見ます。一枚ずつ額に入れられる絵でしょうか。主役や距離が伝わらなければ、輪郭の重なり、光と文字の場所から組み直して撮り直します。
+1. 実ブラウザでトップを開き、手を触れず数秒おきに同じ位置を撮ります。[「霞」のトップ](samples/kasumi/preview-front.webp)と同じ大きさで並べて、自分で見ます。同じ棚に飾れる絵でしょうか。見劣りするなら、上の表の順に直して撮り直します。
 2. 明るい画面と暗い画面、広い画面とスマートフォンで、文字とリンクがすぐ読めるか確かめます。動く背景の上では、文字に最も近い色になる場面を含めて、合成後の色でコントラストを測ります。
 3. 動きを減らす設定でも、文字と操作を含む完成した画面が見えるか確かめます。記事も写真もない扉は `starter/` で `npm run dev -- --sample <slug> --fixture minimal-site` を実行すると開けます。 [画面の確認項目](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
 
