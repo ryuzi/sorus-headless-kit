@@ -10,6 +10,7 @@ import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
+import { unreadableDataUrls, unreadableMessage } from './unreadable-data-urls.ts';
 
 const fixtures = new URL('../../../../fixtures/sample-site/', import.meta.url);
 
@@ -129,7 +130,7 @@ test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', as
     response.end(JSON.stringify(request.url === '/published/api-data/site.json' ? site : { schema: 1, items: [] }));
   });
 
-  const client = createSorusClient({ dataUrl: origin + '/published/', useFixtures: false });
+  const client = createSorusClient({ dataUrl: origin + '/published/api-data/site.json', useFixtures: false });
   assert.equal(client.getDataOrigin(), origin + '/published');
   assert.equal(client.isFixtureMode(), false);
   assert.deepEqual(await client.getSite(), site);
@@ -183,18 +184,73 @@ test('public assets resolve against both a subpath and a site root', () => {
   }
 });
 
+test('unreadable data URLs are refused before connecting, without repeating the value', (t) => {
+  const request = t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
+  for (const dataUrl of unreadableDataUrls) {
+    assert.throws(() => createSorusClient({ dataUrl, useFixtures: false }), { message: unreadableMessage }, dataUrl);
+  }
+  assert.equal(request.mock.callCount(), 0);
+});
+
+test('normalizes readable data URLs', () => {
+  for (const [dataUrl, origin] of [
+    ['data.example.com', 'https://data.example.com'],
+    ['data.example.com/blog', 'https://data.example.com/blog'],
+    [' HTTPS://Example.org// ', 'https://example.org'],
+    ['https://example.org/blog/api-data/', 'https://example.org/blog'],
+    ['https://example.org/api-data/site.json', 'https://example.org'],
+    ['https://example.org/~me/my_site-1.0/', 'https://example.org/~me/my_site-1.0'],
+    ['https://example.org/ブログ・日記', 'https://example.org/%E3%83%96%E3%83%AD%E3%82%B0%E3%83%BB%E6%97%A5%E8%A8%98'],
+    ['https://example.org/%E3%83%96%E3%83%AD%E3%82%B0/a%20b', 'https://example.org/%E3%83%96%E3%83%AD%E3%82%B0/a%20b'],
+    ['https://日本語.example', 'https://xn--wgv71a119e.example'],
+    ['http://localhost:4321', 'http://localhost:4321'],
+    ['localhost:4321/api-data/', 'https://localhost:4321'],
+    ['http://127.0.0.1:8080/blog', 'http://127.0.0.1:8080/blog'],
+    ['http://[::1]:8080', 'http://[::1]:8080'],
+    ['http://sorus_web:8080', 'http://sorus_web:8080'],
+  ]) {
+    assert.equal(createSorusClient({ dataUrl, useFixtures: false }).getDataOrigin(), origin, dataUrl);
+  }
+});
+
+test('every data error names the endpoint that was read and the setting', async (t) => {
+  const client = createSorusClient({ dataUrl: 'example.org/blog/api-data/', useFixtures: false });
+  let respond = (): Response => { throw new TypeError('fetch failed'); };
+  t.mock.method(globalThis, 'fetch', async () => respond());
+  const rejects = (reason: RegExp) => assert.rejects(client.getArticles(), (error: Error) => {
+    assert.ok(error.message.startsWith('https://example.org/blog/api-data/articles.json '), error.message);
+    assert.match(error.message, reason);
+    assert.match(error.message, /SORUS_DATA_URL/);
+    return true;
+  });
+  await rejects(/接続できません/);
+  respond = () => new Response('', { status: 500 });
+  await rejects(/HTTP 500/);
+  respond = () => new Response('<html>');
+  await rejects(/公開 JSON を読み取れません/);
+  respond = () => new Response('{}');
+  await rejects(/schema: 1.*https:\/\/example\.org\/blog\/api-data\/site\.json を確認/);
+});
+
+test('non-SORUS JSON errors identify the endpoint and data setting', async (t) => {
+  const origin = await serve(t, (_, response) => response.end('{"ok":true}'));
+  const client = createSorusClient({ dataUrl: origin, useFixtures: false });
+  await assert.rejects(client.getSite(), (error: Error) =>
+    error.message.startsWith(origin + '/api-data/site.json ') && /schema: 1.*SORUS_DATA_URL/.test(error.message));
+});
+
 test('public data rejects unsupported schemas and non-success status codes', async (t) => {
   const origin = await serve(t, (request, response) => {
     if (request.url === '/api-data/pages/missing.json') response.statusCode = 404;
     response.end(JSON.stringify({ schema: 2, items: [] }));
   });
   const client = createSorusClient({ dataUrl: origin, useFixtures: false });
-  await assert.rejects(client.getSite(), /SORUS \/api-data\/site.json must have schema: 1/);
+  await assert.rejects(client.getSite(), /schema: 1.*SORUS_DATA_URL/);
   await assert.rejects(client.getArticles(), /schema: 1/);
   await assert.rejects(client.getArticle('one'), /schema: 1/);
   await assert.rejects(client.getPages(), /schema: 1/);
   await assert.rejects(client.getPage('one'), /schema: 1/);
-  await assert.rejects(client.getPage('missing'), /HTTP 404/);
+  await assert.rejects(client.getPage('missing'), /127\.0\.0\.1:\d+.*HTTP 404.*SORUS_DATA_URL/);
   for (const value of [null, [], {}, { schema: '1' }]) {
     assert.throws(() => assertSchema1(value, 'document'), /document must have schema: 1/);
   }

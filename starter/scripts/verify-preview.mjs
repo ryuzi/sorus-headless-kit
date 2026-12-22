@@ -10,6 +10,8 @@ const redirectPath = '/_preview/redirect_token.json';
 const redirectTarget = '/_preview/redirect_target.json';
 const invalidDocumentPath = '/_preview/invalid_fixture.json';
 const sitePath = '/api-data/site.json';
+const draftNotice = /下書きを表示|SORUS の下書き/;
+const devNotice = /<details class="dev-source"|制作中/;
 const forbiddenUrl = 'https://example.com/_preview/a.json';
 const hits = [];
 const site = {
@@ -112,7 +114,9 @@ try {
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer', label);
     assert.match(html, /<meta name="robots" content="noindex"/, label);
     assert.match(html, /<meta name="referrer" content="no-referrer"/, label);
-    if (source !== undefined) assert.ok(!html.includes(source), 'The preview URL must stay out of the HTML');
+    // The notice says what is shown, so an error screen must not carry it.
+    assert.equal(devNotice.test(html), status === 200, label + ': development notice');
+    if (source?.startsWith('http')) assert.ok(!html.includes(source), 'The preview URL must stay out of the HTML');
     return html;
   }
 
@@ -135,11 +139,17 @@ try {
     assert.ok(html.includes(`src="${desktopOrigin}/uploads/cover.webp"`));
     assert.ok(html.includes(`href="${desktopOrigin}/attachments/draft.txt"`));
     assert.ok(html.includes('draft-badge'));
+    assert.match(html, draftNotice);
   }
-  await requestPreview(forbiddenUrl, 400, 'off-host preview URL');
-  await requestPreview(desktopOrigin + sitePath, 400, 'non-preview path');
-  await requestPreview(desktopOrigin + redirectPath, 502, 'redirecting preview URL');
-  await requestPreview(desktopOrigin + invalidDocumentPath, 502, 'unsupported draft schema');
+  for (const [source, status, label] of [
+    ['invalid', 400, 'malformed preview URL'],
+    [forbiddenUrl, 400, 'off-host preview URL'],
+    [desktopOrigin + sitePath, 400, 'non-preview path'],
+    [desktopOrigin + redirectPath, 502, 'redirecting preview URL'],
+    [desktopOrigin + invalidDocumentPath, 502, 'unsupported draft schema'],
+  ]) {
+    await requestPreview(source, status, label);
+  }
 
   for (const [status, document, label] of [
     [500, {}, 'site.json HTTP failure'],
@@ -164,6 +174,7 @@ try {
     ['GET', articlePath],
     ['GET', sitePath],
     ['GET', pagePath],
+    ['GET', sitePath],
     ['GET', sitePath],
     ['GET', sitePath],
     ['GET', sitePath],

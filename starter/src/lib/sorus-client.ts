@@ -44,13 +44,18 @@ export type SorusClient = {
   fetchPreview(rawPreviewUrl: string): Promise<PreviewResult>;
 };
 
-function readDataRoot(dataUrl: string): URL {
-  const url = new URL(dataUrl);
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
-      url.search || url.hash) {
-    throw new Error('SORUS_DATA_URL must be an HTTP(S) URL without credentials, a query, or a fragment.');
-  }
-  url.pathname = url.pathname.replace(/\/+$/, '') + '/';
+const dataHint = 'starter/.env の SORUS_DATA_URL に /api-data/ より前の URL を指定してください（例 https://data.example.com）。';
+
+// Optional scheme, host, optional port, then path segments of plain characters. Full-width punctuation
+// (%EF%BC… when escaped) is excluded. A host named http or https is a mistyped scheme.
+const dataUrlPattern = /^(https?:\/\/)?(?!https?(?:[:/]|$))(?:[\p{L}\p{M}\p{N}・._-]+|\[[\da-f:.]+\])(?::\d+)?(?:\/(?:[\p{L}\p{M}\p{N}・._~+-]|%20|%(?!EF%B[89C])[89A-F][\dA-F])+)*\/*$/iu;
+
+/** Logs and errors may show only the URL returned here. A refused value may hold secrets, so it is never repeated. */
+export function readDataRoot(dataUrl: string): URL {
+  const match = dataUrlPattern.exec(dataUrl);
+  const url = match && URL.parse(match[1] ? dataUrl : 'https://' + dataUrl);
+  if (!url) throw new Error('SORUS_DATA_URL を読み取れません。' + dataHint);
+  url.pathname = url.pathname.replace(/\/+$/, '').replace(/\/api-data(?:\/site\.json)?$/, '') + '/';
   return url;
 }
 
@@ -174,18 +179,28 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
     const label = 'SORUS /' + segments.join('/');
     let data: unknown;
     if (dataRoot) {
-      const endpoint = new URL(segments.map(encodeURIComponent).join('/'), dataRoot);
-      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error(label + ' returned HTTP ' + response.status + '.');
-      data = await response.json();
+      const path = segments.map(encodeURIComponent).join('/');
+      const endpoint = new URL(path, dataRoot);
+      const failure = (reason: string) => new Error(endpoint.href + ' ' + reason + ' ' + dataHint);
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } })
+        .catch(() => { throw failure('配信元に接続できません。'); });
+      if (!response.ok) throw failure('HTTP ' + response.status + '。');
+      data = await response.json().catch(() => { throw failure('公開 JSON を読み取れません。'); });
+      try {
+        assertSchema1(data, label);
+      } catch {
+        const sitePath = 'api-data/site.json';
+        const check = path === sitePath ? '' : dataRoot.href + sitePath + ' を確認してください。';
+        throw failure('SORUS の公開 JSON には最上位に schema: 1 が必要です。' + check);
+      }
     } else {
       // Vite may move this module when bundling Astro's static renderer.
       const dir = typeof __SORUS_FIXTURE_DIR__ === 'undefined'
         ? fileURLToPath(new URL(`../../../fixtures/${resolveFixtureSet(process.env.SORUS_FIXTURE_SET ?? env?.SORUS_FIXTURE_SET)}/`, import.meta.url))
         : __SORUS_FIXTURE_DIR__;
       data = JSON.parse(await readFile(join(dir, ...segments), 'utf8'));
+      assertSchema1(data, label);
     }
-    assertSchema1(data, label);
     return data as T;
   }
 

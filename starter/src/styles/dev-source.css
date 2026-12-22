@@ -1,0 +1,66 @@
+/* Development only: DocumentShell inlines this file, so builds never contain it. */
+@layer reset, tokens, base, layout, components, design, motion;
+
+@layer components {
+  /* Leave room below the footer so the closed chip never covers the end of a page. */
+  body { padding-block-end: 3rem; }
+
+  .dev-source {
+    position: fixed;
+    z-index: 100;
+    inset: auto .75rem .75rem auto;
+    max-inline-size: calc(100% - 1.5rem);
+    font: 12px/1.6 system-ui, sans-serif;
+  }
+
+  .dev-source summary,
+  .dev-source-panel {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .dev-source summary {
+    border-radius: 1.1rem;
+    padding: .3rem .75rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .dev-source summary::-webkit-details-marker { display: none; }
+  .dev-source summary::after { content: ' ▴' / ''; }
+  .dev-source[open] summary::after { content: ' ▾' / ''; }
+
+  /* The panel opens upward, so the summary stays where it was pressed. */
+  .dev-source-panel {
+    position: absolute;
+    inset-block-end: calc(100% + .35rem);
+    inset-inline-end: 0;
+    display: grid;
+    gap: .35rem;
+    inline-size: max-content;
+    max-inline-size: min(24rem, calc(100vw - 1.5rem));
+    max-block-size: calc(100dvh - 5rem);
+    overflow: auto;
+    border-radius: .75rem;
+    padding: .65rem .85rem;
+  }
+
+  div.dev-source-reduced {
+    display: grid;
+    gap: .35rem;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: .35rem;
+  }
+
+  /* The Astro dev toolbar takes the bottom 60px of the centre; on narrow screens, sit above it. */
+  @media (max-width: 52rem) {
+    body { padding-block-end: 5.5rem; }
+    .dev-source { inset-block-end: 4rem; }
+    .dev-source-panel { max-block-size: calc(100dvh - 8rem); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dev-source .dev-source-reduced { display: none; }
+  }
+}

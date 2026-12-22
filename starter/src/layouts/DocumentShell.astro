@@ -1,6 +1,11 @@
 ---
 import { getDesignMeta, getDesignPreset } from '../lib/sorus-design.ts';
 
+import { createSorusClient } from '../lib/sorus-client.ts';
+import devSourceCss from '../styles/dev-source.css?inline';
+
+const origin = import.meta.env.DEV ? createSorusClient().getDataOrigin() : '';
+
 interface Props {
   lang: string;
   title: string;
@@ -10,7 +15,14 @@ interface Props {
 }
 const { lang, title, description, image, noindex } = Astro.props;
 const sample = getDesignPreset(import.meta.env.SORUS_SAMPLE);
-const { fontsUrl } = getDesignMeta(sample);
+const { fontsUrl, iconUrl, name } = getDesignMeta(sample);
+const host = origin ? new URL(origin).host : '';
+const preview = import.meta.env.DEV && /^\/preview\/?$/.test(Astro.url.pathname);
+// preview.astro sets an error status whenever it cannot show the requested draft.
+const notice = import.meta.env.DEV && !(preview && Astro.response.status !== 200);
+const draft = preview && Astro.url.searchParams.has('sorus_preview');
+const shown = draft ? '下書き' : host ? host + ' の記事' : '見本の記事';
+const from = draft ? 'SORUS の下書き' : host ? host + '（接続中の SORUS）' : 'このキットに入っている見本';
 ---
 <!doctype html>
 <html lang={lang} data-design={sample}>
@@ -22,12 +34,27 @@ const { fontsUrl } = getDesignMeta(sample);
     {noindex && <meta name="referrer" content="no-referrer" />}
     {description && <meta name="description" content={description} />}
     {image && <meta property="og:image" content={image} />}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link rel="stylesheet" href={fontsUrl} />
+    <link rel="icon" href={iconUrl} />
+    {fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
+    {notice && <style is:inline set:html={devSourceCss}></style>}
   </head>
   <body>
     <slot />
+    {notice && (
+      <details class="dev-source">
+        <summary>制作中 · {shown}を表示<span class="dev-source-reduced"> · 動きは停止中</span></summary>
+        <div class="dev-source-panel">
+          <p>デザイン：{name}</p>
+          <p>記事：{from}</p>
+          <p>この表示は制作中だけ。公開したサイトには出ません。</p>
+          <div class="dev-source-reduced">
+            <p>パソコンの設定でアニメーションをオンにすると動きます。</p>
+            <p>Windows 11：設定 → アクセシビリティ → 視覚効果 →「アニメーション効果」をオン</p>
+            <p>Mac：システム設定 → アクセシビリティ → 視差効果（旧版はディスプレイ）→「視差効果を減らす」をオフ</p>
+          </div>
+        </div>
+      </details>
+    )}
   </body>
 </html>
 

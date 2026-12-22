@@ -7,14 +7,16 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "astro dev",
-    "dev:kenchiku": "node scripts/dev-preset.mjs --sample kenchiku",
-    "dev:shosai": "node scripts/dev-preset.mjs --sample shosai",
-    "dev:shinbun": "node scripts/dev-preset.mjs --sample shinbun",
-    "dev:kuro": "node scripts/dev-preset.mjs --sample kuro",
+    "dev": "node scripts/dev-preset.mjs",
     "dev:garou": "node scripts/dev-preset.mjs --sample garou",
+    "dev:kasumi": "node scripts/dev-preset.mjs --sample kasumi",
+    "dev:kenchiku": "node scripts/dev-preset.mjs --sample kenchiku",
+    "dev:kuro": "node scripts/dev-preset.mjs --sample kuro",
+    "dev:shinbun": "node scripts/dev-preset.mjs --sample shinbun",
+    "dev:shosai": "node scripts/dev-preset.mjs --sample shosai",
     "dev:tech-docs": "node scripts/dev-preset.mjs --sample tech-docs",
     "dev:minimal": "node scripts/dev-preset.mjs --fixture minimal-site",
+    "sync:samples": "node scripts/sync-samples.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
@@ -28,6 +30,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^24.19.5",
+    "playwright-core": "^1.66.1",
+    "postcss-selector-parser": "^7.2.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.2"
   }
