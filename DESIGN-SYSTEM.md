@@ -8,7 +8,7 @@
 
 | ファイル | 用途 |
 | :--- | :--- |
-| `sample.json` | `slug`、`name`、`category`、`summary`、`fontsUrl` を定義する作例のメタデータ |
+| `sample.json` | `slug`、`name`、`category`、`summary`、`fontsUrl`、`iconUrl`（タブの絵）を定義する作例のメタデータ |
 | `style.css` | `tokens` と `design` のレイヤーに置く配色・書体・組版・レイアウト。`motion` で共通の動きを上書きできる |
 | `README.md` | 見た目の特徴と起動手順 |
 | `preview-front.webp`、`preview-list.webp` | 実ブラウザで撮影したトップと記事一覧。ギャラリーと作例の README に掲載 |

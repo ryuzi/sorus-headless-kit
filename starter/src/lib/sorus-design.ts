@@ -8,6 +8,7 @@ interface Manifest {
   category: string;
   summary: string;
   fontsUrl?: string;
+  iconUrl?: string;
   sectionReveal?: boolean;
   capture?: { scheme: 'light' | 'dark'; focus?: string; offset?: number; width?: number };
 }
@@ -16,6 +17,8 @@ interface Manifest {
 const catalog = import.meta.env?.SSR
   ? resolve('../samples')
   : fileURLToPath(new URL('../../../samples/', import.meta.url));
+// Inline, so browsers do not request a missing /favicon.ico.
+const defaultIcon = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%231b4c5b'/><circle cx='16' cy='16' r='5' fill='white'/></svg>";
 const designMeta = new Map<string, Manifest>();
 for (const path of globSync('*/sample.json', { cwd: catalog }).sort()) {
   const sample: Manifest = JSON.parse(readFileSync(resolve(catalog, path), 'utf8'));
@@ -28,6 +31,10 @@ for (const path of globSync('*/sample.json', { cwd: catalog }).sort()) {
   if (sample.fontsUrl !== undefined && (typeof sample.fontsUrl !== 'string' ||
       !/^(https?:\/\/|\/(?!\/))/.test(sample.fontsUrl) || !URL.canParse(sample.fontsUrl, 'https://localhost'))) {
     throw new Error(path + ': invalid fontsUrl');
+  }
+  if (sample.iconUrl !== undefined && (typeof sample.iconUrl !== 'string' ||
+      !/^(https?:\/\/|\/(?!\/)|data:image\/)/.test(sample.iconUrl))) {
+    throw new Error(path + ': invalid iconUrl');
   }
   if (sample.sectionReveal !== undefined && typeof sample.sectionReveal !== 'boolean') {
     throw new Error(path + ': invalid sectionReveal');
@@ -55,8 +62,8 @@ export function getDesignPreset(raw?: string): SampleSlug {
 }
 
 export function getDesignMeta(sample: SampleSlug) {
-  const { name, category, summary, fontsUrl, sectionReveal = true, capture } = designMeta.get(sample)!;
-  return { label: name, name, category, summary, fontsUrl, sectionReveal, capture };
+  const { name, category, summary, fontsUrl, iconUrl = defaultIcon, sectionReveal = true, capture } = designMeta.get(sample)!;
+  return { label: name, name, category, summary, fontsUrl, iconUrl, sectionReveal, capture };
 }
 
 const headingEntities: Record<string, string> = {

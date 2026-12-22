@@ -34,8 +34,6 @@ npm run dev
 
 Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) をダウンロードして展開し、`starter` フォルダで `npm ci` と `npm run dev` を実行します。[http://localhost:4321/](http://localhost:4321/) にサンプルサイトが表示されれば成功です。SORUS がなくても起動できます。
 
-`starter/.env` がない場合だけ `starter/.env.example` をコピーして作ります。既存のファイルは上書きせず、指定したキーだけを追加・変更します。
-
 ### 2. 最初に聞くこと
 
 最初に聞くのは、用途・雰囲気・動きのうち、まだ分からないことだけです。
@@ -81,14 +79,24 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 
 ### 4. 生成する
 
-選んだ作例の `samples/<スラッグ>/style.css` を、決まった案に合わせて書き換えます。スラッグと `[data-design='<スラッグ>']` のセレクタは変えません。`starter/.env` で `SORUS_SAMPLE=<スラッグ>` だけを設定し、`npm run dev` で確認しながら進めます。
+選んだ作例を複製し、複製したほうを書き換えます。元の作例は手本として残します。
 
-登録は `samples/<slug>/` に `sample.json`（フォルダー名と同じ `slug`、`name`、`category`、`summary`、任意の `fontsUrl`）、`style.css`、`README.md` を置くだけです。起動時にフォルダー名順で読み込みます。
+1. サイトのスラッグを決めます。英小文字で始め、英小文字・数字・ハイフンだけを使います（例 `my-site`）。
+2. `samples/<選んだ作例>/` の `sample.json` と `style.css` を、新しい `samples/<スラッグ>/` にコピーします。
+3. コピーした `style.css` にある元のスラッグ（`kasumi` など）を、すべて新しいスラッグに置き換えます。
+4. コピーした `sample.json` の `slug` を新しいスラッグに、`name`・`category`・`summary` をサイトの内容に変えます。
+5. `starter/.env` を次の2行で作ります。すでにある場合は、この2項目だけを書き換えます。
 
-作例の説明と起動手順を `samples/<slug>/README.md` に書きます。ギャラリーに掲載する場合は、実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を作例に添えます。
+```dotenv
+SORUS_USE_FIXTURES=1
+SORUS_SAMPLE=my-site
+```
+
+`starter/` で `npm run dev` を実行し、元の作例と同じ画面が出たら、決まった案に合わせて複製を書き換えていきます。この `.env` は確認が終わるまで変えません。
 
 - 色は `--canvas`、`--surface`、`--surface-elevated`、`--tint`、`--text`、`--muted`、`--line`、`--accent`、`--accent-hover`、`--on-accent` の値を、明るい画面と暗い画面の両方で変えます。
 - 書体は `--font-display`・`--font-body`・`--font-mono` で指定します。外部またはサイト内の書体用 CSS を読み込む場合だけ `sample.json` に `fontsUrl` を指定します。
+- ブラウザのタブに出る絵は `sample.json` の `iconUrl` で指定します。画像の URL か、`data:image/svg+xml,…` の形で書いた小さな SVG を使えます。
 - 構図を変えるには `.hero`、`.card-grid`、`.card`、`.card-content`、`.card-title` などの CSS を書き換えます。HTML の構造を変える必要がある場合だけ `starter/src/components/` を直します。
 - キットの `style.css` では配色などの値を `@layer tokens`、見た目を `@layer design` に書きます。共通の動きを上書きするときは、`design` より優先される `@layer motion` を使います。
 
@@ -241,7 +249,7 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 
 ### 5. 確認して仕上げる
 
-`starter/.env` で `SORUS_USE_FIXTURES=1` だけを設定して、サンプルデータで確認します（`npm run build` は、配信元かサンプルのどちらを使うかの指定が必要です）。
+手順4の `.env` のまま、`starter/` でサンプルデータを使って確認します。
 
 ```sh
 npm run check
@@ -250,7 +258,7 @@ npm run build
 npm run preview
 ```
 
-続けて記事0件・写真なしの `minimal-site` を開き、選んだ作例の空の扉を確認します。起動中のサーバーを止め、`starter/` で `npm run dev -- --sample <slug> --fixture minimal-site` を実行します。`SORUS_SAMPLE` が設定済みなら `npm run dev:minimal` でも確認できます。作例の `style.css` を書き換えた場合は、`starter/` で `node ../tools/visual-audit.mjs --sample <slug>` も実行します。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
+続けて記事0件・写真なしの `minimal-site` を開き、選んだ作例の空の扉を確認します。`npm run dev:minimal` で切り替わり、`npm run dev` で戻ります。配色とレイヤーは `node ../tools/visual-audit.mjs --sample <スラッグ>` で検査します。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
 
 #### 必須の2項目
 
@@ -265,7 +273,7 @@ npm run preview
 
 #### 心が動くかの確認
 
-生成を担当した AI が実ブラウザで画面を撮り、画像を自分で開いて見ます。動く扉は無操作で数秒ごとに撮り、明暗それぞれの画像を並べます。一枚の絵として主役や奥行きが弱ければ、輪郭の重なり、光と文字の位置から直し、撮り直します。見出しと操作がすぐに目に入ることも確かめ、仕上がった画面を利用者に見せてください。 [撮影と見直しの手順](CSS-CRAFT.md#無操作で撮って並べ一枚の絵として見る)
+生成を担当した AI が実ブラウザで画面を撮り、画像を1枚ずつ自分で開いて見ます。トップも記事一覧も URL を直接開き、演出が終わってから撮ります。一枚の絵として主役や奥行きが弱ければ、輪郭の重なり、光と文字の位置から直し、撮り直します。見出しと操作がすぐに目に入ることも確かめ、仕上がった画面を利用者に見せてください。 [撮影と見直しの手順](CSS-CRAFT.md#無操作で撮って並べ一枚の絵として見る)・[作例に載せるプレビュー画像の撮り方](README.md#プレビューの再撮影)
 
 #### そのほかの確認
 
@@ -273,7 +281,7 @@ npm run preview
 - [ ] 配信元が用意できたら `/api-data/site.json` の `schema: 1` を確認し、公開画像・添付・本文 HTML と `srcset` の各候補を実際の配信元から読めることを確かめた。
 - [ ] 目次と添付が機能し、数式と Mermaid は必要なページだけで読み込まれる。固定ページの階層と言語切り替えが正しく、親や翻訳がない場合も表示できる。
 - [ ] 下書きを描画でき、許可外のホスト・パス・リダイレクトを拒否し、本番の静的ファイルに下書きが残らない。
-- [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上。ホバー時も確認した。
+- [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上。ホバー時も確認した。風景に重なる文字は、上の撮影の手順で合成後の色を測った。
 - [ ] 390px から 1440px まで幅を変え、長い見出しの不自然な語の分割、文字欠け、はみ出し、フォーカスの見失いがない。
 - [ ] 開幕などの一度きりの動きが最後まで完了する。`prefers-reduced-motion: reduce` では静止した完成形が表示され、本文や操作が見える。
 - [ ] 公開先を使う場合は、ビルド環境の設定、公開された画面、画像の配信を確認した。Deploy Hook を使う場合は試験通知と通常の反映時のビルドを確認した。
@@ -338,7 +346,7 @@ npm run preview
 ### 公開と接続
 
 - 接続するときに、公開先、SORUS のデータ配信元の URL、自動で再ビルドする通知先（Deploy Hook）の有無を確認します。Deploy Hook の URL 自体はチャットに貼ってもらわないでください。公開先が未定ならローカルで、配信元が未定ならサンプルデータで続けます。
-- 実データにつなぐときは、`starter/.env` の `SORUS_DATA_URL` に配信元を指定し、`SORUS_USE_FIXTURES=0` にします。公開先でビルドする場合は、同じ値と `SORUS_SAMPLE` を公開先のビルド時の環境変数にも設定します。手順はキットの `README.md` の「本番公開」にあります。
+- 実データにつなぐときは、`starter/.env` に `SORUS_DATA_URL` を加えて配信元を指定し、`SORUS_USE_FIXTURES=0` に変えます。公開先でビルドする場合は、この3項目を公開先のビルド時の環境変数にも設定します。手順はキットの `README.md` の「本番公開」にあります。
 - ライブ配信の公開 JSON は `GET`・`HEAD`・事前確認用 `OPTIONS` に対応します。`Content-Type: application/json; charset=utf-8`、資格情報なしの `Access-Control-Allow-Origin: *`、`X-Robots-Tag: noindex` が付き、通常の `200` 応答には弱い `ETag` と `Cache-Control: public, s-maxage=3600, stale-while-revalidate=60` が付きます。`If-None-Match` が一致すると本文なしの `304` を返します。静的書き出しの `_headers` はホストの対応に応じて適用され、静的配信のキャッシュ・`ETag`・`OPTIONS` の挙動はホストが決めます。ブラウザから別オリジンの静的 JSON を読む場合は、配信元の CORS を確認してください。
 - SORUS と外部サイトの表示は併用できます。表示を外部サイトに任せる場合は、SORUS の「読者が見るサイト」に外部サイトの HTTP(S) URL を保存します。静的サイトでは次回の書き出し・反映、公開サーバーでは設定の反映で有効になります。SORUS の読者向け HTML などの配信が止まり、JSON と画像・添付資料は利用できます。自作サイトを読者へ案内し、`SORUS_DATA_URL` はデータの配信元を指定してください。 [外部サイトに表示を任せる](https://sorus.app/external-display)
 - 公開後に静的サイトを再ビルドする場合は、公開 IP に解決できる HTTPS の Deploy Hook を用意し、SORUS の「公開したら知らせる URL」に設定します。SORUS は JSON の `POST` で `source: "sorus"`、`event: "site_updated"`（試しに送る場合は `"test"`）、`sent_at`（UTC の RFC 3339）を送り、`2xx` を受信成功とします。静的サイトは内容が変わった反映後、公開サーバーは最後の変更から10秒待って通知します。 [ほかのサイトやアプリで記事を使う](https://sorus.app/guide-publish-headless)

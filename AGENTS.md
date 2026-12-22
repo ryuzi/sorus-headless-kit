@@ -8,7 +8,7 @@
 - `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。開発サーバーは `SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。静的ビルドは `SORUS_DATA_URL` か `SORUS_USE_FIXTURES=1` の指定が必要。`SORUS_FIXTURE_SET=minimal-site` を指定すると、記事0件・表示用の写真なしの `fixtures/minimal-site/` に切り替わる。
 - `starter/src/lib/sorus-types.ts` は公開スキーマの型定義。`starter/src/lib/sorus-url.ts` はアセットとプレビューの URL を扱い、`starter/src/lib/sorus-tree.ts` は固定ページの階層を作り、`starter/src/lib/sorus-client.ts` はデータ取得を受け持つ。
 - `starter/src/lib/sorus-design.ts` は `SORUS_SAMPLE` による作例選択と書体設定を扱う。未設定か空なら `kasumi` が既定となる。`starter/src/styles/` の共通レイヤー順は `@layer reset, tokens, base, layout, components, design, motion;`。
-- `samples/<slug>/` は `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs`・`kasumi` の7作例を持つ。各作例に `sample.json`、`style.css`、`README.md` を置き、ギャラリーへの掲載時は実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を添える。作例の各セレクタはカンマで区切った枝ごとに `[data-design='<slug>']` で始め、ネストでは親のスコープを引き継ぎます。単独の `:root` は使いません。
+- `samples/<slug>/` は `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs`・`kasumi` の7作例を持つ。各作例に `sample.json`、`style.css`、`README.md` を置き、ギャラリーへの掲載時は実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を添える。作例の各セレクタはカンマで区切った枝ごとに `[data-design='<slug>']` で始め、ネストでは親のスコープを引き継ぎます。単独の `:root` は使いません。利用者のサイトを作るときは作例を上書きせず、複製して書き換える。 [作例を複製する手順](ONE-SHOT.md#4-生成する)
 - `starter/src/pages/preview.astro` はデスクトップ版の下書きプレビュー。公開サイトは Astro の `output: 'static'` を維持する。
 - `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。`tools/visual-audit.mjs` は作例カタログ・配色・CSS レイヤー・モーションガードを検査し、7作例 × 2フィクスチャの全14組をビルドする。
 

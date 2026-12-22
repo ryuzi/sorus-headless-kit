@@ -33,7 +33,9 @@ SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・�
 | 紅葉の庭 | 空 → 淡い木立 → 池 → 枝 → 舞う葉 | 枝の切れ間 | 森を丸い樹冠に、湖と逆さの山を池に映る木立に、杉を画面の外から伸びる枝に |
 | 星の降る砂漠 | 星 → 遠い砂丘 → 砂の筋 → 手前の岩 | 地平線の上の静かな空 | 稜線を長くなめらかな砂丘に、霧を舞う砂に。岩肌を横に引き伸ばすと風紋になる |
 
-以下の CSS はすべて「霞」の `style.css` の抜粋です。風景を主役にするなら、「霞」を出発点に選びます。ほかの作例に加えるときは、「朝」「夜」の色、「素材」、`main` のグリッド、「風景」、動きの節を写し、`kasumi` をその作例のスラッグに置き換えます。まず霞の景色がそのまま動く状態にして、空の色、輪郭、質感の順に自分の題材へ差し替えると、途中で絵が崩れません。キットの扉には、装飾専用の `.scene` に空の `<i>` が16枚並んでいます。`nth-child()` で奥から順に選べるので、HTML の変更は不要です。 [扉の構造](starter/src/components/FrontSections.astro)
+風景を主役にするなら、「霞」を複製して書き換えます。以下の CSS は「霞」の `style.css` の抜粋なので、`kasumi` を自分のスラッグに読み替えてください。ほかの作例から始めたときは、「朝」「夜」の色、「素材」、`main` のグリッド、「風景」、動きの節を「霞」から写します。 [作例を複製する手順](ONE-SHOT.md#4-生成する)
+
+まず霞の景色がそのまま動く状態にして、空の色、輪郭、質感の順に自分の題材へ差し替えると、途中で絵が崩れません。キットの扉には、装飾専用の `.scene` に空の `<i>` が16枚並んでいます。`nth-child()` で奥から順に選べるので、HTML の変更は不要です。 [扉の構造](starter/src/components/FrontSections.astro)
 
 ### 絵の寸法と空を決める
 
@@ -93,7 +95,7 @@ SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・�
 }
 ```
 
-`--halo` を橙にすると朝日、空より少し明るい青にすると月の光です。`inset` を小さくすると、街灯やランタンのような近い灯りになります。
+`--halo` を橙にすると朝日、空より少し明るい青にすると月の光です。`inset` を小さくすると、街灯やランタンのような近い灯りになります。円の全面に雲の質感を重ねるとガラス玉に見えるので、雲は円より広い帯にして、円の一部にだけ掛けます。
 
 ### 輪郭を、大きな形から細かな乱れへ描く
 
@@ -259,6 +261,79 @@ console.log(`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
 
 `--pace` は一枚分を流れる秒数です。遠い雲は 240 秒、足元の霧は 38 秒で、手前ほど速く流れます。`opacity` は濃さです。霧が濃すぎて形が消えたら、まず手前の層から下げます。
 
+### 色のある絵を描き、葉を舞わせる
+
+ここまでの `mask` は一色の形に向きます。紅葉や花のように何色も使う絵は、色つきの SVG をそのまま背景にします。部品を `<symbol>` に1つ描き、`<use>` で向き、大きさ、`fill` を変えて並べると、木の葉も枝も同じ1枚から作れます。
+
+舞い落ちる葉は、二通りを重ねます。散らした絵を敷き詰めて縦に流す層が遠くの葉になり、1枚ずつ回りながら落ちる葉が手前の主役になります。次は「霞」の複製に足す例です。手前の霧（16）を葉の流れに替え、使っていない 14 の疑似要素を大きな葉にします。
+
+```css
+@layer tokens {
+  [data-design='kasumi'] {
+    --leaves: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='620' height='620'><symbol id='l' viewBox='-72 -105 144 170'><path d='M0 10L-6 23L-9 22L-10 26L-14 25L-18 30L-28 36L-25 25L-21 20L-22 16L-19 14L-21 12L-34 15L-39 18L-43 12L-53 14L-71 10L-55 1L-45 0L-43 -6L-37 -5L-23 -7L-43 -20L-50 -22L-48 -30L-59 -38L-70 -59L-48 -51L-38 -42L-31 -46L-27 -39L-9 -22L-14 -52L-17 -60L-9 -64L-10 -78L0 -104L10 -78L9 -64L17 -60L14 -52L11 -21L27 -39L31 -46L38 -42L48 -51L70 -59L59 -38L48 -30L50 -22L43 -20L23 -6L37 -5L43 -6L45 0L55 1L71 10L53 14L43 12L39 18L34 15L21 12L19 14L22 16L21 20L25 25L28 36L18 30L14 25L10 26L9 22L6 21L4 62L-1 63L-5 12Z'/></symbol><use href='%23l' width='22' height='26' fill='%23c22d18' transform='translate(40 70)rotate(20 11 13)'/><use href='%23l' width='22' height='26' fill='%23e8741f' transform='translate(250 30)rotate(200 11 13)'/><use href='%23l' width='22' height='26' fill='%23f0ac2c' transform='translate(440 120)rotate(100 11 13)'/><use href='%23l' width='22' height='26' fill='%23bd2b18' transform='translate(150 260)rotate(310 11 13)'/><use href='%23l' width='22' height='26' fill='%23f0ac2c' transform='translate(60 440)rotate(160 11 13)'/><use href='%23l' width='22' height='26' fill='%23e8741f' transform='translate(350 380)rotate(50 11 13)'/><use href='%23l' width='22' height='26' fill='%23c22d18' transform='translate(540 500)rotate(250 11 13)'/></svg>");
+    --leaf: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-72 -105 144 170'><path fill='%23d9501a' d='M0 10L-6 23L-9 22L-10 26L-14 25L-18 30L-28 36L-25 25L-21 20L-22 16L-19 14L-21 12L-34 15L-39 18L-43 12L-53 14L-71 10L-55 1L-45 0L-43 -6L-37 -5L-23 -7L-43 -20L-50 -22L-48 -30L-59 -38L-70 -59L-48 -51L-38 -42L-31 -46L-27 -39L-9 -22L-14 -52L-17 -60L-9 -64L-10 -78L0 -104L10 -78L9 -64L17 -60L14 -52L11 -21L27 -39L31 -46L38 -42L48 -51L70 -59L59 -38L48 -30L50 -22L43 -20L23 -6L37 -5L43 -6L45 0L55 1L71 10L53 14L43 12L39 18L34 15L21 12L19 14L22 16L21 20L25 25L28 36L18 30L14 25L10 26L9 22L6 21L4 62L-1 63L-5 12Z'/></svg>");
+  }
+}
+
+@layer design {
+  [data-design='kasumi'] .scene > i:nth-child(16) {
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    overflow: clip;
+    opacity: 1;
+    /* 文字の右と下にだけ葉を見せる */
+    mask:
+      linear-gradient(90deg, transparent calc(var(--gutter) + var(--copy)), black calc(var(--gutter) + var(--copy) + 6rem)),
+      linear-gradient(transparent 26rem, black 32rem);
+  }
+
+  [data-design='kasumi'] .scene > i:nth-child(16)::before,
+  [data-design='kasumi'] .scene > i:nth-child(16)::after {
+    inset: calc(var(--fall) * -1) 0 0 calc(var(--fall) * -1);
+    background: var(--leaves) 0 0 / var(--fall) var(--fall);
+    mask: none;
+    content: '';
+  }
+
+  [data-design='kasumi'] .scene > i:nth-child(16)::before { --fall: 420px; --drift: 0px; opacity: .7; }
+  [data-design='kasumi'] .scene > i:nth-child(16)::after { --fall: 760px; --drift: 760px; }
+
+  [data-design='kasumi'] .scene > i:nth-child(14)::before,
+  [data-design='kasumi'] .scene > i:nth-child(14)::after {
+    inset: 70% auto auto 62%;
+    inline-size: clamp(1.8rem, 3vi, 3.2rem);
+    aspect-ratio: 144 / 170;
+    transform: rotate(24deg);
+    background: var(--leaf) center / contain no-repeat;
+    content: '';
+  }
+
+  [data-design='kasumi'] .scene > i:nth-child(14)::after { inset: 78% auto auto 82%; transform: rotate(-50deg) scale(.7); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kasumi'] .scene > i:nth-child(16)::before { animation: kasumi-fall 34s linear infinite; }
+    [data-design='kasumi'] .scene > i:nth-child(16)::after { animation: kasumi-fall 41s linear infinite; }
+    [data-design='kasumi'] .scene > i:nth-child(14)::before { animation: kasumi-tumble 13s linear -5s infinite; }
+    [data-design='kasumi'] .scene > i:nth-child(14)::after { animation: kasumi-tumble 17s linear -11s infinite; }
+
+    @keyframes kasumi-fall { to { transform: translate3d(var(--drift), var(--fall), 0); } }
+    @keyframes kasumi-tumble {
+      from { transform: translate3d(3rem, -36svh, 0) rotate(0) rotateY(0); opacity: 0; }
+      8% { opacity: 1; }
+      30% { transform: translate3d(-2rem, -20svh, 0) rotate(110deg) rotateY(62deg); }
+      55% { transform: translate3d(1.5rem, 4svh, 0) rotate(190deg) rotateY(-30deg); }
+      80% { transform: translate3d(-3.5rem, 24svh, 0) rotate(300deg) rotateY(55deg); opacity: 1; }
+      to { transform: translate3d(-1rem, 42svh, 0) rotate(390deg) rotateY(0); opacity: 0; }
+    }
+  }
+}
+```
+
+流す絵は、部品を端に掛からないように散らし、ちょうど1枚分（`--fall`）動かすと継ぎ目が見えません。花びらや雪は、`<symbol>` の中の形と色、落ちる秒数を替えます。
+
+`mask`、`filter`、`opacity` を付けた層では、疑似要素も一緒に切り抜かれたり薄くなったりし、`z-index` を上げてもその層の外には出られません。上の 14 のように、何も掛かっていない層に置きます。
+
 ### 水面に景色と光を映す
 
 水が水に見えるのは、まわりを映しているからです。岸に近いほど空の明るい色を、手前ほど深い色を置きます。そこに山を逆さに映し、`--ripple` の筋で崩します。
@@ -377,9 +452,69 @@ console.log(`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
 
 ### 無操作で撮って並べ、一枚の絵として見る
 
-1. 実ブラウザでトップを開き、手を触れず数秒おきに同じ位置を撮ります。[「霞」のトップ](samples/kasumi/preview-front.webp)と同じ大きさで並べて、自分で見ます。同じ棚に飾れる絵でしょうか。見劣りするなら、上の表の順に直して撮り直します。
-2. 明るい画面と暗い画面、広い画面とスマートフォンで、文字とリンクがすぐ読めるか確かめます。動く背景の上では、文字に最も近い色になる場面を含めて、合成後の色でコントラストを測ります。
-3. 動きを減らす設定でも、文字と操作を含む完成した画面が見えるか確かめます。記事も写真もない扉は `starter/` で `npm run dev -- --sample <slug> --fixture minimal-site` を実行すると開けます。 [画面の確認項目](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
+開発サーバーを起動したまま、次を `starter/look.mjs` に保存して `node look.mjs` を実行します。ページごとに新しいタブで URL を直接開き、開幕が終わってから、明暗と2つの幅で数秒おきに撮ります。リンクをたどって撮ると、ページ切り替えの途中で前の画面の文字が重なって写ります。
+
+```js
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+
+const site = 'http://localhost:4321';
+const text = '.site-header a, .hero :is(h1, p, a), .listing-header :is(h1, p, a)'; // 風景に重なる文字
+mkdirSync('look', { recursive: true });
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
+const look = async (colorScheme, path, width) => {
+  const page = await browser.newPage({ colorScheme, viewport: { width, height: 900 } });
+  await page.goto(site + path);
+  const name = [path === '/' ? 'top' : 'list', colorScheme, width].join('-');
+  let worst = { ratio: 21 };
+  for (let shot = 1; shot <= 3; shot++) {
+    await page.waitForTimeout(shot === 1 ? 5000 : 2500);
+    await page.screenshot({ path: `look/${name}-${shot}.png` });
+    // 文字だけを消して撮り、文字の色に最も近い背景の画素と比べる
+    const hide = await page.addStyleTag({ content: '* { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }' });
+    const behind = (await page.screenshot()).toString('base64');
+    await hide.evaluate((style) => style.remove());
+    const found = await page.evaluate(async ({ behind, text }) => {
+      const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + behind)).blob());
+      const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d', { willReadFrequently: true });
+      const light = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      let worst = { ratio: 21 };
+      for (const el of document.querySelectorAll(text)) {
+        if (!el.checkVisibility()) continue;
+        ctx.fillStyle = getComputedStyle(el).color;
+        ctx.fillRect(0, 0, 1, 1);
+        const ink = light(ctx.getImageData(0, 0, 1, 1).data);
+        ctx.drawImage(image, 0, 0);
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        for (const { x, y, width, height } of range.getClientRects()) {
+          if (width < 1 || y < 0 || y + height > innerHeight) continue;
+          const { data } = ctx.getImageData(x, y, width, height);
+          for (let i = 0; i < data.length; i += 4) {
+            const back = light(data.subarray(i, i + 3));
+            const ratio = (Math.max(ink, back) + .05) / (Math.min(ink, back) + .05);
+            if (ratio < worst.ratio) worst = { ratio, text: el.textContent.trim().slice(0, 20) };
+          }
+        }
+      }
+      return worst;
+    }, { behind, text });
+    if (found.ratio < worst.ratio) worst = found;
+  }
+  console.log(name, worst.ratio.toFixed(2), worst.text);
+  await page.close();
+};
+for (const colorScheme of ['light', 'dark']) {
+  await Promise.all(['/', '/articles/'].flatMap((path) => [1440, 390].map((width) => look(colorScheme, path, width))));
+}
+await browser.close();
+```
+
+1. `look/` の画像を1枚ずつ開いて見ます。文字の重なりや欠けがなければ、[「霞」のトップ](samples/kasumi/preview-front.webp)と並べます。同じ棚に飾れる絵でしょうか。見劣りするなら、上の表の順に直して撮り直します。
+2. 表示された数値は、撮った3回で最も読みにくい所のコントラストです。4.5 を下回ったら、`--calm` を上げるか、文字の後ろの絵を静かにします。葉のように時々しか文字の後ろを通らないものがあれば、`shot <= 3` を増やして一巡ぶん測ります。
+3. 動きを減らす設定と、記事も写真もない扉（`npm run dev:minimal`）でも、文字と操作を含む完成した画面が見えるか確かめます。 [画面の確認項目](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
+
+見終えたら `look.mjs` と `look/` は不要です。
 
 ## 技法 1 — 開幕のコレオグラフィ
 

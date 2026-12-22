@@ -72,7 +72,7 @@ SORUS_USE_FIXTURES=0
 
 記事0件・写真なしの `minimal-site` は `npm run dev:minimal` で試せます。作例も指定する場合は `npm run dev:kasumi -- --fixture minimal-site` のように実行します。
 
-作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。公開先のビルドにも同じ値を設定します。`SORUS_SAMPLE` が未設定か空なら `kasumi` が選ばれます。見た目を調整するには、選んだ作例の `samples/<slug>/style.css` を編集します。
+作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。公開先のビルドにも同じ値を設定します。`SORUS_SAMPLE` が未設定か空なら `kasumi` が選ばれます。見た目を変えるときは、作例を複製して書き換えます。 [作例を複製する手順](ONE-SHOT.md#4-生成する)
 
 開発サーバーは、`SORUS_DATA_URL` が未設定ならサンプルを表示します。配信元を設定済みの場合は `SORUS_USE_FIXTURES=1` でサンプルに切り替えられます。静的サイトを作る `npm run build` には、配信元か `SORUS_USE_FIXTURES=1` の指定が必要です。
 
@@ -160,7 +160,7 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 | 起きること | 次にすること |
 | :--- | :--- |
 | `npm run dev` が `Cannot find module` などで起動しない | `starter/` で `npm ci` を実行してから、もう一度起動します。`node -v` が `v24` 以上かも確かめます |
-| `Unknown SORUS_SAMPLE` と出る | `SORUS_SAMPLE` を `kenchiku`、`shosai`、`shinbun`、`kuro`、`garou`、`tech-docs`、`kasumi` のいずれかにします |
+| `Unknown SORUS_SAMPLE` と出る | `SORUS_SAMPLE` を `samples/` にあるフォルダーの名前にします |
 | `npm run build` が取得先の指定がないと言って止まる | `starter/.env` か公開先のビルド時の環境変数に、`SORUS_DATA_URL`（自分のサイト）か `SORUS_USE_FIXTURES=1`（サンプル）を設定します |
 | データの取得が `HTTP 404` などで失敗する | `SORUS_DATA_URL` は `/api-data/` の手前までです。`<URL>/api-data/site.json` をブラウザで開いて確かめます |
 | 画面がサンプルのまま変わらない | `SORUS_DATA_URL` に配信元を設定して `SORUS_USE_FIXTURES=0` にし、`npm run dev` で起動し直します |
@@ -168,7 +168,7 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 
 ## 新しい作例を足すとき
 
-登録は `samples/<slug>/` に `sample.json`（フォルダー名と同じ `slug`、`name`、`category`、`summary`、任意の `fontsUrl`）、`style.css`、`README.md` を置くだけです。起動時にフォルダー名順で読み込みます。共通のセクション登場演出を使わない場合は `"sectionReveal": false` を指定します。
+登録は `samples/<slug>/` に `sample.json`（フォルダー名と同じ `slug`、`name`、`category`、`summary`、任意の `fontsUrl` と `iconUrl`）、`style.css`、`README.md` を置くだけです。起動時にフォルダー名順で読み込みます。共通のセクション登場演出を使わない場合は `"sectionReveal": false` を指定します。
 
 プレビュー撮影には `"capture": { "scheme": "light" }` のように `light` または `dark` を指定します。トップでは `capture.focus` に CSS セレクタを指定すると、対象が画面上端から `capture.offset` ピクセル（既定は 115）に来るようにスクロールします。`capture.width` は撮影幅（既定は 960）で、保存時に 960 × 768 に揃えます。作例の追加・削除後に `starter/` で `npm run sync:samples` を実行すると、起動用の短縮コマンドと両方の `.env.example` の一覧も更新できます。
 
@@ -233,7 +233,9 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 
 ```sh
 npm --prefix starter install --no-save sharp@0.35.6
-node tools/visual-audit.mjs --previews
+node tools/visual-audit.mjs --previews --sample <slug>
 ```
+
+`--sample` を省くと、すべての作例を撮り直します。
 
 ライセンスは [MIT](LICENSE) です。

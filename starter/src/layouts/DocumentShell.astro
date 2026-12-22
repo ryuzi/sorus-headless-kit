@@ -15,7 +15,7 @@ interface Props {
 }
 const { lang, title, description, image, noindex } = Astro.props;
 const sample = getDesignPreset(import.meta.env.SORUS_SAMPLE);
-const { fontsUrl, name } = getDesignMeta(sample);
+const { fontsUrl, iconUrl, name } = getDesignMeta(sample);
 const host = origin ? new URL(origin).host : '';
 const draft = import.meta.env.DEV && /^\/preview\/?$/.test(Astro.url.pathname) &&
   Astro.url.searchParams.has('sorus_preview');
@@ -32,6 +32,7 @@ const from = draft ? 'SORUS の下書き' : host ? host + '（接続中の SORUS
     {noindex && <meta name="referrer" content="no-referrer" />}
     {description && <meta name="description" content={description} />}
     {image && <meta property="og:image" content={image} />}
+    <link rel="icon" href={iconUrl} />
     {fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
     {import.meta.env.DEV && <style is:inline set:html={devSourceCss}></style>}
   </head>
