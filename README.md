@@ -40,22 +40,22 @@ npm run dev
 
 3. `starter/` で `npm run dev` を起動し直し、記事と画像が切り替わることを確認します。
 
-## デザインサンプルを選ぶ
+## デザインを選ぶ（6つの作例）
 
-開発サーバーを起動中なら停止し、`starter/` でコマンドを1行実行します。Windows、macOS、Linux で同じコマンドを使えます。
+ダークモードで撮影したトップと記事一覧を見比べて、作りたいサイトに近い作例を選べます。開発サーバーを起動中なら停止し、`starter/` で選んだコマンドを1行実行します。Windows、macOS、Linux で同じコマンドを使えます。
 
-| サンプル | 見た目 | 起動コマンド |
-| :--- | :--- | :--- |
-| [`kenchiku`](samples/kenchiku/README.md)（既定） | 石材色と墨、細い罫線を使った建築索引 | `npm run dev:kenchiku` |
-| [`shosai`](samples/shosai/README.md) | 明朝体、和紙の紙目、朱の罫線を使った書斎 | `npm run dev:shosai` |
-| [`shinbun`](samples/shinbun/README.md) | 新聞紙色とバーガンディで組む非対称の誌面 | `npm run dev:shinbun` |
-| [`kuro`](samples/kuro/README.md) | 黒曜石と翡翠色、スクロール演出を使ったスタジオ | `npm run dev:kuro` |
-| [`garou`](samples/garou/README.md) | 白壁と額装で写真を見せる画廊 | `npm run dev:garou` |
-| [`tech-docs`](samples/tech-docs/README.md) | ティールと等幅書体で組む技術書 | `npm run dev:tech-docs` |
+| 作例 | 向いているサイト | 特徴と起動コマンド | トップ | 記事一覧 |
+| :--- | :--- | :--- | :--- | :--- |
+| [建築索引](samples/kenchiku/)（既定） | ブログ・個人サイト | 石材色と墨、1px の水平罫で組む索引<br>`npm run dev:kenchiku` | <img src="samples/kenchiku/preview-front.webp" width="200" alt="建築索引のトップ"> | <img src="samples/kenchiku/preview-list.webp" width="200" alt="建築索引の記事一覧"> |
+| [書斎](samples/shosai/) | 文芸・出版 | 和紙の紙目、明朝体、二重罫で組む文芸誌<br>`npm run dev:shosai` | <img src="samples/shosai/preview-front.webp" width="200" alt="書斎のトップ"> | <img src="samples/shosai/preview-list.webp" width="200" alt="書斎の記事一覧"> |
+| [新聞](samples/shinbun/) | メディア・ニュース | 新聞紙色とバーガンディ、主記事と短報を組む非対称の紙面<br>`npm run dev:shinbun` | <img src="samples/shinbun/preview-front.webp" width="200" alt="新聞のトップ"> | <img src="samples/shinbun/preview-list.webp" width="200" alt="新聞の記事一覧"> |
+| [黒曜](samples/kuro/) | スタジオ・ポートフォリオ | 黒曜石と翡翠色、写真と読書進捗のスクロール演出<br>`npm run dev:kuro` | <img src="samples/kuro/preview-front.webp" width="200" alt="黒曜のトップ"> | <img src="samples/kuro/preview-list.webp" width="200" alt="黒曜の記事一覧"> |
+| [白壁画廊](samples/garou/) | 写真・作品集 | 白壁を思わせる余白とマット額装、作品番号<br>`npm run dev:garou` | <img src="samples/garou/preview-front.webp" width="200" alt="白壁画廊のトップ"> | <img src="samples/garou/preview-list.webp" width="200" alt="白壁画廊の記事一覧"> |
+| [技術書](samples/tech-docs/) | 技術文書・ハンドブック | 仕様書のような索引、ティールの罫線と等幅書体<br>`npm run dev:tech-docs` | <img src="samples/tech-docs/preview-front.webp" width="200" alt="技術書のトップ"> | <img src="samples/tech-docs/preview-list.webp" width="200" alt="技術書の記事一覧"> |
 
 記事0件・写真なしのサンプルは `npm run dev:minimal` で試せます。起動後は [http://localhost:4321/](http://localhost:4321/) を開きます。
 
-サンプルを継続して使う場合や公開時は、`starter/.env` またはホスティングのビルド時の環境変数に `SORUS_SAMPLE` を設定します。`SORUS_SAMPLE` が未設定の場合は `SORUS_DESIGN` も読み込みます。旧設定値の `architectural`、`editorial`、`kinetic` は、それぞれ `kenchiku`、`shosai`、`kuro` に対応します。 [デザインシステム](DESIGN-SYSTEM.md)
+作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。Cloudflare Workers Builds や Pages で公開するときは、ホストのビルド時の環境変数にも設定します。`SORUS_SAMPLE` が未設定の場合は互換設定の `SORUS_DESIGN` を読み込みます。旧設定値の `architectural`、`editorial`、`kinetic` は、それぞれ `kenchiku`、`shosai`、`kuro` に対応します。 [デザインシステム](DESIGN-SYSTEM.md)
 
 ## 本番公開
 
@@ -71,7 +71,7 @@ Cloudflare Workers Builds または Pages に Git リポジトリを接続し、
 | :--- | :--- |
 | Root directory | `starter`。リポジトリに同階層の `samples/` と `fixtures/` を含めてください |
 | Build command | `npm run build` |
-| Build variables（ビルド時の環境変数） | `SORUS_DATA_URL=https://data.example.com`、`SORUS_USE_FIXTURES=0`、`NODE_VERSION=24` |
+| Build variables（ビルド時の環境変数） | `SORUS_DATA_URL=https://data.example.com`、`SORUS_USE_FIXTURES=0`、`SORUS_SAMPLE=kenchiku`（選んだ作例のスラッグ）、`NODE_VERSION=24` |
 | Pages の Build output directory | `dist` |
 | Workers Builds の Deploy command | `npx wrangler deploy`。Wrangler 設定の `assets.directory` に `./dist` を指定 |
 
@@ -122,7 +122,7 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 2. 「確認に使うページ」に `http://localhost:4321/preview` を保存します。開発サーバーが別のポートを使っている場合は、そのポートを指定します。
 3. 記事または固定ページの編集画面で「公開デザインで確認」を押します。
 
-本番サイトの `/preview` には案内が表示されます。下書きの確認には同じ PC の開発サーバーを使います。
+本番サイトの `/preview` には `noindex` 付きの案内が表示されます。下書きの確認には同じ PC の開発サーバーを使います。
 
 ## 公開データの契約
 
@@ -149,7 +149,7 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | `starter/src/lib/sorus-client.ts` | 公開データと下書きプレビュー JSON の取得 |
 | `starter/src/lib/sorus-design.ts` | サンプルの選択とメタデータの取得 |
 | `starter/src/styles/` | 共通 CSS |
-| `samples/<slug>/` | サンプルごとのメタデータ、CSS、起動手順 |
+| [`samples/`](samples/) | 6つの作例。各 `<slug>/` に `sample.json`、`style.css`、`README.md`、トップと記事一覧の WebP プレビュー |
 | `starter/src/pages/preview.astro` | デスクトップ版から開く下書きプレビュー |
 | `fixtures/sample-site/` | 日本語5記事と英語1記事を収録した公開 JSON、画像、添付資料 |
 | `fixtures/minimal-site/` | 記事0件・写真なしの表示を確認するサンプル |
@@ -164,14 +164,15 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | コマンド | 実行場所 | 内容 |
 | :--- | :--- | :--- |
 | `npm run dev` | `starter/` | 開発サーバーを起動（既定ポート `4321`） |
-| `npm run dev:<slug>` | `starter/` | [6つのデザインサンプル](#デザインサンプルを選ぶ)からスラッグを選んで起動 |
+| `npm run dev:kenchiku`、`npm run dev:shosai`、`npm run dev:shinbun` | `starter/` | 建築索引、書斎、新聞のいずれかで起動 |
+| `npm run dev:kuro`、`npm run dev:garou`、`npm run dev:tech-docs` | `starter/` | 黒曜、白壁画廊、技術書のいずれかで起動 |
 | `npm run dev:minimal` | `starter/` | 記事0件・写真なしのサンプルで開発サーバーを起動 |
 | `npm run build` | `starter/` | `dist/` に静的サイトを出力 |
 | `npm run preview` | `starter/` | ビルド済みの静的サイトをローカルで確認 |
 | `npm run check` | `starter/` | `astro check` で Astro と TypeScript の型を検査 |
 | `npm test` | `starter/` | データ取得、URL 解決、親子ツリーなどの単体テスト |
 | `npm run verify:preview` | `starter/` | 下書きの描画と不正なプレビュー URL の拒否を自動確認 |
-| `npm run audit:design` | `starter/` | カタログ、配色、モーションガードを検査し、6サンプルを2種類のフィクスチャでビルド |
+| `npm run audit:design` | `starter/` | カタログ、配色、CSS レイヤー、モーションガードを検査し、6作例 × 2フィクスチャの全12組をビルド |
 | `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイル、フィクスチャ、型、単体テスト、静的ビルド、下書きプレビューをまとめて確認 |
 
