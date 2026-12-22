@@ -238,6 +238,7 @@ function auditStylesheet(source, file, preset) {
         const supports = rule === 'supports' ? condition : '';
         visit(children, {
           layered: Boolean(context.layered || rule === 'layer'),
+          propertyRegistration: context.topLevel && rule === 'property',
           inRule: atRule ? context.inRule : true,
           palette: atRule ? context.palette : Boolean(preset && isPaletteSelector(head, preset, context)),
           darkOnly: context.darkOnly || requiresFeature(media, /^prefers-color-scheme\s*:\s*dark$/i),
@@ -253,7 +254,8 @@ function auditStylesheet(source, file, preset) {
       const [, name, rawValue] = declaration;
       const value = rawValue.replace(important, '').trim();
       const property = name.toLowerCase();
-      if (!context.layered) issues.push(`${location} ${name} must be inside @layer`);
+      const registrationDescriptor = context.propertyRegistration && /^(syntax|inherits|initial-value)$/.test(property);
+      if (!context.layered && !registrationDescriptor) issues.push(`${location} ${name} must be inside @layer`);
       if (property === 'animation-timeline' && !(context.motion && context.timeline)) {
         issues.push(`${location} animation-timeline requires both @supports (animation-timeline: …) and @media (prefers-reduced-motion: no-preference)`);
       }
@@ -273,7 +275,7 @@ function auditStylesheet(source, file, preset) {
     }
   }
 
-  visit(parseCss(source), {});
+  visit(parseCss(source), { topLevel: true });
   if (preset) {
     for (const layer of ['tokens', 'design']) {
       if (!layers.has(layer)) issues.push(`${file} Missing @layer ${layer} block`);
@@ -367,6 +369,13 @@ function selfTest() {
   check(contrast(luminance('#777777'), 1) < minimumContrast, '#777777 on white fails AA');
 
   const file = 'synthetic.css';
+  const registration = "@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }";
+  check(auditStylesheet(registration, file).length === 0, 'top-level custom property registration');
+  const unlayered = auditStylesheet(`${registration} .bad { color: red; }`, file);
+  check(unlayered.length === 2 && unlayered.every((issue) => issue.endsWith('must be inside @layer')), 'unlayered style rule and declaration after registration');
+  const invalidDescriptor = auditStylesheet(registration.replace('inherits: false;', 'color: red;'), file);
+  check(invalidDescriptor.length === 1 && invalidDescriptor[0].endsWith('color must be inside @layer'), 'only registration descriptors are exempt');
+
   const palette = `
     @charset "UTF-8";
     @import "other.css" layer(base);
@@ -398,8 +407,8 @@ function selfTest() {
     @layer motion {
       @media screen and (prefers-reduced-motion: no-preference) {
         @view-transition { navigation: auto }
-        @supports ((animation-timeline: scroll()) and (display: grid)) {
-          .example { animation-timeline: scroll() }
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+          .example { animation-timeline: view(block); animation-range: entry 0% entry 45%; }
         }
       }
       /* @view-transition { navigation: auto; } */
