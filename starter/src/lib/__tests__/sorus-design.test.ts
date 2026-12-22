@@ -13,7 +13,7 @@ test('selects a sample from SORUS_SAMPLE only and defaults to kenchiku', (t) => 
     });
   }
 
-  assert.deepEqual(SAMPLE_SLUGS, ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs']);
+  assert.deepEqual(SAMPLE_SLUGS, ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs', 'kasumi']);
   for (const value of [undefined, '', '   ']) assert.equal(getDesignPreset(value), 'kenchiku');
 
   process.env.SORUS_DESIGN = 'garou';
@@ -27,7 +27,7 @@ test('selects a sample from SORUS_SAMPLE only and defaults to kenchiku', (t) => 
   process.env.SORUS_SAMPLE = 'garou';
   assert.equal(getDesignPreset('shinbun'), 'shinbun');
   process.env.SORUS_SAMPLE = 'unknown';
-  assert.throws(() => getDesignPreset(), /SORUS_SAMPLE.*unknown.*kenchiku, shosai, shinbun, kuro, garou, tech-docs/);
+  assert.throws(() => getDesignPreset(), /SORUS_SAMPLE.*unknown.*kenchiku, shosai, shinbun, kuro, garou, tech-docs, kasumi/);
   for (const value of ['architectural', 'editorial', 'kinetic', '../samples', 'constructor', '__proto__']) {
     assert.throws(() => getDesignPreset(value), /Unknown SORUS_SAMPLE value/);
   }
@@ -41,6 +41,10 @@ test('returns the catalog metadata and intended font families for every sample',
     kuro: ['Noto Sans JP:wght@400;500;700', 'Space Mono:wght@400;700', 'Syne:wght@600;700;800'],
     garou: ['Instrument Serif', 'Inter:wght@400;500;700', 'Noto Sans JP:wght@400;500;700', 'Shippori Mincho:wght@400;500;700'],
     'tech-docs': ['Inter:wght@400;500;600;700', 'JetBrains Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700'],
+    kasumi: [
+      'Cormorant Garamond:ital,wght@0,400;0,500;0,600;1,400', 'IBM Plex Mono:wght@400;500',
+      'Noto Sans JP:wght@400;500;700', 'Plus Jakarta Sans:wght@400;500;600;700', 'Shippori Mincho:wght@400;500;600;700',
+    ],
   };
   for (const sample of SAMPLE_SLUGS) {
     const manifest = new URL(`../../../../samples/${sample}/sample.json`, import.meta.url);

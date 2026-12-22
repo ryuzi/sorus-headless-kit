@@ -1,0 +1,366 @@
+@property --kasumi-drift {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: .5;
+}
+
+@property --kasumi-beam {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 34%;
+}
+
+@property --kasumi-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Keep the typed-property animations paused in browsers without registration. */
+@property --kasumi-play-state {
+  syntax: '*';
+  inherits: false;
+  initial-value: running;
+}
+
+@layer tokens {
+  [data-design='kasumi'] {
+    --canvas: #f4f1ed;
+    --surface: #ebe9e7;
+    --surface-elevated: #faf7f4;
+    --tint: #e7e4eb;
+    --text: #222630;
+    --muted: #3f4352;
+    --line: #b7b6bc;
+    --accent: #353b5d;
+    --accent-hover: #263857;
+    --on-accent: #faf7f4;
+    --font-display: 'Cormorant Garamond', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+    --font-body: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --radius: .2rem;
+    --width: 74rem;
+    --measure: 45rem;
+    --kasumi-iris: oklch(.65 .105 286 / .46);
+    --kasumi-glass: oklch(.68 .089 172 / .38);
+    --kasumi-pearl: oklch(.85 .098 72 / .58);
+    --kasumi-ray: #6d689a;
+    --kasumi-rim-cool: #589a92;
+    --kasumi-rim-warm: #b1835d;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='kasumi'] {
+      --canvas: #171928;
+      --surface: #202334;
+      --surface-elevated: #292c40;
+      --tint: #303248;
+      --text: #f3efe9;
+      --muted: #d1d6e2;
+      --line: #51566c;
+      --accent: #d4dbfa;
+      --accent-hover: #e5eee8;
+      --on-accent: #171928;
+      --kasumi-iris: oklch(.54 .126 284 / .49);
+      --kasumi-glass: oklch(.55 .099 181 / .43);
+      --kasumi-pearl: oklch(.59 .11 42 / .33);
+      --kasumi-ray: #d8dbff;
+      --kasumi-rim-cool: #83c3b5;
+      --kasumi-rim-warm: #d4a788;
+    }
+  }
+}
+
+@layer design {
+  [data-design='kasumi'] body {
+    isolation: isolate;
+  }
+
+  [data-design='kasumi'] :is(body, .hero)::before,
+  [data-design='kasumi'] body::after {
+    z-index: -1;
+    content: '';
+    pointer-events: none;
+  }
+
+  /* Large, softly feathered fields can move as layers without changing their gradients. */
+  [data-design='kasumi'] body::before {
+    position: fixed;
+    inset: -35% -34% 7% 12%;
+    background: radial-gradient(ellipse at 62% 45%, var(--kasumi-iris), transparent 69%);
+  }
+
+  [data-design='kasumi'] body::after {
+    position: fixed;
+    inset: 6% 12% -38% -44%;
+    background: radial-gradient(ellipse at 40% 48%, var(--kasumi-glass), transparent 68%);
+  }
+
+  [data-design='kasumi'] .site-header {
+    background: var(--canvas);
+    backdrop-filter: none;
+  }
+
+  [data-design='kasumi'] .site-header::after {
+    position: absolute;
+    inset: auto 0 -1px;
+    block-size: 1px;
+    background: linear-gradient(90deg,
+      transparent calc(var(--kasumi-beam, 34%) - 15%),
+      var(--kasumi-ray) var(--kasumi-beam, 34%),
+      transparent calc(var(--kasumi-beam, 34%) + 15%));
+    content: '';
+    pointer-events: none;
+  }
+
+  [data-design='kasumi'] :is(.site-brand, h1, h2, h3) {
+    font-weight: 500;
+  }
+
+  [data-design='kasumi'] .site-brand { font-size: 1.4rem; }
+
+  [data-design='kasumi'] .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-block-size: clamp(26rem, 42vi, 38rem);
+    border: 1px solid var(--line);
+    padding: clamp(1.3rem, 6vi, 6rem);
+    background: color-mix(in oklch, var(--surface-elevated) 26%, transparent);
+  }
+
+  [data-design='kasumi'] .hero::before {
+    position: absolute;
+    inset: -52% -25% -55% 0;
+    background: radial-gradient(ellipse 44% 52% at 58% 58%, var(--kasumi-pearl), transparent 94%);
+  }
+
+  [data-design='kasumi'] .hero-copy::before {
+    display: block;
+    inline-size: .49rem;
+    block-size: .49rem;
+    margin-block-end: clamp(1.15rem, 4vi, 2.9rem);
+    border-radius: 50%;
+    background: var(--kasumi-ray);
+    box-shadow: 0 0 0 .28rem color-mix(in oklch, var(--kasumi-ray) 20%, transparent);
+    content: '';
+  }
+
+  [data-design='kasumi'] .hero h1 {
+    max-inline-size: 16ch;
+    font-size: clamp(2.65rem, 1.55rem + 4.4vi, 5.9rem);
+    line-height: 1.08;
+  }
+
+  [data-design='kasumi'] .hero h1:lang(ja) { max-inline-size: 12em; }
+
+  [data-design='kasumi'] .hero .lede {
+    max-inline-size: 40ch;
+    margin-block-start: clamp(1.1rem, 2.8vi, 2.1rem);
+  }
+
+  [data-design='kasumi'] .hero > img {
+    border: 1px solid var(--line);
+    padding: clamp(.4rem, 1.1vi, .85rem);
+    background: var(--surface);
+  }
+
+  [data-design='kasumi'] .hero .button {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  [data-design='kasumi'] .hero .button.secondary {
+    background: var(--surface-elevated);
+    color: var(--accent);
+  }
+
+  [data-design='kasumi'] .hero .button:hover {
+    background: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  [data-design='kasumi'] .listing-header {
+    margin-block-end: clamp(2rem, 4vi, 3.5rem);
+  }
+
+  [data-design='kasumi'] .listing-header h1 {
+    font-size: clamp(2.65rem, 1.7rem + 3.5vi, 5rem);
+  }
+
+  [data-design='kasumi'] .category-nav a { border-block-end-width: 1px; }
+
+  [data-design='kasumi'] .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 3.4vi, 3rem);
+  }
+
+  [data-design='kasumi'] .card {
+    grid-row: auto;
+    grid-template-rows: auto;
+    align-content: start;
+    padding-block-start: .8rem;
+  }
+
+  [data-design='kasumi'] .card > img {
+    border-radius: var(--radius);
+  }
+
+  [data-design='kasumi'] .card-grid > .card > .card-content {
+    display: flex;
+    grid-row: auto;
+    flex-direction: column;
+    align-items: start;
+    padding-block: clamp(.65rem, 1.8vi, 1.3rem) .4rem;
+  }
+
+  [data-design='kasumi'] .card-title {
+    font-size: clamp(1.35rem, 1.1rem + 1vi, 1.95rem);
+  }
+
+  [data-design='kasumi'] .card-title:lang(ja) { word-break: normal; }
+
+  [data-design='kasumi'] .card time {
+    align-self: start;
+    margin-block-start: .25rem;
+    font: .78rem var(--font-mono);
+  }
+
+  [data-design='kasumi'] .listing-header + section .card:first-child {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(.75rem, 2.6vi, 2.25rem);
+    background: var(--surface);
+  }
+
+  [data-design='kasumi'] .listing-header + section .card:first-child .card-title {
+    font-size: clamp(1.65rem, 1.15rem + 2vi, 2.85rem);
+    line-height: 1.16;
+  }
+
+  @supports (background: conic-gradient(from 0deg, transparent, white)) and (mask-composite: exclude) {
+    [data-design='kasumi'] .listing-header + section .card:first-child::after {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: conic-gradient(from var(--kasumi-angle, 0deg) at 50% 50%,
+        transparent 0%, var(--kasumi-rim-cool) 18%, var(--kasumi-ray) 25%, transparent 44%,
+        transparent 56%, var(--kasumi-rim-warm) 75%, transparent 92%);
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    [data-design='kasumi'] .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-design='kasumi'] .front-section .card-grid > .card:last-child:nth-child(odd),
+    [data-design='kasumi'] .listing-header + section .card:is(:first-child, :last-child:nth-child(even)) {
+      grid-column: 1 / -1;
+    }
+
+    [data-design='kasumi'] .front-section .card--with-image:last-child:nth-child(odd),
+    [data-design='kasumi'] .listing-header + section .card--with-image:is(:first-child, :last-child:nth-child(even)) {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: clamp(1.5rem, 3vi, 3rem);
+    }
+
+    [data-design='kasumi'] .listing-header + section .card:first-child:not(.card--with-image) .card-content {
+      max-inline-size: var(--measure);
+    }
+
+    [data-design='kasumi'] .listing-header + section .card--with-image:not(:first-child, :last-child:nth-child(even)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
+      gap: clamp(.8rem, 2vi, 1.6rem);
+    }
+
+    [data-design='kasumi'] .listing-header + section .card--with-image:not(:first-child, :last-child:nth-child(even)) > img {
+      grid-column: 2;
+      grid-row: 1;
+      margin-block-start: clamp(.65rem, 1.8vi, 1.3rem);
+      aspect-ratio: 4 / 3;
+    }
+
+    [data-design='kasumi'] .listing-header + section .card--with-image:not(:first-child, :last-child:nth-child(even)) > .card-content {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kasumi'] body::before {
+      --kasumi-travel-x: -37vi;
+      --kasumi-travel-y: 16vh;
+      animation: kasumi-drift 17s ease-in-out -4s infinite;
+    }
+
+    [data-design='kasumi'] body::after {
+      --kasumi-travel-x: 32vi;
+      --kasumi-travel-y: -21vh;
+      animation: kasumi-drift 23s ease-in-out -6s infinite;
+    }
+
+    [data-design='kasumi'] .hero::before {
+      --kasumi-travel-x: -42vi;
+      --kasumi-travel-y: -12vh;
+      animation: kasumi-drift 31s ease-in-out -8s infinite;
+    }
+
+    [data-design='kasumi'] :is(body, .hero)::before,
+    [data-design='kasumi'] body::after {
+      will-change: transform;
+      transform: translate3d(
+        calc(var(--kasumi-drift, .5) * var(--kasumi-travel-x)),
+        calc(var(--kasumi-drift, .5) * var(--kasumi-travel-y)), 0
+      ) scale(calc(1 + var(--kasumi-drift, .5) * .14));
+      animation-play-state: var(--kasumi-play-state, paused);
+    }
+
+    [data-design='kasumi'] .site-header::after {
+      animation: kasumi-beam 11s linear -2.7s infinite;
+      animation-play-state: var(--kasumi-play-state, paused);
+    }
+
+    [data-design='kasumi'] .listing-header + section .card:first-child::after {
+      animation: kasumi-rim 17s linear infinite;
+      animation-play-state: var(--kasumi-play-state, paused);
+    }
+
+    [data-design='kasumi'] .hero-copy::before {
+      animation: kasumi-breath 7s ease-in-out -1.5s infinite;
+    }
+
+    @keyframes kasumi-drift {
+      0%, 100% { --kasumi-drift: 0; }
+      50% { --kasumi-drift: 1; }
+    }
+
+    @keyframes kasumi-beam {
+      from { --kasumi-beam: -15%; }
+      to { --kasumi-beam: 115%; }
+    }
+
+    @keyframes kasumi-rim {
+      from { --kasumi-angle: 0deg; }
+      to { --kasumi-angle: 360deg; }
+    }
+
+    @keyframes kasumi-breath {
+      0%, 100% { opacity: .62; transform: scale(.86); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+  }
+}
+
+@layer motion {
+  /* The shared scroll reveal moves whole sections, including their text. */
+  [data-design='kasumi'] .reveal-in { animation: none; }
+}

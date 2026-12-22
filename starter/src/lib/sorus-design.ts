@@ -4,12 +4,13 @@ import shinbun from '../../../samples/shinbun/sample.json' with { type: 'json' }
 import kuro from '../../../samples/kuro/sample.json' with { type: 'json' };
 import garou from '../../../samples/garou/sample.json' with { type: 'json' };
 import techDocs from '../../../samples/tech-docs/sample.json' with { type: 'json' };
+import kasumi from '../../../samples/kasumi/sample.json' with { type: 'json' };
 
-export const SAMPLE_SLUGS = ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs'] as const;
+export const SAMPLE_SLUGS = ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs', 'kasumi'] as const;
 export type SampleSlug = (typeof SAMPLE_SLUGS)[number];
 
 const designMeta = {
-  kenchiku, shosai, shinbun, kuro, garou, 'tech-docs': techDocs,
+  kenchiku, shosai, shinbun, kuro, garou, 'tech-docs': techDocs, kasumi,
 } satisfies Record<SampleSlug, { slug: string; name: string; category: string; summary: string; fontsUrl: string }>;
 
 export function getDesignPreset(raw?: string): SampleSlug {
