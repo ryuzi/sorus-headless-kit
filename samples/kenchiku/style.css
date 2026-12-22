@@ -73,6 +73,7 @@
   [data-design='kenchiku'] .footer-row a:hover { color: var(--accent); }
 
   [data-design='kenchiku'] .hero {
+    position: relative;
     border-block-start: 0;
     border-block-end: 1px solid var(--line);
     padding-block: clamp(3.5rem, 9vi, 7.5rem) clamp(2.5rem, 6vi, 4.75rem);
@@ -80,11 +81,10 @@
   }
 
   [data-design='kenchiku'] .hero--typographic {
-    position: relative;
     min-block-size: 0;
   }
 
-  [data-design='kenchiku'] .hero--typographic::before {
+  [data-design='kenchiku'] .hero::before {
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
@@ -335,22 +335,6 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    [data-design='kenchiku'] .card { transition: background-color 180ms ease-out; }
-    [data-design='kenchiku'] .card > img { transition: filter 180ms ease-out; }
-
-    @supports (object-view-box: inset(0)) {
-      [data-design='kenchiku'] .card > img {
-        object-view-box: inset(0);
-        transition: filter 180ms ease-out, object-view-box 240ms ease-out;
-      }
-
-      [data-design='kenchiku'] .card:is(:hover, :focus-within) > img {
-        object-view-box: inset(1%);
-      }
-    }
-  }
-
   [data-design='kenchiku'] .gallery:not(.gallery-masonry) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   }
@@ -440,5 +424,116 @@
 
   @media (max-width: 46rem) {
     [data-design='kenchiku'] .hero-with-image { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kenchiku'] .hero::before {
+      transform-origin: left;
+      animation: kenchiku-draw 800ms var(--ease-expo, cubic-bezier(.16, 1, .3, 1)) both;
+    }
+
+    [data-design='kenchiku'] .hero h1 {
+      animation: kenchiku-curtain 720ms var(--ease-expo) both;
+    }
+
+    [data-design='kenchiku'] .hero .lede,
+    [data-design='kenchiku'] .hero-actions {
+      animation: kenchiku-rise 640ms var(--ease-expo) 120ms both;
+    }
+
+    [data-design='kenchiku'] .hero-actions { animation-delay: 220ms; }
+    [data-design='kenchiku'] .hero-actions:focus-within { animation: none; }
+
+    [data-design='kenchiku'] :is(.header-nav a, .hero-actions .button) {
+      position: relative;
+      transition: color 200ms ease, background-color 220ms ease, border-color 220ms ease,
+        transform 240ms var(--ease-expo);
+    }
+
+    [data-design='kenchiku'] .header-nav a:not([aria-current='page']):is(:hover, :focus-visible) {
+      border-block-end-color: transparent;
+      color: var(--text);
+    }
+
+    [data-design='kenchiku'] :is(.header-nav a:not([aria-current='page']), .hero-actions .button)::after {
+      position: absolute;
+      inset: auto 0 -1px;
+      border-block-start: 1px solid currentColor;
+      content: '';
+      pointer-events: none;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms var(--ease-expo);
+    }
+
+    [data-design='kenchiku'] .hero-actions .button::after {
+      inset-block-end: .55em;
+      inset-inline: 1.4em;
+    }
+
+    [data-design='kenchiku'] :is(.header-nav a:not([aria-current='page']), .hero-actions .button):is(:hover, :focus-visible)::after {
+      transform: scaleX(1);
+    }
+
+    [data-design='kenchiku'] .hero-actions .button:hover { transform: translateY(-1px); }
+
+    [data-design='kenchiku'] .card {
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+
+    [data-design='kenchiku'] .card:is(:hover, :focus-within) { border-block-end-color: var(--accent-hover); }
+
+    [data-design='kenchiku'] .card-title { transition: transform 280ms var(--ease-expo); }
+    [data-design='kenchiku'] .card:is(:hover, :focus-within) .card-title { transform: translateX(.35rem); }
+
+    [data-design='kenchiku'] .card[data-index]::before { transition: color 220ms ease; }
+    [data-design='kenchiku'] .card[data-index]:is(:hover, :focus-within)::before { color: var(--accent-hover); }
+
+    [data-design='kenchiku'] .card > img {
+      transition: opacity 260ms var(--ease-expo), filter 220ms ease, object-view-box 280ms var(--ease-expo);
+    }
+
+    [data-design='kenchiku'] .card-grid:has(> .card:is(:hover, :focus-within))
+      > .card:not(:is(:hover, :focus-within)) {
+      border-block-end-color: color-mix(in oklch, var(--line) 45%, transparent);
+      & > img { opacity: .45; }
+    }
+
+    @supports (object-view-box: inset(0)) {
+      [data-design='kenchiku'] .card > img { object-view-box: inset(0); }
+      [data-design='kenchiku'] .card:is(:hover, :focus-within) > img { object-view-box: inset(1.7%); }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      [data-design='kenchiku'] .front-section { --reveal-in-timeline: none; }
+
+      [data-design='kenchiku'] .gallery figure { overflow: clip; }
+
+      [data-design='kenchiku'] :is(.document-image, .gallery img) {
+        animation: kenchiku-image-focus linear both;
+        animation-timeline: var(--kenchiku-image-timeline, view(block));
+        animation-range: entry 0% cover 38%;
+      }
+
+      @keyframes kenchiku-image-focus {
+        from { transform: scale(1.06); clip-path: inset(4% 0); }
+        to { transform: scale(1); clip-path: inset(0); }
+      }
+    }
+
+    @keyframes kenchiku-draw {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes kenchiku-curtain {
+      from { clip-path: inset(0 0 100% 0); transform: translateY(.85rem); opacity: 0; }
+      to { clip-path: inset(0); transform: none; opacity: 1; }
+    }
+
+    @keyframes kenchiku-rise {
+      from { transform: translateY(.6rem); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
   }
 }
