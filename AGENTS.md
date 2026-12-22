@@ -4,7 +4,7 @@
 
 ## 構成
 
-- `README.md` は利用者の入口と6作例のプレビューギャラリー。`ONE-SHOT.md` はそのまま生成 AI に貼れる指示文。`DESIGN-SYSTEM.md` は空間アーキタイプ、CSS の設計方針、配色トークン、視覚確認の手引き。
+- `README.md` は利用者の入口と6作例のプレビューギャラリー。`ONE-SHOT.md` はそのまま生成 AI に貼れる指示文。`CSS-CRAFT.md` は純 CSS の動き・光・奥行きの手引き（開幕、スクロール連動、`:has()`、`@property`、View Transitions）。`DESIGN-SYSTEM.md` は空間アーキタイプ、CSS の設計方針、配色トークン、視覚確認の手引き。
 - `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。`SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。`SORUS_FIXTURE_SET=minimal-site` を指定すると、記事0件・表示用の写真なしの `fixtures/minimal-site/` に切り替わる。
 - `starter/src/lib/sorus-types.ts` は公開スキーマの型定義。`starter/src/lib/sorus-url.ts` はアセットとプレビューの URL を扱い、`starter/src/lib/sorus-tree.ts` は固定ページの階層を作り、`starter/src/lib/sorus-client.ts` はデータ取得を受け持つ。
 - `starter/src/lib/sorus-design.ts` は `SORUS_SAMPLE` による作例選択と書体設定を扱う。未設定なら互換設定の `SORUS_DESIGN` を参照し、選択値が空なら `kenchiku` が既定となる。`starter/src/styles/` の共通レイヤー順は `@layer reset, tokens, base, layout, components, design, motion;`。
