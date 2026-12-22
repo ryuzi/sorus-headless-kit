@@ -1,0 +1,477 @@
+@property --shosai-ink-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer tokens {
+  [data-design='shosai'] {
+    --canvas: oklch(.956 .025 81);
+    --surface: oklch(.982 .017 85);
+    --surface-elevated: oklch(.992 .01 86);
+    --tint: color-mix(in oklch, var(--canvas) 87%, var(--line));
+    --text: oklch(.248 .036 52);
+    --muted: oklch(.438 .038 55);
+    --line: oklch(.735 .049 69);
+    --accent: oklch(.438 .14 32);
+    --accent-hover: oklch(.36 .12 32);
+    --on-accent: oklch(.991 .01 85);
+    --font-display: 'Cormorant Garamond', 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    --font-body: 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
+    --font-mono: ui-monospace, monospace;
+    --radius: 0;
+    --width: 72rem;
+    --measure: 40rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='shosai'] {
+      --canvas: oklch(.19 .026 54);
+      --surface: oklch(.235 .027 54);
+      --surface-elevated: oklch(.267 .028 56);
+      --text: oklch(.948 .023 81);
+      --muted: oklch(.751 .039 75);
+      --line: oklch(.45 .046 63);
+      --accent: oklch(.79 .105 49);
+      --accent-hover: oklch(.874 .079 61);
+      --on-accent: oklch(.19 .026 54);
+    }
+  }
+}
+
+@layer design {
+  [data-design='shosai'] body::before {
+    content: '';
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    pointer-events: none;
+    opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23808080' filter='url(%23grain)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+    background-size: 12rem 12rem;
+  }
+
+  [data-design='shosai'] :is(h1, h2, h3, h4, .site-brand) {
+    font-weight: 600;
+    letter-spacing: -.015em;
+  }
+
+  [data-design='shosai'] :is(h1, h2, h3, h4, .site-brand):lang(ja) {
+    font-weight: 500;
+    letter-spacing: .035em;
+    line-height: 1.35;
+  }
+
+  [data-design='shosai'] .site-brand { font-size: 1.25rem; }
+
+  [data-design='shosai'] .site-footer { border-block-start: 3px double var(--line); }
+
+  [data-design='shosai'] .hero {
+    border-block: 3px double var(--line);
+    padding-block: clamp(2.5rem, 6.5vi, 5.75rem);
+  }
+
+  [data-design='shosai'] .hero-copy::before {
+    content: '';
+    display: block;
+    inline-size: 2.5rem;
+    border-block-start: 2px solid var(--accent);
+    margin-block-end: clamp(1rem, 2.5vi, 2rem);
+  }
+
+  [data-design='shosai'] .hero h1 {
+    font-size: clamp(2.75rem, 1.45rem + 4.25vi, 5.8rem);
+    line-height: 1.04;
+  }
+
+  [data-design='shosai'] .hero h1:lang(ja) {
+    font-size: clamp(2.1rem, 1.2rem + 3.3vi, 4.85rem);
+    line-height: 1.3;
+  }
+
+  [data-design='shosai'] .hero .lede {
+    margin-block-start: clamp(1rem, 2.3vi, 1.75rem);
+    line-height: 1.85;
+  }
+
+  [data-design='shosai'] .hero--typographic {
+    min-block-size: clamp(20rem, 39vi, 33rem);
+    padding-inline: clamp(.65rem, 4vi, 3.75rem);
+    background: color-mix(in oklch, var(--surface) 72%, var(--canvas));
+    text-align: center;
+  }
+
+  [data-design='shosai'] .hero--typographic :is(h1, .lede),
+  [data-design='shosai'] .hero--typographic .hero-copy::before { margin-inline: auto; }
+
+  [data-design='shosai'] .hero--typographic .hero-actions { justify-content: center; }
+
+  [data-design='shosai'] .hero-with-image > img {
+    inline-size: 100%;
+    max-block-size: 30rem;
+    object-fit: cover;
+  }
+
+  [data-design='shosai'] .button { border-color: currentColor; color: var(--accent); }
+  [data-design='shosai'] .button.secondary { color: var(--text); }
+
+  [data-design='shosai'] :is(.button, .button.secondary):hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  [data-design='shosai'] .listing-header {
+    border-block-start: 3px double var(--line);
+    padding-block-start: clamp(1.25rem, 3vi, 2.5rem);
+  }
+
+  [data-design='shosai'] .category-nav {
+    gap: .35rem clamp(1rem, 3vi, 2rem);
+    border-block-end: 1px solid var(--line);
+  }
+
+  [data-design='shosai'] .category-nav a {
+    margin-block-end: -1px;
+    border-block-end-width: 1px;
+    padding-block: .4rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: .055em;
+  }
+
+  [data-design='shosai'] .category-nav a:hover { color: var(--accent-hover); }
+
+  [data-design='shosai'] .category-nav a[aria-current='page'] {
+    border-block-end-color: currentColor;
+    color: var(--accent);
+  }
+
+  [data-design='shosai'] .category-link {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: .9rem;
+    letter-spacing: .065em;
+    text-decoration: none;
+  }
+
+  [data-design='shosai'] .category-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+
+  [data-design='shosai'] :is(.front-section > h2, .section-heading) {
+    border-block-end: 3px double var(--line);
+    padding-block-end: .65rem;
+  }
+
+  [data-design='shosai'] .card-grid { column-gap: clamp(1.1rem, 3vi, 2.5rem); }
+
+  [data-design='shosai'] .card-grid:has(> .card:nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-design='shosai'] .card { border-block-start-color: var(--shosai-card-line, var(--line)); }
+
+  [data-design='shosai'] .card-title {
+    font-size: clamp(1.25rem, 1.05rem + .65vi, 1.65rem);
+    line-height: 1.25;
+  }
+
+  [data-design='shosai'] .card-content > p { line-height: 1.8; }
+
+  [data-design='shosai'] :is(.card time, .byline time) {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .045em;
+  }
+
+  /* The grid queries its containing section to set its own columns. */
+  [data-design='shosai'] section:has(> .card-grid) {
+    container: cards / inline-size;
+  }
+
+  @container cards (min-width: 44rem) {
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(3)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(2):last-child) {
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    }
+
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(2):last-child) > .card {
+      border-block: 1px solid var(--shosai-card-line, var(--line));
+      background: var(--surface);
+    }
+
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(2):last-child) > .card > .card-content {
+      padding: clamp(1.35rem, 3cqi, 2.25rem);
+    }
+
+    [data-design='shosai'] .card-grid:has(> .card:nth-child(3)):has(> .card--with-image)
+      > .card:not(.card--with-image, :first-child) > .card-content {
+      grid-row: 1 / -1;
+      grid-template-rows: repeat(4, auto);
+      align-content: center;
+      row-gap: .45rem;
+      padding: clamp(1.25rem, 3cqi, 2.5rem);
+    }
+
+    [data-design='shosai'] :is(.card-grid:has(> .card:nth-child(3)), .card-grid:has(> .card:only-child)) > .card:first-child {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      grid-template: auto / minmax(0, 1fr);
+      margin-block-end: 1.15rem;
+      border-block: 1px solid var(--shosai-card-line, var(--line));
+      background: var(--surface);
+
+      &.card--with-image { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); }
+
+      & > img {
+        grid-area: 1 / 1;
+        block-size: 100%;
+        aspect-ratio: 4 / 3;
+      }
+
+      & > .card-content {
+        grid-row: 1;
+        grid-template-rows: repeat(4, auto);
+        align-content: center;
+        row-gap: .6rem;
+        padding: clamp(1.6rem, 4.7cqi, 3.75rem);
+      }
+
+      &.card--with-image > .card-content {
+        grid-column: 2;
+        border-inline-start: 1px solid var(--line);
+      }
+
+      & .card-title {
+        max-inline-size: 24ch;
+        font-size: clamp(1.9rem, 4.1cqi, 3.25rem);
+      }
+
+      & .card-title:lang(ja) {
+        max-inline-size: 20em;
+        font-size: clamp(1.65rem, 3.1cqi, 2.6rem);
+      }
+
+      & .card-content > p {
+        max-inline-size: 46ch;
+        font-size: 1rem;
+        line-height: 1.85;
+      }
+    }
+  }
+
+  [data-design='shosai'] :is(.document-header, .preview-message) {
+    border-block-start: 3px double var(--line);
+    padding-block-start: clamp(1rem, 2.75vi, 1.85rem);
+  }
+
+  [data-design='shosai'] .byline {
+    align-items: start;
+    justify-content: space-between;
+    padding-block-start: .7rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  [data-design='shosai'] .editorial-spine:lang(ja) {
+    writing-mode: vertical-rl;
+    order: 1;
+    max-inline-size: 18rem;
+    padding-inline: .3rem .65rem;
+    padding-block-start: .5rem;
+    border-block-start: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: .95rem;
+    line-height: 1.5;
+    letter-spacing: .14em;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 56rem) {
+    [data-design='shosai'] .document--article .byline:has(.editorial-spine:lang(ja)) {
+      position: relative;
+      min-block-size: 2rem;
+    }
+
+    [data-design='shosai'] .document--article .editorial-spine:lang(ja) {
+      position: absolute;
+      inset: 0 auto auto calc(100% + 1.5rem);
+      inline-size: max-content;
+    }
+  }
+
+  @media (max-width: 46rem) {
+    [data-design='shosai'] .editorial-spine:lang(ja) {
+      writing-mode: horizontal-tb;
+      order: 0;
+      max-inline-size: 100%;
+      padding: 0 0 0 .6rem;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--accent);
+      letter-spacing: .06em;
+    }
+  }
+
+  [data-design='shosai'] .prose { line-height: 1.95; }
+
+  [data-design='shosai'] .document--article .prose:lang(en) > p:first-of-type::first-letter {
+    float: inline-start;
+    font-family: var(--font-display);
+    font-size: 3.4em;
+    line-height: .82;
+    padding-inline-end: .14em;
+    color: var(--accent);
+  }
+
+  [data-design='shosai'] .prose > * + * { margin-block-start: 1.35em; }
+
+  [data-design='shosai'] .prose :is(h2, h3, h4) + * { margin-block-start: .6em; }
+
+  [data-design='shosai'] .prose h2 {
+    border-block-end: 1px solid var(--line);
+    padding-block-end: .35em;
+  }
+
+  [data-design='shosai'] .prose blockquote {
+    border-inline-start: 3px double var(--accent);
+    padding: .85em 1.2em;
+    background: color-mix(in oklch, var(--canvas) 85%, var(--line));
+    font-family: var(--font-display);
+    font-size: 1.11em;
+    font-style: italic;
+  }
+
+  [data-design='shosai'] :is(.toc, .scholarly) {
+    border-inline-start: 0;
+    border-block: 1px solid var(--line);
+    padding: 1rem clamp(.85rem, 3vi, 1.6rem);
+  }
+
+  [data-design='shosai'] .scholarly div + div {
+    border-block-start: 1px dotted var(--line);
+    padding-block-start: .45rem;
+  }
+
+  [data-design='shosai'] .toc { border-block-start: 3px double var(--line); }
+
+  [data-design='shosai'] .toc h2 { font-size: 1.2rem; }
+  [data-design='shosai'] .toc ol { gap: 0; }
+  [data-design='shosai'] .toc li + li { border-block-start: 1px dotted var(--line); }
+
+  [data-design='shosai'] .toc a {
+    display: block;
+    padding-block: .35rem;
+    text-decoration-color: transparent;
+    overflow-wrap: anywhere;
+  }
+
+  [data-design='shosai'] .toc a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+
+  [data-design='shosai'] .docs-sidebar {
+    border-inline-start: 3px double var(--line);
+    padding-inline-start: .6rem;
+  }
+
+  [data-design='shosai'] .docs-sidebar a {
+    border-inline-start: 2px solid transparent;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  [data-design='shosai'] .docs-sidebar a[aria-current='page'] {
+    border-inline-start-color: var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='shosai'] .hero-copy::before {
+      transform-origin: center;
+      animation: shosai-cover-rule 780ms var(--ease-expo) both;
+    }
+
+    [data-design='shosai'] .hero h1 { animation: shosai-cover-ink 880ms var(--ease-expo) both; }
+
+    [data-design='shosai'] .hero .lede,
+    [data-design='shosai'] .hero-actions {
+      animation: shosai-rise 700ms var(--ease-expo) 150ms both;
+    }
+
+    [data-design='shosai'] .hero-actions { animation-delay: 260ms; }
+    [data-design='shosai'] .hero-actions:focus-within { animation: none; }
+
+    [data-design='shosai'] .document--article .editorial-spine:lang(ja) {
+      animation: shosai-spine 760ms var(--ease-expo) 200ms both;
+    }
+
+    [data-design='shosai'] .card { transition: border-color 260ms var(--ease-expo); }
+
+    [data-design='shosai'] .card:is(:hover, :focus-within) {
+      --shosai-card-line: color-mix(in oklch, var(--accent) 45%, var(--line));
+    }
+
+    [data-design='shosai'] .card > img {
+      clip-path: inset(0);
+      filter: opacity(1);
+      transition: clip-path 320ms var(--ease-expo), transform 320ms var(--ease-expo),
+        filter 260ms var(--ease-expo);
+    }
+
+    [data-design='shosai'] .card:is(:hover, :focus-within) > img {
+      /* Match the crop to the zoom so the image stays within its grid area. */
+      clip-path: inset(1.923%);
+      transform: scale(1.04);
+    }
+
+    [data-design='shosai'] .card-grid:has(> .card:is(:hover, :focus-within))
+      > .card:not(:is(:hover, :focus-within)) {
+      --shosai-card-line: color-mix(in oklch, var(--line) 52%, transparent);
+      & > img { filter: opacity(.52); }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      [data-design='shosai'] :is(.card, .prose blockquote) {
+        animation: shosai-ink-settle linear both;
+        animation-timeline: var(--shosai-ink-timeline, view(block));
+        animation-range: entry 0% entry 48%;
+      }
+
+      /* A reader can stop midway through the scroll reveal. Keep text fully opaque. */
+      [data-design='shosai'] .card > img { opacity: var(--shosai-ink-opacity); }
+
+      [data-design='shosai'] .prose blockquote {
+        border-inline-start-color: color-mix(in oklch, var(--accent) calc(100% * var(--shosai-ink-opacity)), transparent);
+      }
+
+      @keyframes shosai-ink-settle {
+        from { --shosai-ink-opacity: .12; transform: translateY(1.25rem); }
+        to { --shosai-ink-opacity: 1; transform: none; }
+      }
+    }
+
+    @keyframes shosai-cover-rule {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes shosai-cover-ink {
+      from { opacity: 0; filter: blur(4px); transform: translateY(.65rem); }
+      to { opacity: 1; filter: blur(0); transform: none; }
+    }
+
+    @keyframes shosai-rise {
+      from { opacity: 0; transform: translateY(.55rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes shosai-spine {
+      from { opacity: 0; transform: translateY(-1rem); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+}

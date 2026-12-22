@@ -1,0 +1,321 @@
+@layer tokens {
+  [data-design='garou'] {
+    --canvas: oklch(.988 .002 90);
+    --surface: oklch(.962 .004 88);
+    --surface-elevated: oklch(.996 .001 90);
+    --tint: oklch(.935 .005 88);
+    --text: oklch(.145 .004 80);
+    --muted: oklch(.45 .006 80);
+    --line: oklch(.86 .005 85);
+    --accent: oklch(.22 .012 75);
+    --accent-hover: oklch(.42 .045 68);
+    --on-accent: oklch(.988 .002 90);
+    --font-display: 'Instrument Serif', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+    --font-body: 'Inter', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    --font-mono: ui-monospace, monospace;
+    --radius: 0;
+    --width: 68rem;
+    --measure: 44rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='garou'] {
+      --canvas: oklch(.118 .002 90);
+      --surface: oklch(.162 .003 90);
+      --surface-elevated: oklch(.205 .004 90);
+      --tint: oklch(.21 .005 88);
+      --text: oklch(.935 .004 90);
+      --muted: oklch(.67 .006 88);
+      --line: oklch(.275 .004 88);
+      --accent: oklch(.88 .018 82);
+      --accent-hover: oklch(.78 .055 75);
+      --on-accent: oklch(.118 .002 90);
+    }
+  }
+}
+
+@layer design {
+  [data-design='garou'] :is(.site-brand, h1, h2, h3) {
+    font-weight: 400;
+  }
+
+  [data-design='garou'] .site-brand { font-size: 1.35rem; }
+
+  [data-design='garou'] .site-header {
+    background: var(--canvas);
+    backdrop-filter: none;
+  }
+
+  [data-design='garou'] .hero {
+    min-block-size: 0;
+    border: 0;
+    padding-block: clamp(4.5rem, 11vi, 9rem) clamp(3rem, 7vi, 5.5rem);
+    background: transparent;
+  }
+
+  [data-design='garou'] .hero h1 {
+    font-size: clamp(2.5rem, 1.4rem + 4.4vi, 5.2rem);
+    line-height: 1.06;
+    letter-spacing: -.025em;
+  }
+
+  [data-design='garou'] .hero .lede {
+    max-inline-size: 42ch;
+    font-size: 1rem;
+  }
+
+  [data-design='garou'] .hero .button {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-size: .875rem;
+    letter-spacing: .08em;
+  }
+
+  [data-design='garou'] .hero .button:hover {
+    border-color: var(--accent-hover);
+    background: var(--surface);
+    color: var(--accent-hover);
+  }
+
+  [data-design='garou'] .category-nav { gap: .5rem clamp(1.15rem, 3vi, 2.5rem); }
+
+  [data-design='garou'] .category-nav a {
+    border-block-end-width: 1px;
+    padding-block: .4rem;
+    letter-spacing: .06em;
+  }
+
+  [data-design='garou'] .category-nav a:is(:hover, [aria-current='page']) {
+    border-block-end-color: var(--accent);
+    color: var(--accent);
+  }
+
+  [data-design='garou'] :is(.front-section > h2, .section-heading) {
+    margin-block-end: clamp(1.5rem, 4vi, 3.5rem);
+  }
+
+  /* Query the section to change the grid's own columns. */
+  [data-design='garou'] section:has(> .card-grid) {
+    container: cards / inline-size;
+  }
+
+  [data-design='garou'] .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vi, 4rem);
+  }
+
+  [data-design='garou'] .card {
+    grid-row: auto;
+    grid-template-rows: auto;
+    border: 0;
+    background: transparent;
+  }
+
+  [data-design='garou'] :is(.hero > img, .card > img, .gallery img, .document-image) {
+    border: 1px solid var(--line);
+    padding: clamp(.75rem, 2.2cqi, 1.5rem);
+    background: var(--surface);
+  }
+
+  [data-design='garou'] .card > img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-block-end: clamp(.8rem, 2cqi, 1.35rem);
+  }
+
+  [data-design='garou'] .card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    grid-row: auto;
+    order: 2;
+    gap: .35rem;
+    max-inline-size: 48ch;
+    padding: 0;
+  }
+
+  [data-design='garou'] .card[data-index]::before,
+  [data-design='garou'] .card-content {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: .85rem;
+  }
+
+  /* The number reads data-index from the card and sits between the mat and caption. */
+  [data-design='garou'] .card[data-index]::before {
+    content: 'No. ' attr(data-index);
+    order: 1;
+    padding-block-end: .35rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .12em;
+  }
+
+  [data-design='garou'] .card-content > :is(.category-link, .card-title, p) {
+    margin: 0;
+  }
+
+  [data-design='garou'] .category-link {
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-decoration: none;
+  }
+
+  [data-design='garou'] .category-link:is(:hover, :focus-visible) {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  [data-design='garou'] .card-title {
+    font-size: clamp(1.35rem, 1.15rem + 1cqi, 2rem);
+    line-height: 1.2;
+  }
+
+  [data-design='garou'] .card-content > time {
+    align-self: start;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-design='garou'] .card:not(.card--with-image) {
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 1.5rem;
+  }
+
+  [data-design='garou'] .card:not(.card--with-image)::before,
+  [data-design='garou'] .card:not(.card--with-image) > .card-content {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  @container cards (min-width: 44rem) {
+    [data-design='garou'] .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2.5rem, 6cqi, 5rem);
+      row-gap: clamp(2.5rem, 5cqi, 4.5rem);
+    }
+
+    [data-design='garou'] .card:nth-child(even) {
+      margin-block-start: clamp(2rem, 4.5cqi, 4rem);
+    }
+
+    [data-design='garou'] .card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      inline-size: 100%;
+      max-inline-size: 38rem;
+      margin-inline: auto;
+    }
+
+    [data-design='garou'] .card:last-child:nth-child(odd):not(:only-child) {
+      margin-block-start: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='garou'] .hero h1 {
+      animation: garou-masthead 960ms var(--ease-expo) backwards;
+    }
+
+    [data-design='garou'] .hero .lede {
+      animation: garou-gallery-rise 960ms var(--ease-expo) 180ms backwards;
+    }
+
+    [data-design='garou'] .hero-actions {
+      animation: garou-gallery-rise 960ms var(--ease-expo) 300ms backwards;
+    }
+
+    [data-design='garou'] .hero-actions:focus-within {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    [data-design='garou'] .card > img {
+      transition: opacity 380ms var(--ease-expo), filter 380ms var(--ease-expo),
+        transform 420ms var(--ease-expo), box-shadow 420ms var(--ease-expo), border-color 320ms ease;
+    }
+
+    [data-design='garou'] .card-title a {
+      transition: color 380ms var(--ease-expo);
+    }
+
+    [data-design='garou'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) > img {
+      opacity: .36;
+      filter: saturate(.72);
+    }
+
+    [data-design='garou'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) .card-title a {
+      color: var(--muted);
+    }
+
+    [data-design='garou'] .card:is(:hover, :focus-within) > img {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 22px 44px -18px oklch(0 0 0 / .45);
+      border-color: color-mix(in oklch, var(--accent) 45%, var(--line));
+    }
+
+    @keyframes garou-masthead {
+      from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(1rem);
+        opacity: 0;
+      }
+      to {
+        clip-path: inset(0);
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @keyframes garou-gallery-rise {
+      from {
+        transform: translateY(1rem);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @container cards (min-width: 44rem) {
+        [data-design='garou'] .card:nth-child(odd):not(:last-child:nth-child(odd)) {
+          --garou-shift: 1.5rem;
+        }
+
+        [data-design='garou'] .card:nth-child(even) {
+          --garou-shift: 3.25rem;
+        }
+
+        [data-design='garou'] .card:not(:last-child:nth-child(odd)) {
+          animation: garou-museum-walk linear both;
+          animation-timeline: var(--garou-view-timeline, view(block));
+          animation-range: entry 0% exit 100%;
+        }
+      }
+
+      [data-design='garou'] :is(.card > img, .document-image, .gallery img) {
+        animation: garou-artwork-reveal linear backwards;
+        animation-timeline: var(--garou-view-timeline, view(block));
+        animation-range: entry 0% entry 48%;
+      }
+
+      @keyframes garou-museum-walk {
+        from { transform: translateY(var(--garou-shift)); }
+        to { transform: translateY(calc(var(--garou-shift) * -.5)); }
+      }
+
+      @keyframes garou-artwork-reveal {
+        from {
+          clip-path: inset(8% 0 0 0);
+          opacity: .2;
+        }
+        to {
+          clip-path: inset(0);
+          opacity: 1;
+        }
+      }
+    }
+  }
+}

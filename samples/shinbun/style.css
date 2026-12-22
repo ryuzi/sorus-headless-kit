@@ -1,0 +1,390 @@
+@layer tokens {
+  [data-design='shinbun'] {
+    --canvas: oklch(.962 .014 92);
+    --surface: oklch(.978 .01 92);
+    --surface-elevated: oklch(.992 .006 92);
+    --tint: oklch(.922 .016 90);
+    --text: oklch(.17 .012 70);
+    --muted: oklch(.43 .018 75);
+    --line: oklch(.76 .018 84);
+    --accent: oklch(.385 .135 18);
+    --accent-hover: oklch(.30 .115 18);
+    --on-accent: oklch(.985 .008 92);
+    --font-display: 'Playfair Display', 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
+    --font-body: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --radius: 0;
+    --width: 78rem;
+    --measure: 42rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='shinbun'] {
+      --canvas: oklch(.152 .009 85);
+      --surface: oklch(.194 .01 85);
+      --surface-elevated: oklch(.236 .012 85);
+      --tint: oklch(.242 .014 85);
+      --text: oklch(.938 .014 90);
+      --muted: oklch(.715 .018 88);
+      --line: oklch(.365 .016 84);
+      --accent: oklch(.78 .105 24);
+      --accent-hover: oklch(.86 .08 26);
+      --on-accent: oklch(.152 .009 85);
+    }
+  }
+}
+
+@layer design {
+  [data-design='shinbun'] .site-header {
+    border-block-end: 1px solid var(--text);
+    background: var(--canvas);
+    box-shadow: 0 3px 0 0 var(--canvas), 0 4px 0 0 var(--line);
+    backdrop-filter: none;
+  }
+
+  [data-design='shinbun'] .site-brand {
+    font-size: 1.2rem;
+    letter-spacing: -.02em;
+  }
+
+  [data-design='shinbun'] .hero {
+    position: relative;
+    gap: clamp(1.25rem, 3vi, 2.75rem);
+    min-block-size: 0;
+    border-block-start: 3px solid var(--text);
+    border-block-end: 1px solid var(--line);
+    padding-block: clamp(2rem, 7vi, 5.5rem);
+    background: transparent;
+    text-align: center;
+  }
+
+  [data-design='shinbun'] .hero::before {
+    content: '';
+    position: absolute;
+    inset: 3px 0 auto;
+    border-block-start: 1px solid var(--line);
+  }
+
+  [data-design='shinbun'] .hero-copy::before {
+    content: '';
+    display: block;
+    inline-size: 2.75rem;
+    margin: 0 auto clamp(.85rem, 2vi, 1.5rem);
+    border-block-start: 1px solid var(--accent);
+  }
+
+  [data-design='shinbun'] .hero h1 {
+    margin-inline: auto;
+    font-size: clamp(2.25rem, 1.1rem + 5vi, 5.35rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.035em;
+  }
+
+  [data-design='shinbun'] .hero .lede { margin-inline: auto; }
+  [data-design='shinbun'] .hero-actions { justify-content: center; }
+
+  [data-design='shinbun'] .button {
+    font-family: var(--font-mono);
+    letter-spacing: .04em;
+  }
+
+  [data-design='shinbun'] .button.secondary { color: var(--muted); }
+
+  [data-design='shinbun'] :is(.button, .button.secondary):hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  [data-design='shinbun'] .category-nav {
+    gap: .35rem 0;
+    align-items: baseline;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: .65rem;
+  }
+
+  [data-design='shinbun'] .category-nav a {
+    position: relative;
+    padding-inline: clamp(.65rem, 2vi, 1.25rem);
+    color: var(--text);
+  }
+
+  [data-design='shinbun'] .category-nav a + a::before {
+    content: '';
+    position: absolute;
+    inset-block: .7em;
+    inset-inline-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  [data-design='shinbun'] .category-nav a:is(:hover, [aria-current='page']) {
+    border-block-end-color: var(--accent);
+    color: var(--accent);
+  }
+
+  [data-design='shinbun'] :is(.card time, .category-link) {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-design='shinbun'] :is(.front-section > h2, .section-heading h2) {
+    font-weight: 600;
+    letter-spacing: -.02em;
+  }
+
+  /* Query the section to change the grid's own columns. */
+  [data-design='shinbun'] section:has(> .card-grid) {
+    container: cards / inline-size;
+  }
+
+  [data-design='shinbun'] .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-block-start: 2px solid var(--text);
+  }
+
+  [data-design='shinbun'] .card {
+    grid-row: auto;
+    grid-template-rows: auto;
+    align-content: start;
+    gap: .85rem;
+    border: 0;
+    border-block-end: 1px solid var(--line);
+    padding-block: 1.25rem;
+  }
+
+  [data-design='shinbun'] .card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    grid-row: auto;
+    gap: .35rem;
+    padding: 0;
+  }
+
+  [data-design='shinbun'] .card-content > :is(.category-link, .card-title, p) {
+    margin: 0;
+  }
+
+  [data-design='shinbun'] .card-title {
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  [data-design='shinbun'] .card-content > time {
+    align-self: start;
+    margin-block-start: .2rem;
+  }
+
+  @container cards (min-width: 52rem) {
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(2):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(2)) > .card {
+      padding-inline-end: clamp(1rem, 2.5cqi, 2rem);
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(2):last-child) > .card:nth-child(2),
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > :is(.card:nth-child(2), .card:nth-child(3), .card:nth-child(n + 4):not(:nth-child(3n + 1))) {
+      border-inline-start: 1px solid var(--line);
+      padding-inline-start: clamp(1.25rem, 2.5cqi, 2rem);
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card:first-child {
+      grid-column: 1 / span 2;
+      grid-row: 1 / span 2;
+      gap: clamp(.85rem, 2cqi, 1.4rem);
+      padding-inline-end: clamp(1.5rem, 3cqi, 2.5rem);
+      padding-block: clamp(1.25rem, 2.5cqi, 2rem);
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card:first-child .card-title {
+      font-size: clamp(1.75rem, 3.2cqi, 2.8rem);
+      line-height: 1.12;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > .card:first-child p {
+      max-inline-size: 55ch;
+      font-size: 1rem;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > :is(.card:nth-child(2), .card:nth-child(3)) {
+      grid-column: 3;
+      padding-inline-end: 0;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(3)) > :is(.card:nth-child(2), .card:nth-child(3)) > img {
+      aspect-ratio: 5 / 2;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(4):last-child) > .card:nth-child(4) {
+      grid-column: 1 / -1;
+      padding-inline-end: 0;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(4):last-child) > .card:nth-child(4) > img {
+      max-inline-size: 38rem;
+    }
+
+    /* Two upper briefs share the lead's height. The lower fold divides into halves. */
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(5):last-child) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(5):last-child) > .card:first-child {
+      grid-column: 1 / span 4;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(5):last-child) > :is(.card:nth-child(2), .card:nth-child(3)) {
+      grid-column: 5 / span 2;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(5):last-child) > .card:nth-child(4) {
+      grid-column: 1 / span 3;
+    }
+
+    [data-design='shinbun'] .card-grid:has(> .card:nth-child(5):last-child) > .card:nth-child(5) {
+      grid-column: 4 / span 3;
+      padding-inline-end: 0;
+    }
+  }
+
+  [data-design='shinbun'] .document--article .prose:lang(en) > p:first-of-type::first-letter {
+    float: inline-start;
+    margin: .09em .11em 0 0;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 3.85em;
+    font-weight: 600;
+    line-height: .78;
+  }
+
+  [data-design='shinbun'] .prose blockquote {
+    border-inline-start: 1px solid var(--accent);
+    line-height: 1.65;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='shinbun'] .hero::before,
+    [data-design='shinbun'] .hero-copy::before {
+      animation: shinbun-rule-sweep 760ms var(--ease-expo) backwards;
+      transform-origin: left;
+    }
+
+    [data-design='shinbun'] .hero h1 {
+      animation: shinbun-masthead 720ms var(--ease-expo) backwards;
+    }
+
+    [data-design='shinbun'] .hero .lede {
+      animation: shinbun-press-rise 720ms var(--ease-expo) 120ms backwards;
+    }
+
+    [data-design='shinbun'] .hero-actions {
+      animation: shinbun-press-rise 720ms var(--ease-expo) 220ms backwards;
+    }
+
+    [data-design='shinbun'] .hero-actions:focus-within {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    [data-design='shinbun'] .card > img {
+      transition: opacity 260ms var(--ease-expo);
+    }
+
+    [data-design='shinbun'] .card-title a {
+      transition: color 260ms var(--ease-expo);
+    }
+
+    [data-design='shinbun'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) > img {
+      opacity: .5;
+    }
+
+    [data-design='shinbun'] .card-grid:has(.card:is(:hover, :focus-within)) .card:not(:is(:hover, :focus-within)) .card-title a {
+      color: var(--muted);
+    }
+
+    [data-design='shinbun'] .card:is(:hover, :focus-within) .card-title a {
+      color: var(--accent);
+    }
+
+    @keyframes shinbun-rule-sweep {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes shinbun-masthead {
+      from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(.75rem);
+        opacity: 0;
+      }
+      to {
+        clip-path: inset(0);
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @keyframes shinbun-press-rise {
+      from {
+        transform: translateY(.75rem);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      [data-design='shinbun'] .card {
+        overflow: clip;
+        overflow-clip-margin: .4rem;
+      }
+
+      [data-design='shinbun'] :is(.document-image, .card > img) {
+        /* Clip the zoomed image back to its original box, including during the pan. */
+        --shinbun-photo-crop: calc(5% / 1.1);
+        animation: shinbun-photo-pan linear both;
+        animation-timeline: var(--shinbun-view-timeline, view(block));
+        animation-range: entry 0% exit 100%;
+      }
+
+      [data-design='shinbun'] .prose blockquote {
+        --shinbun-press-rule: var(--accent);
+      }
+
+      [data-design='shinbun'] :is(.prose blockquote, .scholarly):not(:focus-within) {
+        animation: shinbun-press-settle linear both;
+        animation-timeline: var(--shinbun-view-timeline, view(block));
+        animation-range: entry 0% entry 45%;
+      }
+
+      @keyframes shinbun-photo-pan {
+        from {
+          transform: scale(1.1) translateY(-4%);
+          clip-path: inset(calc(var(--shinbun-photo-crop) + 4%) var(--shinbun-photo-crop) calc(var(--shinbun-photo-crop) - 4%));
+        }
+        to {
+          transform: scale(1.1) translateY(4%);
+          clip-path: inset(calc(var(--shinbun-photo-crop) - 4%) var(--shinbun-photo-crop) calc(var(--shinbun-photo-crop) + 4%));
+        }
+      }
+
+      @keyframes shinbun-press-settle {
+        from {
+          transform: translateY(1rem);
+          border-inline-start-color: color-mix(in oklch, var(--shinbun-press-rule, var(--line)) 15%, transparent);
+        }
+        to { transform: none; }
+      }
+    }
+  }
+}

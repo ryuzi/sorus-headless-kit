@@ -2,10 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getDesignPreset, SAMPLE_SLUGS } from '../starter/src/lib/sorus-design.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const starter = join(root, 'starter');
-const presets = ['architectural', 'editorial', 'kinetic'];
+const catalog = join(root, 'samples');
 const fixtures = ['sample-site', 'minimal-site'];
 const minimumContrast = 4.5;
 const pairs = [
@@ -18,6 +19,37 @@ const pairs = [
   ['--on-accent', '--accent'],
 ];
 const tokens = new Set(pairs.flat());
+
+function discoverSamples() {
+  const samples = new Map();
+  for (const entry of readdirSync(catalog, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const directory = join(catalog, entry.name);
+    const manifest = join(directory, 'sample.json');
+    if (!statSync(manifest, { throwIfNoEntry: false })) continue;
+
+    const label = `samples/${entry.name}/sample.json`;
+    const sample = JSON.parse(readFileSync(manifest, 'utf8'));
+    if (!sample || !SAMPLE_SLUGS.includes(sample.slug) || sample.slug !== entry.name) {
+      throw new Error(`${label}: slug must match its directory and be registered in sorus-design.ts`);
+    }
+    for (const field of ['name', 'category', 'summary', 'fontsUrl']) {
+      if (typeof sample[field] !== 'string' || !sample[field].trim()) {
+        throw new Error(`${label}: ${field} must be a non-empty string`);
+      }
+    }
+    const fonts = URL.parse(sample.fontsUrl);
+    if (fonts?.origin !== 'https://fonts.googleapis.com' || fonts.pathname !== '/css2' ||
+      fonts.username || fonts.password || fonts.hash || !fonts.searchParams.getAll('family').some((family) => family.trim())) {
+      throw new Error(`${label}: fontsUrl must point to a Google Fonts CSS2 stylesheet with a font family`);
+    }
+    samples.set(sample.slug, join(directory, 'style.css'));
+  }
+  for (const slug of SAMPLE_SLUGS) {
+    if (!samples.has(slug)) throw new Error(`Missing samples/${slug}/sample.json for a registered sample`);
+  }
+  return samples;
+}
 
 const cssTokens = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]|[\[\](){},;]|\b(?:and|or)\b/gi;
 
@@ -105,7 +137,6 @@ function isPaletteSelector(selector, preset, context) {
 
 const number = '[+-]?(?:\\d*\\.\\d+|\\d+)(?:e[+-]?\\d+)?';
 const oklch = new RegExp(`^oklch\\(\\s*(${number})(%)?\\s+(${number})(%)?\\s+(${number})(deg|grad|rad|turn)?\\s*\\)$`, 'i');
-const duration = new RegExp(`^(${number})(ms|s)$`, 'i');
 const turnLengths = { deg: 360, grad: 400, rad: 2 * Math.PI, turn: 1 };
 const important = /\s*!\s*important\s*$/i;
 
@@ -184,6 +215,7 @@ function auditStylesheet(source, file, preset) {
   const issues = [];
   const light = new Map();
   const dark = new Map();
+  const layers = new Set();
   let hasDarkTokens = false;
 
   function visit(items, context) {
@@ -196,6 +228,7 @@ function auditStylesheet(source, file, preset) {
         issues.push(`${location} @view-transition requires @media (prefers-reduced-motion: no-preference)`);
       }
       if (children) {
+        if (rule === 'layer') layers.add(condition);
         if (!context.layered && (!rule || /^(?:-[a-z]+-)?keyframes$/.test(rule))) {
           issues.push(`${location} ${head} must be inside @layer`);
         }
@@ -203,6 +236,7 @@ function auditStylesheet(source, file, preset) {
         const supports = rule === 'supports' ? condition : '';
         visit(children, {
           layered: Boolean(context.layered || rule === 'layer'),
+          propertyRegistration: context.topLevel && rule === 'property',
           inRule: atRule ? context.inRule : true,
           palette: atRule ? context.palette : Boolean(preset && isPaletteSelector(head, preset, context)),
           darkOnly: context.darkOnly || requiresFeature(media, /^prefers-color-scheme\s*:\s*dark$/i),
@@ -218,17 +252,10 @@ function auditStylesheet(source, file, preset) {
       const [, name, rawValue] = declaration;
       const value = rawValue.replace(important, '').trim();
       const property = name.toLowerCase();
-      if (!context.layered) issues.push(`${location} ${name} must be inside @layer`);
+      const registrationDescriptor = context.propertyRegistration && /^(syntax|inherits|initial-value)$/.test(property);
+      if (!context.layered && !registrationDescriptor) issues.push(`${location} ${name} must be inside @layer`);
       if (property === 'animation-timeline' && !(context.motion && context.timeline)) {
         issues.push(`${location} animation-timeline requires both @supports (animation-timeline: …) and @media (prefers-reduced-motion: no-preference)`);
-      }
-      if (property === 'animation-duration' && splitTopLevel(value, ',').some((part) => {
-        const time = duration.exec(part);
-        if (!time) return false;
-        const milliseconds = Number(time[1]) * (time[2].toLowerCase() === 's' ? 1000 : 1);
-        return milliseconds > 0 && milliseconds <= 0.01;
-      })) {
-        issues.push(`${location} Avoid near-zero animation-duration (${value})`);
       }
       if (context.palette && tokens.has(name)) {
         if (!context.darkOnly) light.set(name, value);
@@ -238,8 +265,11 @@ function auditStylesheet(source, file, preset) {
     }
   }
 
-  visit(parseCss(source), {});
+  visit(parseCss(source), { topLevel: true });
   if (preset) {
+    for (const layer of ['tokens', 'design']) {
+      if (!layers.has(layer)) issues.push(`${file} Missing @layer ${layer} block`);
+    }
     if (!hasDarkTokens) issues.push(`${file} [dark] Missing palette overrides in @media (prefers-color-scheme: dark)`);
     auditContrast(file, 'light', light, issues);
     auditContrast(file, 'dark', dark, issues);
@@ -247,18 +277,16 @@ function auditStylesheet(source, file, preset) {
   return issues;
 }
 
-function auditCss(selected) {
+function auditCss(samples, selected) {
   const src = join(starter, 'src');
   const styles = join(src, 'styles');
-  const designs = new Map(presets.map((preset) => [join(styles, 'designs', `${preset}.css`), preset]));
+  const designs = new Map(selected.map((slug) => [samples.get(slug), slug]));
   const files = new Set([join(styles, 'motion.css')]);
-  for (const [file, preset] of designs) {
-    if (selected.includes(preset)) files.add(file);
-  }
+  for (const file of designs.keys()) files.add(file);
   for (const entry of readdirSync(src, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.css')) continue;
     const file = join(entry.parentPath, entry.name);
-    if (!designs.has(file)) files.add(file);
+    files.add(file);
   }
 
   const issues = [];
@@ -284,7 +312,7 @@ function auditBuilds(selected) {
       const before = indexStats();
       const result = spawnSync('npm run build', {
         cwd: starter,
-        env: { ...process.env, SORUS_USE_FIXTURES: '1', SORUS_FIXTURE_SET: fixture, SORUS_DESIGN: preset },
+        env: { ...process.env, SORUS_USE_FIXTURES: '1', SORUS_FIXTURE_SET: fixture, SORUS_SAMPLE: preset },
         shell: true,
         stdio: 'inherit',
       });
@@ -299,9 +327,9 @@ function auditBuilds(selected) {
         continue;
       }
       const html = readFileSync(index, 'utf8');
-      const attributes = html.matchAll(/<[a-z][^>]*?\sdata-design\s*=\s*(["'])([^"']*)\1/gi);
-      if (![...attributes].some((match) => match[2] === preset)) {
-        issues.push(`${label} starter/dist/index.html is missing data-design="${preset}"`);
+      const attribute = /<html\b[^>]*?\sdata-design\s*=\s*(["'])([^"']*)\1/i.exec(html);
+      if (attribute?.[2] !== preset) {
+        issues.push(`${label} starter/dist/index.html is missing data-design="${preset}" on <html>`);
       }
     }
   }
@@ -331,13 +359,20 @@ function selfTest() {
   check(contrast(luminance('#777777'), 1) < minimumContrast, '#777777 on white fails AA');
 
   const file = 'synthetic.css';
+  const registration = "@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }";
+  check(auditStylesheet(registration, file).length === 0, 'top-level custom property registration');
+  const unlayered = auditStylesheet(`${registration} .bad { color: red; }`, file);
+  check(unlayered.length === 2 && unlayered.every((issue) => issue.endsWith('must be inside @layer')), 'unlayered style rule and declaration after registration');
+  const invalidDescriptor = auditStylesheet(registration.replace('inherits: false;', 'color: red;'), file);
+  check(invalidDescriptor.length === 1 && invalidDescriptor[0].endsWith('color must be inside @layer'), 'only registration descriptors are exempt');
+
   const palette = `
     @charset "UTF-8";
     @import "other.css" layer(base);
-    @layer base, tokens, motion;
+    @layer base, tokens, design, motion;
     @layer tokens {
       :root {
-        &[data-design="architectural"] {
+        &[data-design="kenchiku"] {
           --canvas: #fff;
           --surface: #ffffff;
           --text: oklch(0.2 0 0);
@@ -356,26 +391,31 @@ function selfTest() {
         }
       }
     }
+    @layer design {
+      [data-design="kenchiku"] .example { color: var(--text); }
+    }
     @layer motion {
       @media screen and (prefers-reduced-motion: no-preference) {
         @view-transition { navigation: auto }
-        @supports ((animation-timeline: scroll()) and (display: grid)) {
-          .example { animation-timeline: scroll() }
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+          .example { animation-timeline: view(block); animation-range: entry 0% entry 45%; }
         }
       }
       /* @view-transition { navigation: auto; } */
       .example { content: "}; animation-timeline: scroll(); /*"; }
     }
   `;
-  check(auditStylesheet(palette, file, 'architectural').length === 0, 'nested light/dark palettes and guarded motion');
-  const lowContrast = auditStylesheet(palette.replace('#aaa', '#111'), file, 'architectural');
+  check(auditStylesheet(palette, file, 'kenchiku').length === 0, 'nested light/dark palettes and guarded motion');
+  check(auditStylesheet(palette.replace('@layer design {', '@layer extra {'), file, 'kenchiku')
+    .some((issue) => issue.endsWith('Missing @layer design block')), 'required sample layers');
+  const lowContrast = auditStylesheet(palette.replace('#aaa', '#111'), file, 'kenchiku');
   check(lowContrast.length === 2 && lowContrast.every((issue) => issue.includes('[dark] --muted on')), 'dark contrast diagnostics');
   const accentContrast = auditStylesheet(palette
     .replace('--surface: #ffffff', '--surface: #f5f5f5')
     .replace('--muted: #767676', '--muted: #123')
     .replace('--accent: #123', '--accent: #767676')
     .replace('--surface: #000', '--surface: #111')
-    .replace('--accent: oklch(90% 0 0)', '--accent: #767676'), file, 'architectural');
+    .replace('--accent: oklch(90% 0 0)', '--accent: #767676'), file, 'kenchiku');
   check(accentContrast.length === 2 && ['light', 'dark'].every((mode) =>
     accentContrast.some((issue) => issue.includes(`[${mode}] --accent on --surface`))), 'accent contrast on light and dark surfaces');
 
@@ -402,26 +442,31 @@ function selfTest() {
           .missing-support { animation-timeline: scroll() }
         }
       }
-      *, *::before { animation-duration: 1s, 0.01ms !important }
-      *::after { animation-duration: .001ms; }
     }
   `, file);
-  check(violations.length === 5, 'motion, feature support and duration violations');
+  check(violations.length === 3, 'motion and feature support violations');
   check(violations[0].startsWith(`${file}:4 @view-transition`), 'motion diagnostic has the opening line');
   check(violations.filter((issue) => issue.includes('animation-timeline requires')).length === 2, 'both timeline guards are required');
-  check(violations.filter((issue) => issue.includes('near-zero animation-duration')).length === 2, 'near-zero duration diagnostics');
+  const reducedMotion = `
+    @layer motion {
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before { animation-duration: 0.01ms !important; }
+      }
+    }
+  `;
+  check(auditStylesheet(reducedMotion, file).length === 0, 'near-zero animation-duration is allowed');
   console.log('PASS visual audit self-test');
 }
 
 function main(args) {
   const options = new Set();
-  let selected = presets;
+  let filter;
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
-    if (arg === '--preset') {
-      const preset = args[++index];
-      if (!presets.includes(preset)) throw new Error(`--preset requires one of: ${presets.join(', ')}`);
-      selected = [preset];
+    if (arg === '--sample' || arg === '--preset') {
+      const value = args[++index];
+      if (!value?.trim() || value.startsWith('-')) throw new Error(`${arg} requires one of: ${SAMPLE_SLUGS.join(', ')}`);
+      filter = getDesignPreset(value);
     } else if (['--help', '--css-only', '--self-test'].includes(arg)) {
       options.add(arg);
     } else {
@@ -429,9 +474,10 @@ function main(args) {
     }
   }
   if (options.has('--help')) {
-    console.log(`Usage: node tools/visual-audit.mjs [--css-only] [--preset <name>]
+    console.log(`Usage: node tools/visual-audit.mjs [--css-only] [--sample <slug> | --preset <slug>]
   --css-only       Check CSS contrast and motion without building
-  --preset <name>  Check one preset (${presets.join(', ')})
+  --sample <slug>  Check one sample (${SAMPLE_SLUGS.join(', ')})
+  --preset <slug>  Alias for --sample
   --self-test      Run synthetic CSS and color conversion checks
   --help           Show this message`);
     return;
@@ -441,7 +487,9 @@ function main(args) {
     return;
   }
 
-  const issues = auditCss(selected);
+  const samples = discoverSamples();
+  const selected = filter ? [filter] : [...samples.keys()];
+  const issues = auditCss(samples, selected);
   if (!options.has('--css-only')) issues.push(...auditBuilds(selected));
   if (issues.length) {
     for (const issue of issues) console.error(issue);

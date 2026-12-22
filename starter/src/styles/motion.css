@@ -1,4 +1,9 @@
 @layer motion {
+  :root {
+    --ease-expo: cubic-bezier(.16, 1, .3, 1);
+    --ease-quint: cubic-bezier(.22, 1, .36, 1);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
 
@@ -6,6 +11,16 @@
       view-transition-name: var(--article-title-transition, none);
     }
 
+    :where(.card > img, .document-image) {
+      view-transition-name: var(--article-image-transition, none);
+    }
+
+    ::view-transition-group(*) {
+      animation-duration: 420ms;
+      animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    /* Preserve separate timeline declarations when Lightning CSS minifies the animations. */
     @supports (animation-timeline: scroll()) {
       .reading-progress {
         position: fixed;
@@ -18,7 +33,7 @@
         transform: scaleX(0);
         transform-origin: left;
         animation: reading-progress linear both;
-        animation-timeline: scroll(root block);
+        animation-timeline: var(--reading-progress-timeline, scroll(root block));
       }
 
       @keyframes reading-progress {
@@ -27,16 +42,22 @@
       }
     }
 
-    @supports (animation-timeline: view()) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
       .reveal-in {
         animation: reveal-in linear both;
-        animation-timeline: view(block);
-        animation-range: entry 0% entry 85%;
+        animation-timeline: var(--reveal-in-timeline, view(block));
+        animation-range: entry 0% entry 45%;
       }
 
       @keyframes reveal-in {
-        from { opacity: .82; transform: translateY(.55rem); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+          transform: translateY(1.5rem);
+          clip-path: inset(0 0 12% 0);
+        }
+        to {
+          transform: translateY(0);
+          clip-path: inset(0 0 0 0);
+        }
       }
     }
   }

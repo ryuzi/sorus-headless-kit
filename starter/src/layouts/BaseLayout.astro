@@ -1,54 +1,28 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getDesignMeta, getDesignPreset } from '../lib/sorus-design.ts';
 import type { SiteData } from '../lib/sorus-types.ts';
+import DocumentShell from './DocumentShell.astro';
 
 interface Props {
   lang: string;
   title: string;
-  site?: SiteData;
+  site: SiteData;
   description?: string;
   image?: string;
   noindex?: boolean;
   readingProgress?: boolean;
 }
 const { lang, title, site, description, image, noindex, readingProgress } = Astro.props;
-const preset = getDesignPreset(import.meta.env.SORUS_DESIGN);
-const { fontsUrl } = getDesignMeta(preset);
-const siteName = site?.languages.find((language) => language.lang === lang)?.name ?? site?.site.name;
+const siteName = site.languages.find((language) => language.lang === lang)?.name ?? site.site.name;
 const pageTitle = siteName && siteName !== title ? `${title} | ${siteName}` : title;
 ---
-<!doctype html>
-<html lang={lang} data-design={preset}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{pageTitle}</title>
-    {noindex && <meta name="robots" content="noindex" />}
-    {noindex && <meta name="referrer" content="no-referrer" />}
-    {description && <meta name="description" content={description} />}
-    {image && <meta property="og:image" content={image} />}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link rel="stylesheet" href={fontsUrl} />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">{lang === 'ja' ? '本文へ移動' : 'Skip to content'}</a>
-    <Header {lang} {site} />
-    {readingProgress && <div class="reading-progress" aria-hidden="true"></div>}
-    <main id="main" class="container" tabindex="-1">
-      <slot />
-    </main>
-    <Footer {lang} {site} />
-  </body>
-</html>
-
-<style is:global>
-  @layer reset, tokens, base, layout, components, design, motion;
-  @import '../styles/reset.css';
-  @import '../styles/base.css';
-  @import '../styles/layout.css';
-  @import 'sorus-design-preset.css';
-  @import '../styles/motion.css';
-</style>
+<DocumentShell {lang} title={pageTitle} {description} {image} {noindex}>
+  <a class="skip-link" href="#main">{lang === 'ja' ? '本文へ移動' : 'Skip to content'}</a>
+  <Header {lang} {site} />
+  {readingProgress && <div class="reading-progress" aria-hidden="true"></div>}
+  <main id="main" class="container" tabindex="-1">
+    <slot />
+  </main>
+  <Footer {lang} {site} />
+</DocumentShell>

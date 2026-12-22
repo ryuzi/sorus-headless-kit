@@ -3,7 +3,7 @@ import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
-import { resolveFixtureSet } from './src/lib/sorus-client.ts';
+import { assertBuildDataSource, resolveFixtureSet } from './src/lib/sorus-client.ts';
 import { getDesignPreset } from './src/lib/sorus-design.ts';
 
 const assetFolders = ['uploads', 'attachments', 'og-image'];
@@ -15,23 +15,30 @@ const contentTypes = new Map([
 
 function sorusSite() {
   let fixtureDir;
+  let building = false;
+  let dataSource;
   const assets = {
     name: 'sorus-site',
     config(config, { mode }) {
       const env = loadEnv(mode, config.envDir ?? config.root ?? process.cwd(), 'SORUS_');
-      const preset = getDesignPreset(env.SORUS_DESIGN ?? '');
-      const enabled = env.SORUS_USE_FIXTURES === '1' || !env.SORUS_DATA_URL?.trim();
-      fixtureDir = enabled
-        ? fileURLToPath(new URL(`../fixtures/${resolveFixtureSet(env.SORUS_FIXTURE_SET)}/`, import.meta.url))
+      const sample = getDesignPreset(env.SORUS_SAMPLE ?? '');
+      if (building) assertBuildDataSource(env.SORUS_DATA_URL, env.SORUS_USE_FIXTURES);
+      const dataUrl = env.SORUS_DATA_URL?.trim();
+      const fixtureSet = env.SORUS_USE_FIXTURES === '1' || !dataUrl
+        ? resolveFixtureSet(env.SORUS_FIXTURE_SET)
         : undefined;
+      fixtureDir = fixtureSet
+        ? fileURLToPath(new URL(`../fixtures/${fixtureSet}/`, import.meta.url))
+        : undefined;
+      dataSource = fixtureSet ? `サンプル（fixtures/${fixtureSet}）` : dataUrl;
       return {
         define: {
-          'import.meta.env.SORUS_DESIGN': JSON.stringify(preset),
+          'import.meta.env.SORUS_SAMPLE': JSON.stringify(sample),
           ...(fixtureDir && { __SORUS_FIXTURE_DIR__: JSON.stringify(fixtureDir) }),
         },
         resolve: {
           alias: {
-            'sorus-design-preset.css': fileURLToPath(new URL(`./src/styles/designs/${preset}.css`, import.meta.url)),
+            'sorus-design-preset.css': fileURLToPath(new URL(`../samples/${sample}/style.css`, import.meta.url)),
           },
         },
       };
@@ -67,8 +74,12 @@ function sorusSite() {
   return {
     name: 'sorus-site',
     hooks: {
-      'astro:config:setup': ({ updateConfig }) => {
+      'astro:config:setup': ({ command, updateConfig }) => {
+        building = command === 'build';
         updateConfig({ vite: { plugins: [assets] } });
+      },
+      'astro:server:start': ({ logger }) => {
+        logger.info(`データ元: ${dataSource}`);
       },
       'astro:build:done': async ({ dir }) => {
         if (!fixtureDir) return;

@@ -9,7 +9,7 @@ import { resolveAssetUrl, resolveFeaturedImage } from '../lib/sorus-url.ts';
 
 interface Props {
   content: PreviewDocument;
-  site?: SiteData;
+  site: SiteData;
   assetOrigin: string;
   tree?: PageTreeNode[];
   draft?: boolean;
@@ -19,13 +19,14 @@ const { lang, slug, title, excerpt, html, seo } = content;
 const japanese = lang === 'ja';
 const article = isArticle(content) ? content : undefined;
 const transitionName = article && !draft ? viewTransitionId(`article-${lang}`, slug) : undefined;
-const category = article?.category;
 const image = resolveFeaturedImage(content.image, assetOrigin);
+const imageTransitionName = article && !draft && image ? viewTransitionId(`article-image-${lang}`, slug) : undefined;
+const category = article?.category;
 const ogImage = seo.image.path ?? seo.image.url;
 const node = tree && findPageNodeBySlug(tree, slug);
 const ancestors = node?.ancestors ?? [];
 const children = node?.children ?? [];
-const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, site && isFrontPage(site, lang, pageSlug));
+const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, isFrontPage(site, lang, pageSlug));
 ---
 <BaseLayout
   {lang}
@@ -36,8 +37,8 @@ const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, site && isF
   noindex={draft}
   readingProgress={!!article && !draft}
 >
-  <div class:list={['content-layout', { 'with-sidebar': !!(site && tree?.length) }]}>
-    {site && tree && tree.length > 0 && (
+  <div class:list={['content-layout', { 'with-sidebar': !!tree?.length }]}>
+    {tree && tree.length > 0 && (
       <aside class="docs-sidebar">
         <nav aria-label={japanese ? '固定ページ' : 'Pages'}>
           <PageNavigation nodes={tree} active={slug} {site} />
@@ -59,7 +60,7 @@ const pageHref = (pageSlug: string) => buildPagePath(lang, pageSlug, site && isF
         <h1 style={transitionName && { '--article-title-transition': transitionName }}>{title}</h1>
         {!html && excerpt && <p class="lede">{excerpt}</p>}
       </header>
-      {image && <img class="document-image" {...image} decoding="async" />}
+      {image && <img class="document-image" {...image} style={imageTransitionName && { '--article-image-transition': imageTransitionName }} decoding="async" />}
       <ContentBody {content} {assetOrigin} {site} />
       {children.length > 0 && (
         <section class="content-section">

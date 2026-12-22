@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "slug": "local-first-writing-ritual",
+  "lang": "ja",
+  "title": "ローカルファーストで書き、静かに公開する習慣",
+  "excerpt": "手元に残る下書きを少しずつ読み返し、明日の自分にも必要だと思えた文章を公開する。",
+  "path": "/articles/local-first-writing-ritual",
+  "published_at": "2026-12-18T12:00:00Z",
+  "updated_at": "2026-12-18T12:00:00Z",
+  "category": {
+    "name": "エッセイ",
+    "slug": "essays",
+    "path": "/categories/essays"
+  },
+  "author": {
+    "name": "izuyr"
+  },
+  "html": "<p>夕方に机へ戻ると、昨夜の下書きが最後の一行を残したまま開いている。手元のファイルには、書きかけの言葉も、途中で捨てた題も残っている。まず昨日の続きを三行、声に出して読む。</p>\n<h2 id=\"room-for-drafts\">下書きに置いておく時間</h2>\n<p>電車の中で書いた段落は、家に帰って読み返すと景色が足りなかった。窓の外に何が見えたか思い出して一文だけ足し、全体を保存して閉じる。公開の予定を決めずに置いておけると、急いで結論をつけたくなる気持ちも薄れる。</p>\n<blockquote><p>今日の仕事は、明日どこから続きを書けばいいか分かるところで終えること。</p></blockquote>\n<h2 id=\"publish-with-care\">公開する日は一度だけ読み直す</h2>\n<p>公開する日は、プレビューで段落の間隔を眺め、引用元とリンクを開く。誰かの文章を借りた箇所には、自分がたどった道を示しておきたい。気になる一語があれば直し、読み終えたら公開する。</p>\n<p>翌朝も、下書きは同じ場所にある。机を片づけなくても、昨日の続きからまた始められる。</p>\n",
+  "headings": [
+    {
+      "level": 2,
+      "text": "下書きに置いておく時間",
+      "id": "room-for-drafts"
+    },
+    {
+      "level": 2,
+      "text": "公開する日は一度だけ読み直す",
+      "id": "publish-with-care"
+    }
+  ],
+  "needs": {
+    "math": false,
+    "mermaid": false
+  },
+  "attachments": [],
+  "translations": [],
+  "seo": {
+    "description": "手元に残る下書きを少しずつ読み返し、明日の自分にも必要だと思えた文章を公開する。",
+    "image": {}
+  }
+}

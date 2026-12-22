@@ -1,35 +1,56 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { DESIGN_PRESETS, getDesignMeta, getDesignPreset, stripLeadingDuplicateHeading, viewTransitionId } from '../sorus-design.ts';
+import { getDesignMeta, getDesignPreset, SAMPLE_SLUGS, stripLeadingDuplicateHeading, viewTransitionId } from '../sorus-design.ts';
 
-test('resolves supported design presets and defaults', () => {
-  const previous = process.env.SORUS_DESIGN;
-  try {
-    delete process.env.SORUS_DESIGN;
-    assert.equal(getDesignPreset(), 'architectural');
-    process.env.SORUS_DESIGN = 'editorial';
-    assert.equal(getDesignPreset(), 'editorial');
-    assert.equal(getDesignPreset(''), 'architectural');
-    assert.equal(getDesignPreset('   '), 'architectural');
-    for (const preset of DESIGN_PRESETS) assert.equal(getDesignPreset(preset), preset);
-    assert.throws(() => getDesignPreset('unknown'), /SORUS_DESIGN.*unknown.*architectural, editorial, kinetic/);
-  } finally {
-    if (previous === undefined) delete process.env.SORUS_DESIGN;
-    else process.env.SORUS_DESIGN = previous;
+test('selects a sample from SORUS_SAMPLE only and defaults to kenchiku', (t) => {
+  for (const name of ['SORUS_SAMPLE', 'SORUS_DESIGN']) {
+    const previous = process.env[name];
+    delete process.env[name];
+    t.after(() => {
+      if (previous === undefined) delete process.env[name];
+      else process.env[name] = previous;
+    });
+  }
+
+  assert.deepEqual(SAMPLE_SLUGS, ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs']);
+  for (const value of [undefined, '', '   ']) assert.equal(getDesignPreset(value), 'kenchiku');
+
+  process.env.SORUS_DESIGN = 'garou';
+  assert.equal(getDesignPreset(), 'kenchiku');
+
+  for (const sample of SAMPLE_SLUGS) {
+    assert.equal(getDesignPreset(` ${sample} `), sample);
+    process.env.SORUS_SAMPLE = sample;
+    assert.equal(getDesignPreset(), sample);
+  }
+  process.env.SORUS_SAMPLE = 'garou';
+  assert.equal(getDesignPreset('shinbun'), 'shinbun');
+  process.env.SORUS_SAMPLE = 'unknown';
+  assert.throws(() => getDesignPreset(), /SORUS_SAMPLE.*unknown.*kenchiku, shosai, shinbun, kuro, garou, tech-docs/);
+  for (const value of ['architectural', 'editorial', 'kinetic', '../samples', 'constructor', '__proto__']) {
+    assert.throws(() => getDesignPreset(value), /Unknown SORUS_SAMPLE value/);
   }
 });
 
-test('loads the exact font families and weights for each design', () => {
+test('returns the catalog metadata and intended font families for every sample', async () => {
   const families = {
-    architectural: ['JetBrains Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700', 'Plus Jakarta Sans:wght@400;600;700'],
-    editorial: ['Cormorant Garamond:ital,wght@0,400;0,600;1,400', 'Noto Sans JP:wght@400;500', 'Shippori Mincho:wght@400;500;700'],
-    kinetic: ['Noto Sans JP:wght@400;500;700', 'Space Mono:wght@400;700', 'Syne:wght@600;700;800'],
+    kenchiku: ['JetBrains Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700', 'Plus Jakarta Sans:wght@400;600;700'],
+    shosai: ['Cormorant Garamond:ital,wght@0,400;0,600;1,400', 'Noto Sans JP:wght@400;500', 'Shippori Mincho:wght@400;500;700'],
+    shinbun: ['IBM Plex Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700', 'Playfair Display:wght@600;700', 'Zen Old Mincho:wght@500;700'],
+    kuro: ['Noto Sans JP:wght@400;500;700', 'Space Mono:wght@400;700', 'Syne:wght@600;700;800'],
+    garou: ['Instrument Serif', 'Inter:wght@400;500;700', 'Noto Sans JP:wght@400;500;700', 'Shippori Mincho:wght@400;500;700'],
+    'tech-docs': ['Inter:wght@400;500;600;700', 'JetBrains Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700'],
   };
-  for (const preset of DESIGN_PRESETS) {
-    const url = new URL(getDesignMeta(preset).fontsUrl);
+  for (const sample of SAMPLE_SLUGS) {
+    const manifest = new URL(`../../../../samples/${sample}/sample.json`, import.meta.url);
+    const { slug, name, category, summary, fontsUrl } = JSON.parse(await readFile(manifest, 'utf8'));
+    assert.equal(slug, sample);
+    assert.deepEqual(getDesignMeta(sample), { label: name, name, category, summary, fontsUrl });
+    const url = new URL(fontsUrl);
     assert.equal(url.origin, 'https://fonts.googleapis.com');
     assert.equal(url.searchParams.get('display'), 'swap');
-    assert.deepEqual(url.searchParams.getAll('family'), families[preset]);
+    assert.deepEqual(url.searchParams.getAll('family'), families[sample]);
   }
 });
 

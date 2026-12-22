@@ -2,44 +2,51 @@
 
 ## 設計方針
 
-`starter/src/lib/` のデータ取得・型・ルーティングと、`starter/src/styles/` の視覚表現を分離します。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。Tailwind や GSAP などの CSS・アニメーションライブラリへの依存はありません。書体は Google Fonts から読み込みます。 [データ契約と設定](starter/src/lib/)・[スタイル](starter/src/styles/)
+`starter/src/lib/` がデータ取得・型・ルーティングを担い、`starter/src/styles/` と `samples/<slug>/style.css` が視覚表現を担います。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。動き、光、奥行きの具体的なレシピは [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。書体は各サンプルの `sample.json` にある Google Fonts の URL から読み込みます。 [データ契約と設定](starter/src/lib/)・[共通 CSS](starter/src/styles/)・[サンプルカタログ](samples/)
+
+各 `samples/<slug>/` に次のファイルがあります。
+
+| ファイル | 用途 |
+| :--- | :--- |
+| `sample.json` | `slug`、`name`、`category`、`summary`、`fontsUrl` を定義する作例のメタデータ |
+| `style.css` | `tokens` と `design` のレイヤーに置く配色・書体・組版・レイアウト |
+| `README.md` | コンセプト、用途、Signature Move、起動手順 |
+| `preview-front.webp`、`preview-list.webp` | 実ブラウザで撮影したトップと記事一覧。ギャラリーと作例の README に掲載 |
 
 ## カスケードレイヤー
+
+この節は kit 内部の約束です。kit の共通 CSS と作例を保守しやすくするためのもので、自分のサイトの美しさの条件ではありません。kit の監査を使う場合は合わせます。
 
 ```css
 @layer reset, tokens, base, layout, components, design, motion;
 ```
 
-`reset` で初期値を整え、`tokens` に色・書体・寸法を置きます。`base` は文字と本文、`layout` はページ構造、`components` はカードやナビゲーション、`design` はプリセット固有の表現、`motion` は共通の動きを担います。
+`reset` で初期値を整え、`tokens` に色・書体・寸法を置きます。`base` は文字と本文、`layout` はページ構造、`components` はカードやナビゲーション、`design` はサンプル固有の表現、`motion` は共通の動きを担います。
 
-`SORUS_DESIGN` で読み込むプリセット CSS が決まり、レイアウトは `<html data-design="<preset>">` を出力します。`tokens` と `design` のルールをこの属性でスコープし、共通部品への上書きはレイヤー順で解決します。空欄なら `architectural`、未定義のプリセット名はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[プリセット設定](starter/src/lib/sorus-design.ts)・[起動手順](README.md#デザインを選ぶ3つのプリセット)
+`SORUS_SAMPLE` で読み込む CSS が決まり、レイアウトは `<html data-design="<slug>">` を出力します。`tokens` と `design` のルールをこの属性でスコープし、共通部品への上書きはレイヤー順で解決します。`SORUS_SAMPLE` が未設定か空なら `kenchiku` を使います。未登録の値はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[サンプル設定](starter/src/lib/sorus-design.ts)・[作例ギャラリーと起動手順](README.md#デザインを選ぶ6つの作例)
 
-## 3つの標準プリセット
+## 6つのデザインサンプル
 
-| `SORUS_DESIGN` | 方向性と書体 | 特徴 |
-| :--- | :--- | :--- |
-| `architectural`（既定） | スイス建築・ギャラリー。Limestone / Slate に Cobalt。Plus Jakarta Sans と Noto Sans JP、メタ情報は JetBrains Mono | 写真のないヒーローを 1px の方眼で構成。カードの画像は対応ブラウザでホバーやフォーカス時に `object-view-box` でわずかに切り込む |
-| `editorial` | 書籍・文芸誌。紙色と赤茶。見出しに Cormorant Garamond と Shippori Mincho、本文に Noto Sans JP | SVG の `feTurbulence` で和紙の紙目を重ね、二重罫線で区切る。幅のある記事画面では日本語の署名を余白に縦書きで置く。カードは `:has()` で件数を見て、広い一覧で2枚なら見開き、3枚以上なら先頭をリード記事として組む |
-| `kinetic` | 現代のデジタルスタジオ。Alabaster / Obsidian Graphite に Signal Emerald / Electric Acid-Jade。見出しに Syne と Noto Sans JP、メタ情報に Space Mono | `@container` と `:has(> img)` で画像の有無に応じて先頭カードを組む。読書進捗やギャラリー・本文上部の画像に Scroll-Driven Animations を使う |
+作例は出発点です。下の型にない骨格を作ってもかまいません。
 
-### OKLCH トークン（Light / Dark）
+見出し、本文、等幅の各列は `--font-display`、`--font-body`、`--font-mono` の主書体です。
 
-`tokens` の定義値です。Dark は `prefers-color-scheme: dark` で切り替わります。 [architectural.css](starter/src/styles/designs/architectural.css)・[editorial.css](starter/src/styles/designs/editorial.css)・[kinetic.css](starter/src/styles/designs/kinetic.css)
+| `SORUS_SAMPLE` | 見出し（欧文・和文） | 本文 | 等幅 | 空間アーキタイプと Signature Move |
+| :--- | :--- | :--- | :--- | :--- |
+| [`kenchiku`](samples/kenchiku/)（既定） | Plus Jakarta Sans、Noto Sans JP | Plus Jakarta Sans、Noto Sans JP | JetBrains Mono | **建築・水平索引型**。囲いのないマストヘッドと 1px の水平罫。広い一覧では連番と日付・カテゴリから見出し・抜粋、右の 16:10 の写真へ視線を運ぶ。 |
+| [`shosai`](samples/shosai/) | Cormorant Garamond、Shippori Mincho | Noto Sans JP | `ui-monospace` | **書斎・文芸モノグラフ型**。和紙の紙目と二重罫の扉。広い一覧の5件を全幅のリードと見開き2組で組み、幅のある日本語記事の余白に縦書き署名を置く。 |
+| [`shinbun`](samples/shinbun/) | Playfair Display、Zen Old Mincho | Noto Sans JP | IBM Plex Mono | **新聞・ブロードシート型**。太細の二重罫と、2/3 幅の主記事、1/3 幅の縦罫付き短報欄。広い一覧の5件を6列で組み、4・5件目は半幅ずつ。英語記事の冒頭はドロップキャップ。 |
+| [`kuro`](samples/kuro/) | Syne、Noto Sans JP | Noto Sans JP | Space Mono | **現代スタジオ・キネティック型**。黒曜石の色とエッジの光。広い一覧の先頭に写真があればカードいっぱいに広げ、5件なら後続は2列2段。対応環境ではスクロールに連動して写真の奥行きと読書進捗を示す。 |
+| [`garou`](samples/garou/) | Instrument Serif、Shippori Mincho | Inter、Noto Sans JP | `ui-monospace` | **白壁画廊・写真集型**。余白のあるマットに写真を額装し、キャプションの前に `No. 01` のような作品番号を置く。広い画面は段違いの2列で、奇数件の最後は中央の展示にする。 |
+| [`tech-docs`](samples/tech-docs/) | Inter、Noto Sans JP | Inter、Noto Sans JP | JetBrains Mono | **技術書・ハンドブック型**。番号・カテゴリ・見出し・日付を横罫で揃える索引。固定ページのツリーと目次は現在地を罫線で示し、コードと引用の囲みを読み分けられるようにする。 |
 
-| トークン | architectural Light | architectural Dark | editorial Light | editorial Dark | kinetic Light | kinetic Dark |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `--canvas` | `oklch(.967 .012 88)` | `oklch(.183 .018 248)` | `oklch(.956 .025 81)` | `oklch(.19 .026 54)` | `oklch(.974 .005 155)` | `oklch(.138 .008 160)` |
-| `--surface` | `oklch(.988 .006 88)` | `oklch(.224 .018 248)` | `oklch(.982 .017 85)` | `oklch(.235 .027 54)` | `oklch(.992 .003 155)` | `oklch(.184 .011 160)` |
-| `--surface-elevated` | `oklch(.998 .002 88)` | `oklch(.26 .019 248)` | `oklch(.992 .01 86)` | `oklch(.267 .028 56)` | `oklch(.998 .002 155)` | `oklch(.236 .014 160)` |
-| `--tint` | `oklch(.929 .015 86)` | `oklch(.283 .025 248)` | `color-mix(in oklch, var(--canvas) 87%, var(--line))` | `color-mix(in oklch, var(--canvas) 87%, var(--line))` | `oklch(.938 .024 156)` | `oklch(.228 .028 156)` |
-| `--text` | `oklch(.213 .016 72)` | `oklch(.942 .013 87)` | `oklch(.248 .036 52)` | `oklch(.948 .023 81)` | `oklch(.162 .014 160)` | `oklch(.962 .007 150)` |
-| `--muted` | `oklch(.435 .020 75)` | `oklch(.732 .019 85)` | `oklch(.438 .038 55)` | `oklch(.751 .039 75)` | `oklch(.405 .022 158)` | `oklch(.745 .018 155)` |
-| `--line` | `oklch(.815 .017 83)` | `oklch(.407 .025 248)` | `oklch(.735 .049 69)` | `oklch(.45 .046 63)` | `oklch(.805 .018 158)` | `oklch(.345 .018 158)` |
-| `--accent` | `oklch(.363 .083 247)` | `oklch(.72 .135 252)` | `oklch(.438 .14 32)` | `oklch(.79 .105 49)` | `oklch(.425 .132 158)` | `oklch(.835 .165 144)` |
-| `--accent-hover` | `oklch(.287 .069 247)` | `oklch(.81 .105 252)` | `oklch(.36 .12 32)` | `oklch(.874 .079 61)` | `oklch(.35 .115 158)` | `oklch(.90 .13 144)` |
-| `--on-accent` | `oklch(.988 .006 88)` | `oklch(.15 .02 252)` | `oklch(.991 .01 85)` | `oklch(.19 .026 54)` | `oklch(.99 .004 155)` | `oklch(.138 .008 160)` |
+### 配色トークン（Light / Dark）
 
-3プリセットの Light / Dark とも、監査対象の組み合わせは WCAG AA の通常サイズの文字に必要な 4.5:1 以上です。対象は `--text` と `--muted` をそれぞれ `--canvas`・`--surface` に載せたとき、`--accent` を `--canvas`・`--surface` に載せたとき、`--on-accent` を `--accent` に載せたときです。 [監査の組み合わせ](tools/visual-audit.mjs)
+配色の値は、各作例の `style.css` の `@layer tokens` が正本です。Light の値と、`@media (prefers-color-scheme: dark)` の中の Dark の値が並んでいます。
+
+[`kenchiku`](samples/kenchiku/style.css)・[`shosai`](samples/shosai/style.css)・[`shinbun`](samples/shinbun/style.css)・[`kuro`](samples/kuro/style.css)・[`garou`](samples/garou/style.css)・[`tech-docs`](samples/tech-docs/style.css)
+
+共通して使うトークンは、`--canvas`（地）、`--surface`・`--surface-elevated`・`--tint`（面）、`--text`・`--muted`（文字）、`--line`（線）、`--accent`・`--accent-hover`（アクセント）、`--on-accent`（アクセントの上の文字）です。
 
 ## モダン CSS の使いどころ
 
@@ -47,27 +54,49 @@
 - **和欧混植。** 日本語には `font-feature-settings: 'palt'` と `line-break: strict`、見出しには `text-wrap: balance` を使います。日本語見出しでは対応ブラウザの `word-break: auto-phrase` も活かして1文字だけの行を防ぎます。`clamp()` で文字と余白を調整し、日付には `font-variant-numeric: tabular-nums` で幅の揃った数字を使えます。
 - **可変の一覧。** CSS Subgrid でカード間の見出し・抜粋・日付の行を揃えます。`@container` で一覧の実際の幅に応じて組み替え、`:has()` で件数や画像の有無を判定します。2枚なら同じ段でまとまる幅を与え、画像がなければ画像枠を消して本文の高さで組みます。
 - **紙目と縦書き。** `feTurbulence` の紙目は操作を遮らない薄いオーバーレイにします。`writing-mode: vertical-rl` は余白の署名など短い要素に使い、狭い画面では横書きに戻します。
-- **モーション。** `@media (prefers-reduced-motion: no-preference)` 内で `@view-transition { navigation: auto; }` を有効にします。スクロール連動の演出にはさらに `@supports (animation-timeline: scroll())` や `@supports (animation-timeline: view())` を使います。演出なしでも読める初期状態を作ります。`animation-duration: 0.01ms` で動きを擬似的に無効にする手法は使いません。
+- **モーション。** `@media (prefers-reduced-motion: no-preference)` 内で `@view-transition { navigation: auto; }` を有効にします。一覧カードのアイキャッチ画像（`--article-image-transition`）と見出し（`--article-title-transition`）に詳細と同じ `view-transition-name` を付けて同時にモーフさせ、同じ画面内で名前を重複させません。スクロール連動の入場やパララックスには、部分対応のブラウザを除くため `@supports ((animation-timeline: view()) and (animation-range: entry))`、ページ全体のスクロールには `@supports (animation-timeline: scroll())` を使い、`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。演出なしでも読める初期状態を作ります。kit では `@property` の登録をスタイルシートの最上位に置きます。実装とスニペットは [CSS-CRAFT.md](CSS-CRAFT.md) を参照します。
 
 ### 記事0件・画像なしでも成立する画面
 
 記事0件・表示用の写真なしの `minimal-site` を基準に、サイト名、説明、主要なリンクを文字の大小・余白・罫線でまとめます。記事一覧の空状態は短い案内で扱い、ダミー記事や画像用の空枠を置きません。写真がある状態でも同じ文字の階層が伝わることを確かめます。 [minimal-site のフィクスチャ](fixtures/minimal-site/)
 
-## アンチ AI スロップ原則
+## 色と構図の出発点
 
-- サイトの内容に根拠のないダークネイビーと紫・ラベンダーのグラデーションや、ピル型ボタンの多用を避けます。
-- 均質な3列の白い丸角カードや、画像のないカードに巨大な空白枠を並べません。件数と内容に応じて一覧を組みます。
-- 書体選びをシステムフォント任せにしません。`text-wrap: initial` で見出しのバランスを崩さず、装飾の上でも文字のコントラストを確保します。
-- 動きの軽減設定を無視した演出や、外部 JavaScript アニメーションライブラリへの依存を避けます。
+作例を土台に独自サイトを設計するときは、何を最初に読み、次にどこへ進むかに合わせて骨格を選びます。トップの見出しと余白、画像と文字の強弱、一覧の行や列の配分に同じ判断を通します。ここに書く内容は迷ったときの出発点で、理由があれば変えてかまいません。
+
+### 色
+
+写真を除く画面の大部分を低彩度の面（石材紙、和紙、新聞紙、白壁、墨チャコール、黒曜石など）で組み、アクセントを絞ると失敗しにくくなります（目安は 95 対 5）。色が主役の作例も作れます。どの色を何の役割（操作、現在地、面）に使うかは決めておきます。主な操作は白黒の反転か細い線、分類の切り替えは文字と下線が出発点です。
+
+### 陥りやすい型
+
+青みの濃紺に水色や紫のリンクを合わせた暗い画面、枠で囲んだ箱に塗りボタンを2個並べたトップ、均等な3列の箱型カード、枠付きの丸いボタンや青い下線リンクが並ぶ分類。どれも禁止ではありませんが、何となく選んでいたら見直します。
+
+5件や写真が混在するときは、水平索引、6列の新聞、全幅リードと2列2段、最後の作品を中央に置く展示など、選んだ骨格で配置を整えます。写真のない項目では文字と余白で行を組み、画像枠を省きます。
 
 ## 自動監査とブラウザでの視覚批評
 
-依存関係をインストールしたら、`starter/` で `npm run audit:design` を実行します。リポジトリのルートでは `node tools/visual-audit.mjs` が同じ監査を実行します。指定の色の組み合わせを両配色で測り、CSS のモーションガードを検査します。3プリセットと `sample-site`・`minimal-site` の全6組を静的ビルドし、トップの生成と `data-design` を確認します。 [監査スクリプト](tools/visual-audit.mjs)
+依存関係をインストールしたら、`starter/` で `npm run audit:design` を実行します。リポジトリのルートでは `node tools/visual-audit.mjs` が同じ監査を実行します。ルートから1作例に絞るには `--sample <slug>`、ビルドを省くには `--css-only` を付けます。 [監査スクリプト](tools/visual-audit.mjs)
 
-実ブラウザでは各プリセットを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。
+- **カタログと静的ビルド。** 登録済みスラッグとディレクトリ、メタデータと Google Fonts の CSS2 URL を確認します。6作例 × `sample-site`・`minimal-site` の全12組を静的ビルドし、新しい `starter/dist/index.html` の生成と `<html>` の `data-design` を確認します。
+- **通常サイズの文字の WCAG AA。** Light / Dark それぞれで `--text`、`--muted`、`--accent` の各前景色を `--canvas` と `--surface` の両方に対して検査します。`--accent` と `--surface` の組み合わせも対象です。ボタン文字の `--on-accent` と `--accent` を含め、7組すべてで 4.5:1 以上が必要です。
+- **レイヤー。** 作例ごとに `@layer tokens` と `@layer design` のブロック、および Dark の配色上書きを求めます。作例と `starter/src/` の CSS で、スタイルルール、キーフレーム、宣言が個別に `@layer` の中にあることを検査します。
+- **モーション。** `@view-transition` は `@media (prefers-reduced-motion: no-preference)` の内側、`animation-timeline` は同じメディア条件と `@supports (animation-timeline: …)` の両方の内側に置きます。`@property` の登録とその記述子は最上位に置けます。ガイドの考え方は [CSS-CRAFT.md](CSS-CRAFT.md) にあります。
+
+実ブラウザでは各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。下の必須項目を満たし、気になる箇所は幅・配色モードとともに記録して、修正後に同じ条件で確認します。
+
+### 画面の必須項目と注意点
+
+必須は次の2項目です。
+
+- [ ] 5件や写真あり・なしが混在する記事一覧に、右下の空きマスや写真のない項目の空白枠がない。
+- [ ] 記事0件・写真なしでも、文字・余白・罫線で扉が完成し、次に開ける場所が分かる。
+
+あわせて、上の「陥りやすい型」を何となく選んでいないかを見ます。
+
+### 組版・操作の確認
 
 - [ ] トップ、一覧、詳細で見出しに1文字だけの行がなく、長いタイトル、ナビゲーション、目次や添付が画面からはみ出さない。
 - [ ] `sample-site` で記事や画像があるときの視線の流れを確認する。トップの固定ページカード2枚のうち片方が孤立せず、画像なしカードに大きな空枠ができない。
-- [ ] `minimal-site` では、文字・余白・罫線だけでトップの主役と次の行動が伝わり、空の一覧でも移動先が分かる。
 - [ ] 通常時、ホバー時、キーボード操作時に、本文・ボタンの文字・リンクが背景から十分に離れて見える。写真の上や色を合成した面も 4.5:1 以上を確かめる。
 - [ ] 動きの軽減設定を有効にしても、内容が読めて、操作やフォーカスの移動を追える。

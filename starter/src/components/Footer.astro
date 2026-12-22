@@ -2,10 +2,10 @@
 import MenuList from './MenuList.astro';
 import type { SiteData } from '../lib/sorus-types.ts';
 
-interface Props { lang: string; site?: SiteData }
+interface Props { lang: string; site: SiteData }
 const { lang, site } = Astro.props;
-const menu = site?.footer_menu.filter((item) => !item.lang || item.lang === lang) ?? [];
-const copyright = site?.site.copyright;
+const menu = site.footer_menu.filter((item) => !item.lang || item.lang === lang);
+const copyright = site.site.copyright;
 ---
 {(copyright || menu.length > 0) && (
   <footer class="site-footer">
