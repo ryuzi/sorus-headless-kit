@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, globSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getDesignPreset, SAMPLE_SLUGS } from '../starter/src/lib/sorus-design.ts';
+import { getDesignMeta, getDesignPreset, SAMPLE_SLUGS } from '../starter/src/lib/sorus-design.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const starter = join(root, 'starter');
@@ -122,7 +122,7 @@ function measure({ pairs, minimumContrast, reducedMotion }) {
   probe.remove();
   const active = document.getAnimations().filter(animation => animation.playState === 'running');
   if (reducedMotion === 'reduce') {
-    for (const animation of active) issues.push('motion under reduce: ' + animation.animationName);
+    for (const animation of active) issues.push('motion under reduce: ' + (animation.animationName ?? animation.transitionProperty ?? animation.constructor.name));
     for (const el of document.querySelectorAll('*')) {
       const computed = getComputedStyle(el);
       if (computed.animationTimeline !== 'auto' || computed.viewTransitionName !== 'none' && el !== document.documentElement) {
@@ -133,12 +133,13 @@ function measure({ pairs, minimumContrast, reducedMotion }) {
   return { issues, palette, font, animations: active.length, design: document.documentElement.dataset.design };
 }
 
-async function auditPage(page, preset, label) {
+async function auditPage(page, preset, label, load) {
   const issues = [];
   for (const reducedMotion of ['no-preference', 'reduce']) {
     let light;
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme, reducedMotion });
+      await load();
       const result = await page.evaluate(measure, { pairs, minimumContrast, reducedMotion });
       if (result.design !== preset) issues.push('expected data-design=' + preset);
       if (light && JSON.stringify(light) === JSON.stringify(result.palette)) issues.push('missing dark palette');
@@ -160,33 +161,28 @@ async function serve(page, dist) {
   });
 }
 
-const schemes = {
-  kasumi: 'dark', kuro: 'dark', 'tech-docs': 'dark',
-  kenchiku: 'light', garou: 'light', shinbun: 'light', shosai: 'light',
-};
-
 async function capture(preset, dist) {
+  const settings = getDesignMeta(preset).capture;
+  if (!settings) throw new Error(preset + '/sample.json requires capture.scheme for --previews');
+  const { scheme, focus, offset = 115, width = 960 } = settings;
   const sharp = require('sharp');
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
   try {
     const page = await browser.newPage({
-      viewport: { width: 960, height: 768 }, colorScheme: schemes[preset],
+      viewport: { width: 960, height: 768 }, colorScheme: scheme,
     });
     await serve(page, dist);
     for (const [name, path] of [['front', '/'], ['list', '/articles/']]) {
+      const viewportWidth = name === 'front' ? width : 960;
+      await page.setViewportSize({ width: viewportWidth, height: Math.round(viewportWidth * 0.8) });
       await page.goto('http://gallery.test' + path);
-      if (name === 'front' && preset !== 'kasumi') {
-        const focus = {
-          shinbun: '.section-heading + .card-grid',
-          kuro: '.section-heading + .card-grid',
-          garou: '.gallery',
-        }[preset] ?? '.card-grid';
-        await page.locator(focus).first().evaluate(el =>
-          window.scrollTo({ top: el.getBoundingClientRect().top - 115, behavior: 'instant' }));
+      if (name === 'front' && focus) {
+        await page.locator(focus).first().evaluate((el, inset) =>
+          window.scrollTo({ top: el.getBoundingClientRect().top - inset, behavior: 'instant' }), offset);
       }
       await page.waitForTimeout(1800);
       const file = join(catalog, preset, 'preview-' + name + '.webp');
-      await sharp(await page.screenshot()).webp({ quality: 88 }).toFile(file);
+      await sharp(await page.screenshot()).resize(960, 768).webp({ quality: 88 }).toFile(file);
       if (preset === 'kasumi' && name === 'front') {
         const frames = [];
         for (let i = 0; i < 48; i++) {
@@ -226,8 +222,13 @@ async function auditBuilds(browser, preset, previews) {
       try {
         await serve(page, dist);
         for (const path of ['/', '/articles/']) {
-          await page.goto('http://gallery.test' + path);
-          issues.push(...await auditPage(page, preset, label + path));
+          issues.push(...await auditPage(page, preset, label + path, () => page.goto('http://gallery.test' + path)));
+          if (path === '/') {
+            const reveal = getDesignMeta(preset).sectionReveal;
+            const mismatch = await page.locator('.front-section').evaluateAll((sections, expected) =>
+              sections.some(section => section.classList.contains('reveal-in') !== expected), reveal);
+            if (mismatch) issues.push(label + ' sectionReveal does not match the manifest');
+          }
         }
         if (previews && fixture === 'sample-site') await capture(preset, dist);
       } finally {
@@ -256,9 +257,10 @@ async function audit(browser, selected, options) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const issue of await auditSource(page, preset, source)) issues.push(preset + ' ' + issue);
     if (options.has('--css-only')) {
-      await page.setContent('<html data-design="' + preset + '"><body><h1>Sample</h1></body></html>');
-      await page.addStyleTag({ content: ['@layer reset, tokens, base, layout, components, design, motion;', ...shared, source].join('\n') });
-      issues.push(...await auditPage(page, preset, preset));
+      issues.push(...await auditPage(page, preset, preset, async () => {
+        await page.setContent('<html data-design="' + preset + '"><body><h1>Sample</h1></body></html>');
+        await page.addStyleTag({ content: ['@layer reset, tokens, base, layout, components, design, motion;', ...shared, source].join('\n') });
+      }));
     } else {
       issues.push(...await auditBuilds(browser, preset, options.has('--previews')));
     }
@@ -274,15 +276,17 @@ async function selfTest(browser) {
   }
   @layer design { [data-design="test"] body { font-family:var(--font-body) } }`;
   assert.deepEqual(await auditSource(page, 'test', source), []);
-  await page.setContent('<html data-design="test"><body>test</body></html>');
-  await page.addStyleTag({ content: source });
-  assert.deepEqual(await auditPage(page, 'test', 'valid'), []);
-  await page.addStyleTag({ content: ':root { --text: color-mix(in srgb, white 98%, black) }' });
-  const failure = (await auditPage(page, 'test', 'broken')).find(issue => issue.includes('--text / --canvas contrast'));
+  const check = (label, extra = '') => auditPage(page, 'test', label, async () => {
+    await page.setContent('<html data-design="test"><body>test</body></html>');
+    await page.addStyleTag({ content: source + extra });
+  });
+  assert.deepEqual(await check('valid'), []);
+  const broken = await check('broken', ':root { --text: color-mix(in srgb, white 98%, black) }');
+  const failure = broken.find(issue => issue.includes('--text / --canvas contrast'));
   assert.ok(failure);
   console.log('Expected failure:', failure);
-  await page.addStyleTag({ content: '@keyframes spin { to { rotate: 1turn } } body { animation: spin 1s infinite }' });
-  assert.ok((await auditPage(page, 'test', 'motion')).some(issue => issue.includes('motion under reduce: spin')));
+  const motion = await check('motion', '@keyframes spin { to { rotate: 1turn } } body { animation: spin 1s infinite }');
+  assert.ok(motion.some(issue => issue.includes('motion under reduce: spin')));
   for (const [css, message] of [
     ['@layer tokens { :root { color:red } }', 'unscoped'],
     ['@layer design { [data-design=test] body, p { color:red } }', 'unscoped'],

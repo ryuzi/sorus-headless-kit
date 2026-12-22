@@ -3,5 +3,9 @@
   "name": "技術書 (Tech Docs)",
   "category": "技術文書・ハンドブック",
   "summary": "ティールを目印に、固定ページ階層と目次、コードを読みやすく組む設計ハンドブック",
-  "fontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap",
+  "capture": {
+    "scheme": "dark",
+    "focus": ".card-grid"
+  }
 }

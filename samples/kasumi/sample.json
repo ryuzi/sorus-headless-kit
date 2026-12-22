@@ -3,5 +3,9 @@
   "name": "霞 (Kasumi)",
   "category": "アート・エッセイ・スタジオ",
   "summary": "何もしていない状態でも光と霞が静かに漂う、呼吸するアンビエント誌面",
-  "fontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap"
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&display=swap",
+  "sectionReveal": false,
+  "capture": {
+    "scheme": "dark"
+  }
 }

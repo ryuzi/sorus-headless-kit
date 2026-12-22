@@ -129,7 +129,7 @@ test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', as
     response.end(JSON.stringify(request.url === '/published/api-data/site.json' ? site : { schema: 1, items: [] }));
   });
 
-  const client = createSorusClient({ dataUrl: origin + '/published/', useFixtures: false });
+  const client = createSorusClient({ dataUrl: origin + '/published/api-data/site.json', useFixtures: false });
   assert.equal(client.getDataOrigin(), origin + '/published');
   assert.equal(client.isFixtureMode(), false);
   assert.deepEqual(await client.getSite(), site);
@@ -187,9 +187,17 @@ test('normalizes pasted data roots and explains connection failures', async (t) 
   const client = (dataUrl: string) => createSorusClient({ dataUrl, useFixtures: false });
   assert.equal(client('example.org').getDataOrigin(), 'https://example.org');
   assert.equal(client('https://example.org/blog/api-data/').getDataOrigin(), 'https://example.org/blog');
+  assert.throws(() => client('ftp://alice:secret@example.org/blog'), /^Error: ftp:\/\/example\.org\/blog 認証情報.*SORUS_DATA_URL/);
   assert.throws(() => client('bad host'), /bad host.*SORUS_DATA_URL/);
   t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
   await assert.rejects(client('example.org').getSite(), /example.org\/api-data\/site.json.*接続.*SORUS_DATA_URL/);
+});
+
+test('non-SORUS JSON errors identify the endpoint and data setting', async (t) => {
+  const origin = await serve(t, (_, response) => response.end('{"ok":true}'));
+  const client = createSorusClient({ dataUrl: origin, useFixtures: false });
+  await assert.rejects(client.getSite(), (error: Error) =>
+    error.message.startsWith(origin + '/api-data/site.json ') && /schema: 1.*SORUS_DATA_URL/.test(error.message));
 });
 
 test('public data rejects unsupported schemas and non-success status codes', async (t) => {
@@ -198,7 +206,7 @@ test('public data rejects unsupported schemas and non-success status codes', asy
     response.end(JSON.stringify({ schema: 2, items: [] }));
   });
   const client = createSorusClient({ dataUrl: origin, useFixtures: false });
-  await assert.rejects(client.getSite(), /SORUS \/api-data\/site.json must have schema: 1/);
+  await assert.rejects(client.getSite(), /schema: 1.*SORUS_DATA_URL/);
   await assert.rejects(client.getArticles(), /schema: 1/);
   await assert.rejects(client.getArticle('one'), /schema: 1/);
   await assert.rejects(client.getPages(), /schema: 1/);

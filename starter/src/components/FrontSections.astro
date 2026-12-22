@@ -1,7 +1,7 @@
 ---
 import ArticleCard from './ArticleCard.astro';
 import ContentBody from './ContentBody.astro';
-import { getDesignPreset, hasMatchingLeadingHeading } from '../lib/sorus-design.ts';
+import { getDesignMeta, getDesignPreset, hasMatchingLeadingHeading } from '../lib/sorus-design.ts';
 import { buildArticlePath, buildPagePath, filterArticlesByTag, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
 import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
 import { resolveFeaturedImage } from '../lib/sorus-url.ts';
@@ -23,7 +23,7 @@ const hero = site.front.sections.find((section) => section.type === 'hero');
 const title = front?.title ?? language?.name ?? site.site.name;
 const lede = front?.excerpt || site.site.description;
 const showTitle = !front || !hasMatchingLeadingHeading(front.html, title);
-const revealSections = getDesignPreset() !== 'kasumi';
+const revealSections = getDesignMeta(getDesignPreset()).sectionReveal;
 const sections: FrontSection[] = site.front.sections.length
   ? site.front.sections
   : [{ type: 'article_list' }];

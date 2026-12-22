@@ -3,5 +3,9 @@
   "name": "黒曜 (Kuro)",
   "category": "スタジオ・ポートフォリオ",
   "summary": "黒曜石の色と鮮やかな翡翠を使い、スクロールに合わせて作品を見せる東京のスタジオ風",
-  "fontsUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap"
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap",
+  "capture": {
+    "scheme": "dark",
+    "focus": ".section-heading + .card-grid"
+  }
 }

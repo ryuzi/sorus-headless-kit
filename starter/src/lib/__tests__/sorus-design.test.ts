@@ -36,9 +36,9 @@ test('returns the catalog metadata for every manifest', async () => {
   assert.deepEqual(SAMPLE_SLUGS, files.sort().map(file => file.split(/[\\/]/)[0]));
   for (const sample of SAMPLE_SLUGS) {
     const manifest = new URL(`../../../../samples/${sample}/sample.json`, import.meta.url);
-    const { slug, name, category, summary, fontsUrl } = JSON.parse(await readFile(manifest, 'utf8'));
+    const { slug, name, category, summary, fontsUrl, sectionReveal = true, capture } = JSON.parse(await readFile(manifest, 'utf8'));
     assert.equal(slug, sample);
-    assert.deepEqual(getDesignMeta(sample), { label: name, name, category, summary, fontsUrl });
+    assert.deepEqual(getDesignMeta(sample), { label: name, name, category, summary, fontsUrl, sectionReveal, capture });
   }
 });
 

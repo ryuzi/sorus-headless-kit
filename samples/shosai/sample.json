@@ -3,5 +3,9 @@
   "name": "書斎 (Shosai)",
   "category": "文芸・出版",
   "summary": "和紙の紙目、明朝体と朱色の罫線で組み、余白に縦書きの署名を添えるモノグラフ",
-  "fontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@400;500&family=Shippori+Mincho:wght@400;500;700&display=swap"
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@400;500&family=Shippori+Mincho:wght@400;500;700&display=swap",
+  "capture": {
+    "scheme": "light",
+    "focus": ".card-grid"
+  }
 }

@@ -3,5 +3,10 @@
   "name": "建築索引 (Kenchiku)",
   "category": "ブログ・個人サイト",
   "summary": "無彩色の石材と墨、1px の水平索引リストで組む建築ギャラリー風",
-  "fontsUrl": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap",
+  "capture": {
+    "scheme": "light",
+    "focus": ".card-grid",
+    "offset": 195
+  }
 }

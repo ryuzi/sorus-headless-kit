@@ -169,7 +169,9 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 
 ## 新しい作例を足すとき
 
-登録は `samples/<slug>/` に `sample.json`（フォルダー名と同じ `slug`、`name`、`category`、`summary`、任意の `fontsUrl`）、`style.css`、`README.md` を置くだけです。起動時にフォルダー名順で読み込みます。
+登録は `samples/<slug>/` に `sample.json`（フォルダー名と同じ `slug`、`name`、`category`、`summary`、任意の `fontsUrl`）、`style.css`、`README.md` を置くだけです。起動時にフォルダー名順で読み込みます。共通のセクション登場演出を使わない場合は `"sectionReveal": false` を指定します。
+
+プレビュー撮影には `"capture": { "scheme": "light" }` のように `light` または `dark` を指定します。トップでは `capture.focus` に CSS セレクタを指定すると、対象が画面上端から `capture.offset` ピクセル（既定は 115）に来るようにスクロールします。`capture.width` は撮影幅（既定は 960）で、保存時に 960 × 768 に揃えます。作例の追加・削除後に `starter/` で `npm run sync:samples` を実行すると、起動用の短縮コマンドと両方の `.env.example` の一覧も更新できます。
 
 - [ ] `starter/` で `npm run dev -- --sample <slug>` と `npm run dev -- --sample <slug> --fixture minimal-site` を実行し、通常と記事0件の表示を確認する。
 - [ ] ギャラリーに載せるときは、実ブラウザでトップと記事一覧を撮影し、作例フォルダに `preview-front.webp` と `preview-list.webp` を置く。このページのギャラリーと作例の README に画像を掲載する。

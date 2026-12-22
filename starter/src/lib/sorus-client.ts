@@ -49,12 +49,13 @@ const dataHint = 'starter/.env の SORUS_DATA_URL に /api-data/ より前の UR
 function readDataRoot(dataUrl: string): URL {
   const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(dataUrl) ? dataUrl : 'https://' + dataUrl;
   const url = URL.parse(candidate);
-  if (!url) throw new Error('配信元の URL を読み取れません。' + candidate + ' ' + dataHint);
+  if (!url) throw new Error('配信元の URL を読み取れません。' + (candidate.includes('@') ? '' : candidate) + ' ' + dataHint);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
       url.search || url.hash) {
-    throw new Error('認証情報・クエリ・フラグメントを含まない HTTP(S) URL が必要です。' + dataHint);
+    url.username = url.password = url.search = url.hash = '';
+    throw new Error(url.href + ' 認証情報・クエリ・フラグメントを含まない HTTP(S) URL が必要です。' + dataHint);
   }
-  url.pathname = url.pathname.replace(/\/+$/, '').replace(/\/api-data$/, '') + '/';
+  url.pathname = url.pathname.replace(/\/+$/, '').replace(/\/api-data(?:\/site\.json)?$/, '') + '/';
   return url;
 }
 
@@ -184,14 +185,21 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
         .catch(() => { throw failure('配信元に接続できません。'); });
       if (!response.ok) throw failure('HTTP ' + response.status + '。');
       data = await response.json().catch(() => { throw failure('公開 JSON を読み取れません。'); });
+      try {
+        assertSchema1(data, label);
+      } catch {
+        const site = new URL('api-data/site.json', dataRoot);
+        const check = endpoint.href === site.href ? '' : site.href + ' を確認してください。';
+        throw failure('SORUS の公開 JSON には最上位に schema: 1 が必要です。' + check);
+      }
     } else {
       // Vite may move this module when bundling Astro's static renderer.
       const dir = typeof __SORUS_FIXTURE_DIR__ === 'undefined'
         ? fileURLToPath(new URL(`../../../fixtures/${resolveFixtureSet(process.env.SORUS_FIXTURE_SET ?? env?.SORUS_FIXTURE_SET)}/`, import.meta.url))
         : __SORUS_FIXTURE_DIR__;
       data = JSON.parse(await readFile(join(dir, ...segments), 'utf8'));
+      assertSchema1(data, label);
     }
-    assertSchema1(data, label);
     return data as T;
   }
 

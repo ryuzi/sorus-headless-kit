@@ -8,6 +8,8 @@ interface Manifest {
   category: string;
   summary: string;
   fontsUrl?: string;
+  sectionReveal?: boolean;
+  capture?: { scheme: 'light' | 'dark'; focus?: string; offset?: number; width?: number };
 }
 
 // Astro bundles this module into a different directory during static rendering.
@@ -27,6 +29,16 @@ for (const path of globSync('*/sample.json', { cwd: catalog }).sort()) {
       !/^(https?:\/\/|\/(?!\/))/.test(sample.fontsUrl) || !URL.canParse(sample.fontsUrl, 'https://localhost'))) {
     throw new Error(path + ': invalid fontsUrl');
   }
+  if (sample.sectionReveal !== undefined && typeof sample.sectionReveal !== 'boolean') {
+    throw new Error(path + ': invalid sectionReveal');
+  }
+  const { capture } = sample;
+  if (capture !== undefined && (!capture || !['light', 'dark'].includes(capture.scheme) ||
+      (capture.focus !== undefined && (typeof capture.focus !== 'string' || !capture.focus.trim())) ||
+      (capture.offset !== undefined && !Number.isFinite(capture.offset)) ||
+      (capture.width !== undefined && (!Number.isInteger(capture.width) || capture.width <= 0)))) {
+    throw new Error(path + ': invalid capture');
+  }
   designMeta.set(sample.slug, sample);
 }
 export const SAMPLE_SLUGS = [...designMeta.keys()];
@@ -43,8 +55,8 @@ export function getDesignPreset(raw?: string): SampleSlug {
 }
 
 export function getDesignMeta(sample: SampleSlug) {
-  const { name, category, summary, fontsUrl } = designMeta.get(sample)!;
-  return { label: name, name, category, summary, fontsUrl };
+  const { name, category, summary, fontsUrl, sectionReveal = true, capture } = designMeta.get(sample)!;
+  return { label: name, name, category, summary, fontsUrl, sectionReveal, capture };
 }
 
 const headingEntities: Record<string, string> = {
