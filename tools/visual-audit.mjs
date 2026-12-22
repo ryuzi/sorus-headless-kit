@@ -137,7 +137,6 @@ function isPaletteSelector(selector, preset, context) {
 
 const number = '[+-]?(?:\\d*\\.\\d+|\\d+)(?:e[+-]?\\d+)?';
 const oklch = new RegExp(`^oklch\\(\\s*(${number})(%)?\\s+(${number})(%)?\\s+(${number})(deg|grad|rad|turn)?\\s*\\)$`, 'i');
-const duration = new RegExp(`^(${number})(ms|s)$`, 'i');
 const turnLengths = { deg: 360, grad: 400, rad: 2 * Math.PI, turn: 1 };
 const important = /\s*!\s*important\s*$/i;
 
@@ -257,14 +256,6 @@ function auditStylesheet(source, file, preset) {
       if (!context.layered && !registrationDescriptor) issues.push(`${location} ${name} must be inside @layer`);
       if (property === 'animation-timeline' && !(context.motion && context.timeline)) {
         issues.push(`${location} animation-timeline requires both @supports (animation-timeline: …) and @media (prefers-reduced-motion: no-preference)`);
-      }
-      if (property === 'animation-duration' && splitTopLevel(value, ',').some((part) => {
-        const time = duration.exec(part);
-        if (!time) return false;
-        const milliseconds = Number(time[1]) * (time[2].toLowerCase() === 's' ? 1000 : 1);
-        return milliseconds > 0 && milliseconds <= 0.01;
-      })) {
-        issues.push(`${location} Avoid near-zero animation-duration (${value})`);
       }
       if (context.palette && tokens.has(name)) {
         if (!context.darkOnly) light.set(name, value);
@@ -451,14 +442,19 @@ function selfTest() {
           .missing-support { animation-timeline: scroll() }
         }
       }
-      *, *::before { animation-duration: 1s, 0.01ms !important }
-      *::after { animation-duration: .001ms; }
     }
   `, file);
-  check(violations.length === 5, 'motion, feature support and duration violations');
+  check(violations.length === 3, 'motion and feature support violations');
   check(violations[0].startsWith(`${file}:4 @view-transition`), 'motion diagnostic has the opening line');
   check(violations.filter((issue) => issue.includes('animation-timeline requires')).length === 2, 'both timeline guards are required');
-  check(violations.filter((issue) => issue.includes('near-zero animation-duration')).length === 2, 'near-zero duration diagnostics');
+  const reducedMotion = `
+    @layer motion {
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before { animation-duration: 0.01ms !important; }
+      }
+    }
+  `;
+  check(auditStylesheet(reducedMotion, file).length === 0, 'near-zero animation-duration is allowed');
   console.log('PASS visual audit self-test');
 }
 
