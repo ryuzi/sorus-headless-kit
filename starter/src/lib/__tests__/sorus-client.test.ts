@@ -8,7 +8,7 @@ import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
+import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
@@ -39,6 +39,14 @@ test('resolveFixtureSet defaults to sample-site and accepts only known fixture s
   assert.equal(resolveFixtureSet('sample-site'), 'sample-site');
   assert.equal(resolveFixtureSet('minimal-site'), 'minimal-site');
   assert.throws(() => resolveFixtureSet('unknown-site'), /SORUS_FIXTURE_SET must be sample-site or minimal-site/);
+});
+
+test('a build accepts a data URL or the fixtures opt-in and rejects neither', () => {
+  assert.doesNotThrow(() => assertBuildDataSource('https://data.example.com'));
+  assert.doesNotThrow(() => assertBuildDataSource(undefined, '1'));
+  for (const [dataUrl, useFixtures] of [[undefined, undefined], ['', ''], ['   ', '0']]) {
+    assert.throws(() => assertBuildDataSource(dataUrl, useFixtures), /SORUS_USE_FIXTURES=1/);
+  }
 });
 
 test('astro build stops with the next step unless a data source is chosen', () => {
