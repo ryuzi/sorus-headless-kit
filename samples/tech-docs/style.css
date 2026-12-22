@@ -1,3 +1,9 @@
+@property --docs-sheen {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -30%;
+}
+
 @layer tokens {
   [data-design='tech-docs'] {
     --canvas: oklch(.984 .003 230);
@@ -128,6 +134,7 @@
   }
 
   [data-design='tech-docs'] .card {
+    position: relative;
     grid-row: auto;
     grid-template-columns: 1.6rem minmax(0, 1fr);
     grid-template-rows: auto;
@@ -141,7 +148,7 @@
   [data-design='tech-docs'] .card:first-child { border-block-start: 0; }
   [data-design='tech-docs'] .card:is(:hover, :focus-within) { background: var(--surface); }
 
-  [data-design='tech-docs'] .card[data-index]::before {
+  [data-design='tech-docs'] .card[data-index]::after {
     content: attr(data-index) / '';
     grid-area: 1 / 1;
     color: var(--muted);
@@ -313,4 +320,94 @@
   }
 
   [data-design='tech-docs'] .prose tbody tr:nth-child(even) { background: var(--surface); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='tech-docs'] .hero h1 {
+      animation: docs-hero-enter 460ms var(--ease-expo) backwards;
+    }
+
+    [data-design='tech-docs'] .hero .lede {
+      animation: docs-hero-enter 460ms var(--ease-expo) 90ms backwards;
+    }
+
+    [data-design='tech-docs'] .hero-actions:not(:focus-within) {
+      animation: docs-hero-enter 460ms var(--ease-expo) 160ms backwards;
+    }
+
+    @keyframes docs-hero-enter {
+      from {
+        opacity: 0;
+        transform: translateY(.55rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    [data-design='tech-docs'] .card { transition: background-color 180ms ease, border-color 180ms ease; }
+
+    [data-design='tech-docs'] .card::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 3px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 240ms var(--ease-expo);
+      content: '';
+      pointer-events: none;
+    }
+
+    [data-design='tech-docs'] .card:is(:hover, :focus-within)::before { transform: scaleY(1); }
+    [data-design='tech-docs'] .card-title { transition: transform 240ms var(--ease-expo); }
+    [data-design='tech-docs'] .card:is(:hover, :focus-within) .card-title { transform: translateX(.25rem); }
+
+    @supports selector(:has(.card:focus-within)) {
+      [data-design='tech-docs'] .card > img { transition: opacity 180ms ease; }
+
+      [data-design='tech-docs'] .card-grid:has(> .card:is(:hover, :focus-within)) > .card:not(:is(:hover, :focus-within)) {
+        border-block-start-color: color-mix(in oklch, var(--line) 58%, var(--surface-elevated));
+      }
+
+      [data-design='tech-docs'] .card-grid:has(> .card:is(:hover, :focus-within)) > .card:not(:is(:hover, :focus-within)) > img {
+        opacity: .58;
+      }
+    }
+
+    @supports at-rule(@property) {
+      [data-design='tech-docs'] .prose pre {
+        border-block-start-color: color-mix(in oklch, var(--accent) 72%, var(--line));
+        background-image: linear-gradient(
+          90deg,
+          transparent calc(var(--docs-sheen) - 20%),
+          color-mix(in oklch, var(--accent) 42%, var(--surface)) var(--docs-sheen),
+          transparent calc(var(--docs-sheen) + 20%)
+        );
+        background-position: top;
+        background-repeat: no-repeat;
+        background-size: 100% 2px;
+        transition: --docs-sheen 620ms var(--ease-expo), border-color 180ms ease;
+      }
+
+      [data-design='tech-docs'] .prose pre:is(:hover, :focus-within) {
+        --docs-sheen: 130%;
+        border-block-start-color: var(--accent);
+      }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      [data-design='tech-docs'] .prose :is(pre, blockquote, table):not(:focus-within) {
+        animation: docs-spec-reveal linear both;
+        animation-timeline: var(--docs-spec-timeline, view(block));
+        animation-range: entry 0% entry 38%;
+      }
+
+      @keyframes docs-spec-reveal {
+        from { transform: translateY(.85rem); }
+        to { transform: none; }
+      }
+    }
+  }
 }
