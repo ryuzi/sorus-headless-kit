@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { glob, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { getDesignMeta, getDesignPreset, SAMPLE_SLUGS, hasMatchingLeadingHeading, viewTransitionId } from '../sorus-design.ts';
 
@@ -13,7 +13,6 @@ test('selects a sample from SORUS_SAMPLE only and defaults to kasumi', (t) => {
     });
   }
 
-  assert.deepEqual(SAMPLE_SLUGS, ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs', 'kasumi']);
   for (const value of [undefined, '', '   ']) assert.equal(getDesignPreset(value), 'kasumi');
 
   process.env.SORUS_DESIGN = 'garou';
@@ -24,37 +23,22 @@ test('selects a sample from SORUS_SAMPLE only and defaults to kasumi', (t) => {
     process.env.SORUS_SAMPLE = sample;
     assert.equal(getDesignPreset(), sample);
   }
-  process.env.SORUS_SAMPLE = 'garou';
-  assert.equal(getDesignPreset('shinbun'), 'shinbun');
   process.env.SORUS_SAMPLE = 'unknown';
-  assert.throws(() => getDesignPreset(), /SORUS_SAMPLE.*unknown.*kenchiku, shosai, shinbun, kuro, garou, tech-docs, kasumi/);
+  assert.equal(getDesignPreset(SAMPLE_SLUGS[0]), SAMPLE_SLUGS[0]);
+  assert.throws(() => getDesignPreset(), /SORUS_SAMPLE.*unknown.*Expected one of/);
   for (const value of ['architectural', 'editorial', 'kinetic', '../samples', 'constructor', '__proto__']) {
     assert.throws(() => getDesignPreset(value), /Unknown SORUS_SAMPLE value/);
   }
 });
 
-test('returns the catalog metadata and intended font families for every sample', async () => {
-  const families = {
-    kenchiku: ['JetBrains Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700', 'Plus Jakarta Sans:wght@400;600;700'],
-    shosai: ['Cormorant Garamond:ital,wght@0,400;0,600;1,400', 'Noto Sans JP:wght@400;500', 'Shippori Mincho:wght@400;500;700'],
-    shinbun: ['IBM Plex Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700', 'Playfair Display:wght@600;700', 'Zen Old Mincho:wght@500;700'],
-    kuro: ['Noto Sans JP:wght@400;500;700', 'Space Mono:wght@400;700', 'Syne:wght@600;700;800'],
-    garou: ['Instrument Serif', 'Inter:wght@400;500;700', 'Noto Sans JP:wght@400;500;700', 'Shippori Mincho:wght@400;500;700'],
-    'tech-docs': ['Inter:wght@400;500;600;700', 'JetBrains Mono:wght@400;500', 'Noto Sans JP:wght@400;500;700'],
-    kasumi: [
-      'Cormorant Garamond:ital,wght@0,400;0,500;0,600;1,400', 'IBM Plex Mono:wght@400;500',
-      'Noto Sans JP:wght@400;500;700', 'Plus Jakarta Sans:wght@400;500;600;700', 'Shippori Mincho:wght@400;500;600;700',
-    ],
-  };
+test('returns the catalog metadata for every manifest', async () => {
+  const files = await Array.fromAsync(glob('*/sample.json', { cwd: new URL('../../../../samples/', import.meta.url) }));
+  assert.deepEqual(SAMPLE_SLUGS, files.sort().map(file => file.split(/[\\/]/)[0]));
   for (const sample of SAMPLE_SLUGS) {
     const manifest = new URL(`../../../../samples/${sample}/sample.json`, import.meta.url);
     const { slug, name, category, summary, fontsUrl } = JSON.parse(await readFile(manifest, 'utf8'));
     assert.equal(slug, sample);
     assert.deepEqual(getDesignMeta(sample), { label: name, name, category, summary, fontsUrl });
-    const url = new URL(fontsUrl);
-    assert.equal(url.origin, 'https://fonts.googleapis.com');
-    assert.equal(url.searchParams.get('display'), 'swap');
-    assert.deepEqual(url.searchParams.getAll('family'), families[sample]);
   }
 });
 

@@ -26,9 +26,7 @@ const { fontsUrl } = getDesignMeta(sample);
     {noindex && <meta name="referrer" content="no-referrer" />}
     {description && <meta name="description" content={description} />}
     {image && <meta property="og:image" content={image} />}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link rel="stylesheet" href={fontsUrl} />
+    {fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
   </head>
   <body>
     <slot />

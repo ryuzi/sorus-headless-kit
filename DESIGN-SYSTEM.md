@@ -2,7 +2,7 @@
 
 ## 設計方針
 
-`starter/src/lib/` がデータ取得・型・ルーティングを担い、`starter/src/styles/` と `samples/<slug>/style.css` が視覚表現を担います。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。動き、光、奥行きの具体的なレシピは [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。書体は各サンプルの `sample.json` にある Google Fonts の URL から読み込みます。 [データ契約と設定](starter/src/lib/)・[共通 CSS](starter/src/styles/)・[サンプルカタログ](samples/)
+`starter/src/lib/` がデータ取得・型・ルーティングを担い、`starter/src/styles/` と `samples/<slug>/style.css` が視覚表現を担います。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。動き、光、奥行きの具体的なレシピは [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。書体は CSS で指定し、別の書体用 CSS が必要なら `sample.json` の `fontsUrl` にサイト内の絶対パスまたは HTTP(S) URL を指定します。ローカル書体やシステム書体だけなら省略できます。 [データ契約と設定](starter/src/lib/)・[共通 CSS](starter/src/styles/)・[サンプルカタログ](samples/)
 
 作例の制作を始めるときは、`samples/<slug>/` に `sample.json`、`style.css`、`README.md` を用意します。`tools/visual-audit.mjs` は登録済み作例の `sample.json` と `style.css` を検査できるので、WebP の撮影前から実行できます。公開ギャラリーに載せるときは、実ブラウザで撮影したトップと記事一覧の WebP を添えます。 [作例の追加手順](README.md#新しい作例を足すとき)
 
@@ -23,14 +23,14 @@
 
 `reset` で初期値を整え、`tokens` に色・書体・寸法を置きます。`base` は文字と本文、`layout` はページ構造、`components` はカードやナビゲーション、`design` はサンプル固有の表現、`motion` は共通の動きを担います。
 
-`SORUS_SAMPLE` で読み込む CSS が決まり、レイアウトは `<html data-design="<slug>">` を出力します。`tokens` と `design` のルールをこの属性でスコープします。`SORUS_SAMPLE` が未設定か空なら `kenchiku` を使います。未登録の値はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[サンプル設定](starter/src/lib/sorus-design.ts)・[作例ギャラリーと起動手順](README.md#デザインを選ぶ7つの作例)
+`SORUS_SAMPLE` で読み込む CSS が決まり、レイアウトは `<html data-design="<slug>">` を出力します。作例の各セレクタはカンマで区切った枝ごとに `[data-design='<slug>']` で始め、ネストでは親のスコープを引き継ぎます。単独の `:root` は使いません。`SORUS_SAMPLE` が未設定か空なら `kasumi` を使います。未登録の値はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[サンプル設定](starter/src/lib/sorus-design.ts)・[作例ギャラリーと起動手順](README.md#デザインを選ぶ7つの作例)
 
 [FrontSections.astro](starter/src/components/FrontSections.astro) の `revealSections` で、作例ごとに共通の入場を使うか決めます。「霞」では文字を動かさず背景や輪郭に動きを絞るため、セクションに `.reveal-in` を付けません。 共通の動きを差し替える場合は、`@layer design` より優先される `@layer motion` に書き、`data-design` で対象を指定します。
 
 ## 7つのデザインサンプル
 
 作例は出発点です。下の型にない骨格を作ってもかまいません。
-
+ 以下は各作例の選択例です。
 見出し、本文、等幅の各列は `--font-display`、`--font-body`、`--font-mono` の主書体です。
 
 | `SORUS_SAMPLE` | 見出し（欧文・和文） | 本文 | 等幅 | 空間アーキタイプと Signature Move |
@@ -54,7 +54,7 @@
 ## モダン CSS の使いどころ
 
 - **色と階層。** 知覚的に均等な OKLCH の明度で背景と紙面の差を作ります。`color-mix(in oklch, ...)` は面やホバーの微差に使います。合成後の背景でも文字が読めるか確かめます。
-- **和欧混植。** 日本語には `font-feature-settings: 'palt'` と `line-break: strict`、見出しには `text-wrap: balance` を使います。日本語見出しでは対応ブラウザの `word-break: auto-phrase` も活かして1文字だけの行を防ぎます。`clamp()` で文字と余白を調整し、日付には `font-variant-numeric: tabular-nums` で幅の揃った数字を使えます。
+- **和欧混植。** 日本語には `font-feature-settings: 'palt'` と `line-break: strict`、見出しには `text-wrap: balance` を使います。日本語見出しでは対応ブラウザの `word-break: auto-phrase` も活かして語の切れ目を整えます。`clamp()` で文字と余白を調整し、日付には `font-variant-numeric: tabular-nums` で幅の揃った数字を使えます。
 - **可変の一覧。** CSS Subgrid でカード間の見出し・抜粋・日付の行を揃えます。`@container` で一覧の実際の幅に応じて組み替え、`:has()` で件数や画像の有無を判定します。2枚なら同じ段でまとまる幅を与え、画像がなければ画像枠を消して本文の高さで組みます。
 - **紙目と縦書き。** `feTurbulence` の紙目は操作を遮らない薄いオーバーレイにします。`writing-mode: vertical-rl` は余白の署名など短い要素に使い、狭い画面では横書きに戻します。
 - **モーション。** `@media (prefers-reduced-motion: no-preference)` 内で `@view-transition { navigation: auto; }` を有効にします。一覧カードのアイキャッチ画像（`--article-image-transition`）と見出し（`--article-title-transition`）に詳細と同じ `view-transition-name` を付けて同時にモーフさせ、同じ画面内で名前を重複させません。スクロール連動の入場やパララックスには、部分対応のブラウザを除くため `@supports ((animation-timeline: view()) and (animation-range: entry))`、ページ全体のスクロールには `@supports (animation-timeline: scroll())` を使い、`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。演出なしでも読める初期状態を作ります。kit では `@property` の登録をスタイルシートの最上位に置きます。実装とスニペットは [CSS-CRAFT.md](CSS-CRAFT.md) を参照します。
@@ -69,37 +69,37 @@
 
 ### 色
 
-写真を除く画面の大部分を低彩度の面（石材紙、和紙、新聞紙、白壁、墨チャコール、黒曜石など）で組み、アクセントを絞ると失敗しにくくなります（目安は 95 対 5）。色が主役の作例も作れます。どの色を何の役割（操作、現在地、面）に使うかは決めておきます。主な操作は白黒の反転か細い線、分類の切り替えは文字と下線が出発点です。
+写真を除く画面の大部分を低彩度の面（石材紙、和紙、新聞紙、白壁、墨チャコール、黒曜石など）で組み、アクセントを絞ると失敗しにくくなります（目安は 95 対 5）。色が主役の作例も作れます。どの色を何の役割（操作、現在地、面）に使うかは決めておきます。
 
-### 陥りやすい型
+### 操作と一覧の配置例
 
-青みの濃紺に水色や紫のリンクを合わせた暗い画面、枠で囲んだ箱に塗りボタンを2個並べたトップ、均等な3列の箱型カード、枠付きの丸いボタンや青い下線リンクが並ぶ分類。どれも禁止ではありませんが、何となく選んでいたら見直します。
+実画面で主な操作を見つけられ、どの分類を選択中か、どこで切り替えられるかが分かる。
 
-5件や写真が混在するときは、水平索引、6列の新聞、全幅リードと2列2段、最後の作品を中央に置く展示など、選んだ骨格で配置を整えます。写真のない項目では文字と余白で行を組み、画像枠を省きます。
+例えば、5件や写真が混在するときは、水平索引、6列の新聞、全幅リードと2列2段、最後の作品を中央に置く展示など、選んだ骨格で配置を整えます。写真のない項目では文字と余白で行を組み、画像枠を省きます。
 
 ## 自動監査とブラウザでの視覚批評
 
-依存関係をインストールしたら、`starter/` で `npm run audit:design` を実行します。リポジトリのルートでは `node tools/visual-audit.mjs` が同じ監査を実行します。ルートから1作例に絞るには `--sample <slug>`、ビルドを省くには `--css-only` を付けます。 [監査スクリプト](tools/visual-audit.mjs)
+Chrome（Edge は `BROWSER_CHANNEL=msedge`）と依存関係をインストールしたら、`starter/` で `npm run audit:design` を実行します。リポジトリのルートでは `node tools/visual-audit.mjs` が同じ監査を実行します。ルートから1作例に絞るには `--sample <slug>`、ビルドを省くには `--css-only` を付けます。 [監査スクリプト](tools/visual-audit.mjs)
 
-- **カタログと静的ビルド。** 登録済みスラッグとディレクトリ、メタデータと Google Fonts の CSS2 URL を確認します。7作例 × `sample-site`・`minimal-site` の全14組を静的ビルドし、新しい `starter/dist/index.html` の生成と `<html>` の `data-design` を確認します。
-- **通常サイズの文字の WCAG AA。** Light / Dark それぞれで、不透明な単色トークンの組み合わせを検査します。`--text`、`--muted`、`--accent` の各前景色と `--canvas`、`--surface` の6組に、ボタン文字の `--on-accent` と `--accent` を加えた7組で 4.5:1 以上が必要です。
+- **カタログと静的ビルド。** フォルダーとメタデータを照合し、作例とフィクスチャの組ごとに空のディレクトリへビルドします。トップと記事一覧の `data-design`、本文の計算済み `font-family` の先頭と `--font-body` の一致を確認します。外部通信は遮断するため、書体ファイルの取得と実際の字形は別途ブラウザで確認します。
+- **通常サイズの文字の WCAG AA。** Light / Dark それぞれで、不透明な単色トークンの組み合わせをブラウザで計算した色から検査します。`--text`、`--muted`、`--accent` の各前景色と `--canvas`、`--surface` の6組に、ボタン文字の `--on-accent` と `--accent` を加えた7組で 4.5:1 以上が必要です。
 - **レイヤー。** 作例ごとに `@layer tokens` と `@layer design` のブロック、および Dark の配色上書きを求めます。作例と `starter/src/` の CSS で、スタイルルール、キーフレーム、宣言が個別に `@layer` の中にあることを検査します。
 - **モーション。** `@view-transition` が `@media (prefers-reduced-motion: no-preference)` 内にあり、`animation-timeline` が同じメディア条件と `@supports (animation-timeline: …)` の両方の内側にあることを検査します。`@property` の登録とその記述子は最上位に置けます。
 
-半透明の霞を重ねた画面の実効コントラストと、一般の `animation` が動きの軽減設定で止まるかは、実ブラウザで確認します。各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。下の必須項目を満たし、気になる箇所は幅・配色モードとともに記録して、修正後に同じ条件で確認します。 [常時モーションの確認手順](CSS-CRAFT.md#無操作での動きを実ブラウザで確認する)
+半透明の霞を重ねた画面の実効コントラストと、操作時の動きの軽減は、自動監査の両モーション設定での初期表示に加えて実ブラウザで確認します。各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。下の必須項目を満たし、気になる箇所は幅・配色モードとともに記録して、修正後に同じ条件で確認します。 [常時モーションの確認手順](CSS-CRAFT.md#無操作での動きを実ブラウザで確認する)
 
 ### 画面の必須項目と注意点
 
 必須は次の2項目です。
 
-- [ ] 5件や写真あり・なしが混在する記事一覧に、右下の空きマスや写真のない項目の空白枠がない。
+- [ ] 一覧を順に読めて、末尾の項目が孤立せず、写真のない記事に空の画像枠が残らない。読み順が明確なら右下に意図した余白を置ける。
 - [ ] 記事0件・写真なしでも、文字・余白・罫線で扉が完成し、次に開ける場所が分かる。
-
-あわせて、上の「陥りやすい型」を何となく選んでいないかを見ます。
 
 ### 組版・操作の確認
 
-- [ ] トップ、一覧、詳細で見出しに1文字だけの行がなく、長いタイトル、ナビゲーション、目次や添付が画面からはみ出さない。
+- [ ] 実画面で主な操作を見つけられ、どの分類を選択中か、どこで切り替えられるかが分かる。
+
+- [ ] トップ、一覧、詳細で幅を連続的に変え、見出しの語が不自然に分割されず、文字欠けがなく、長いタイトル、ナビゲーション、目次や添付が画面からはみ出さない。
 - [ ] `sample-site` で記事や画像があるときの視線の流れを確認する。トップの固定ページカード2枚のうち片方が孤立せず、画像なしカードに大きな空枠ができない。
 - [ ] 通常時、ホバー時、キーボード操作時に、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上になる。写真や半透明の霞に重ねた文字は、合成後の背景でコントラストを確かめる。霞が動くときは複数の時点で測る。
 - [ ] `prefers-reduced-motion: reduce` で装飾のアニメーションが止まり、静止した画面で本文を読めて、操作やフォーカスの移動を追える。

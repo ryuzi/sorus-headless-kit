@@ -169,10 +169,9 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 
 ## 新しい作例を足すとき
 
-- [ ] `samples/<slug>/` に `sample.json`、`style.css`、`README.md` を作る。
-- [ ] スラッグを [sorus-design.ts](starter/src/lib/sorus-design.ts) と [選択のテスト](starter/src/lib/__tests__/sorus-design.test.ts) に追加する。
-- [ ] [starter/package.json](starter/package.json) に `dev:<slug>` を追加する。
-- [ ] `starter/` で `npm run dev:<slug>` と `npm run dev:<slug> -- --fixture minimal-site` を実行し、通常と記事0件の表示を確認する。
+登録は `samples/<slug>/` に `sample.json`（フォルダー名と同じ `slug`、`name`、`category`、`summary`、任意の `fontsUrl`）、`style.css`、`README.md` を置くだけです。起動時にフォルダー名順で読み込みます。
+
+- [ ] `starter/` で `npm run dev -- --sample <slug>` と `npm run dev -- --sample <slug> --fixture minimal-site` を実行し、通常と記事0件の表示を確認する。
 - [ ] ギャラリーに載せるときは、実ブラウザでトップと記事一覧を撮影し、作例フォルダに `preview-front.webp` と `preview-list.webp` を置く。このページのギャラリーと作例の README に画像を掲載する。
 
 ## 公開データの契約
@@ -225,12 +224,14 @@ Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を
 | `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行 |
 | `.navigator/verify.sh` | リポジトリのルート（Bash） | 必須ファイル、フィクスチャ、型、単体テスト、静的ビルド、下書きプレビューをまとめて確認 |
 
+監査には Chrome が必要です。Edge の場合は環境変数 `BROWSER_CHANNEL` を `msedge` にします。
+
 ### プレビューの再撮影
 
-Chrome をインストールした環境で、ルートから実行します。Edge を使う場合は環境変数 `BROWSER_CHANNEL` を `msedge` にします。
+ルートから実行します。
 
 ```sh
-npm --prefix starter install --no-save playwright-core@1.66.1 sharp@0.35.6
+npm --prefix starter install --no-save sharp@0.35.6
 node tools/visual-audit.mjs --previews
 ```
 

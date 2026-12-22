@@ -83,18 +83,12 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 
 選んだ作例の `samples/<スラッグ>/style.css` を、決まった案に合わせて書き換えます。スラッグと `[data-design='<スラッグ>']` のセレクタは変えません。`starter/.env` で `SORUS_SAMPLE=<スラッグ>` だけを設定し、`npm run dev` で確認しながら進めます。
 
-キットに新しい作例として追加するときだけ、登録に必要な次の5ファイルを揃えます。
-
-- [ ] `samples/<slug>/sample.json` にメタデータと書体を定義する。
-- [ ] `samples/<slug>/style.css` に `data-design` でスコープしたスタイルを書く。
-- [ ] `starter/src/lib/sorus-design.ts` にスラッグを登録する。
-- [ ] `starter/src/lib/__tests__/sorus-design.test.ts` に新しい作例の期待値を追加する。
-- [ ] `starter/package.json` に `dev:<slug>` を追加する。
+登録は `samples/<slug>/` に `sample.json`（フォルダー名と同じ `slug`、`name`、`category`、`summary`、任意の `fontsUrl`）、`style.css`、`README.md` を置くだけです。起動時にフォルダー名順で読み込みます。
 
 作例の説明と起動手順を `samples/<slug>/README.md` に書きます。ギャラリーに掲載する場合は、実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を作例に添えます。
 
 - 色は `--canvas`、`--surface`、`--surface-elevated`、`--tint`、`--text`、`--muted`、`--line`、`--accent`、`--accent-hover`、`--on-accent` の値を、明るい画面と暗い画面の両方で変えます。
-- 書体を変えるときは、`samples/<スラッグ>/sample.json` の `fontsUrl`（Google Fonts の CSS2 URL）と `--font-display`・`--font-body`・`--font-mono` を揃えます。
+- 書体は `--font-display`・`--font-body`・`--font-mono` で指定します。外部またはサイト内の書体用 CSS を読み込む場合だけ `sample.json` に `fontsUrl` を指定します。
 - 構図を変えるには `.hero`、`.card-grid`、`.card`、`.card-content`、`.card-title` などの CSS を書き換えます。HTML の構造を変える必要がある場合だけ `starter/src/components/` を直します。
 - キットの `style.css` では配色などの値を `@layer tokens`、見た目を `@layer design` に書きます。共通の動きを上書きするときは、`design` より優先される `@layer motion` を使います。
 
@@ -103,8 +97,8 @@ Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archi
 次は迷ったときの出発点です。利用者の好みや内容に理由があれば、変えてかまいません。
 
 - **色。** 落ち着いた面にアクセント色を絞って使い、操作できる場所や現在地に目を導きます。
-- **操作。** 主なボタンは白黒の反転か細い線、2つ目の操作は文字リンク、分類の切り替えは文字と下線にすると、本文より目立ちすぎません。
-- **組版。** 和欧の Web フォントを選び、日本語は `font-feature-settings: 'palt'` と `line-break: strict` で組みます。見出しは `text-wrap: balance`、日本語では `word-break: auto-phrase` も使い、1文字だけの行を避けます。`clamp()` で文字と余白を画面幅に合わせ、見出しと本文の大きさの差をはっきりつけます（広い画面で3倍以上が目安）。
+- **操作。** 実画面で主な操作を見つけられ、どの分類を選択中か、どこで切り替えられるかが分かる。
+- **組版。** 和欧の書体を選び、日本語は `font-feature-settings: 'palt'` と `line-break: strict` で組みます。見出しは `text-wrap: balance`、日本語では `word-break: auto-phrase` も使い、語の切れ目を読みやすく整えます。`clamp()` で文字と余白を画面幅に合わせ、見出しと本文の大きさの差をはっきりつけます（広い画面で3倍以上が目安）。
 - **件数。** 0・1・2・5件と、それ以上で余りが出る件数、写真あり・なしが混ざる場合の構図を先に決めます。`@container` と `:has()` が使えます。
 - **写真。** 写真がある場合は、文字を写真に重ねないのを出発点にします。重ねる場合は、明るい写真を含む実際の写真で、読めるかと濁らないかを確認します。
 - **動き。** 静止した画面の組版と色を先に完成させ、主役の動きを絞って加えます。常時モーションなら背景や罫線の光をゆっくり動かし、文字や操作の位置を保ちます。開幕、ホバーやフォーカスの強調（`:has()`）、スクロールに合わせた入場、一覧から詳細へ画像と見出しがつながる画面切り替え（View Transitions）も候補です。滑らかに動かすには `transform`、`opacity`、`clip-path` を中心にするのが目安です。
@@ -257,23 +251,18 @@ npm run build
 npm run preview
 ```
 
-続けて記事0件・写真なしの `minimal-site` を開き、選んだ作例の空の扉を確認します。起動中のサーバーを止め、`starter/` で `npm run dev:<slug> -- --fixture minimal-site` を実行します。`SORUS_SAMPLE` が設定済みなら `npm run dev:minimal` でも確認できます。作例の `style.css` を書き換えた場合は、`starter/` で `node ../tools/visual-audit.mjs --sample <slug>` も実行します。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
+続けて記事0件・写真なしの `minimal-site` を開き、選んだ作例の空の扉を確認します。起動中のサーバーを止め、`starter/` で `npm run dev -- --sample <slug> --fixture minimal-site` を実行します。`SORUS_SAMPLE` が設定済みなら `npm run dev:minimal` でも確認できます。作例の `style.css` を書き換えた場合は、`starter/` で `node ../tools/visual-audit.mjs --sample <slug>` も実行します。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
 
 #### 必須の2項目
 
 記事5件で写真あり・なしが混ざる状態と、記事0件・写真なしの状態を、実ブラウザで見て判定します。問題があれば直して、同じ条件で再確認します。ブラウザを操作できない場合は、利用者に確認してもらう画面を示し、未確認と伝えてください。
 
-- [ ] 一覧に、右下の空きマスや、写真のない項目の空白枠がない。
+- [ ] 一覧を順に読めて、末尾の項目が孤立せず、写真のない記事に空の画像枠が残らない。読み順が明確なら右下に意図した余白を置ける。
 - [ ] 記事0件・写真なしでも、文字・余白・線でトップが完成していて、次に開く場所が分かる。
 
-#### 注意したい陥りやすい型
+#### 操作の確認
 
-理由があって選ぶのはかまいません。何となく選んでいたら見直します。
-
-- 青みの濃紺に、水色や紫のリンクを合わせた暗い画面。
-- 枠で囲んだ大きな箱に、塗りボタンを2個並べたトップ。
-- 均等な3列の箱型カード。
-- 分類を枠付きの丸いボタンや青い下線リンクで並べた一覧。
+- [ ] 実画面で主な操作を見つけられ、どの分類を選択中か、どこで切り替えられるかが分かる。
 
 #### 心が動くかの確認
 
@@ -289,7 +278,7 @@ npm run preview
 - [ ] 目次と添付が機能し、数式と Mermaid は必要なページだけで読み込まれる。固定ページの階層と言語切り替えが正しく、親や翻訳がない場合も表示できる。
 - [ ] 下書きを描画でき、許可外のホスト・パス・リダイレクトを拒否し、本番の静的ファイルに下書きが残らない。
 - [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上。ホバー時も確認した。
-- [ ] デスクトップ（1440px）とモバイル（390px）で、長い見出しの1文字行、はみ出し、フォーカスの見失いがない。
+- [ ] 390px から 1440px まで幅を変え、長い見出しの不自然な語の分割、文字欠け、はみ出し、フォーカスの見失いがない。
 - [ ] 開幕などの一度きりの動きが最後まで完了する。`prefers-reduced-motion: reduce` では静止した完成形が表示され、本文や操作が見える。
 - [ ] 公開先を使う場合は、ビルド環境の設定、公開された画面、画像の配信を確認した。Deploy Hook を使う場合は試験通知と通常の反映時のビルドを確認した。
 

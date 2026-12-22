@@ -8,7 +8,7 @@
 - `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。開発サーバーは `SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。静的ビルドは `SORUS_DATA_URL` か `SORUS_USE_FIXTURES=1` の指定が必要。`SORUS_FIXTURE_SET=minimal-site` を指定すると、記事0件・表示用の写真なしの `fixtures/minimal-site/` に切り替わる。
 - `starter/src/lib/sorus-types.ts` は公開スキーマの型定義。`starter/src/lib/sorus-url.ts` はアセットとプレビューの URL を扱い、`starter/src/lib/sorus-tree.ts` は固定ページの階層を作り、`starter/src/lib/sorus-client.ts` はデータ取得を受け持つ。
 - `starter/src/lib/sorus-design.ts` は `SORUS_SAMPLE` による作例選択と書体設定を扱う。未設定か空なら `kasumi` が既定となる。`starter/src/styles/` の共通レイヤー順は `@layer reset, tokens, base, layout, components, design, motion;`。
-- `samples/<slug>/` は `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs`・`kasumi` の7作例を持つ。各作例に `sample.json`、`style.css`、`README.md` を置き、ギャラリーへの掲載時は実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を添える。作例の `tokens` と `design` は `<html>` の `data-design` でスコープする。
+- `samples/<slug>/` は `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs`・`kasumi` の7作例を持つ。各作例に `sample.json`、`style.css`、`README.md` を置き、ギャラリーへの掲載時は実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を添える。作例の各セレクタはカンマで区切った枝ごとに `[data-design='<slug>']` で始め、ネストでは親のスコープを引き継ぎます。単独の `:root` は使いません。
 - `starter/src/pages/preview.astro` はデスクトップ版の下書きプレビュー。公開サイトは Astro の `output: 'static'` を維持する。
 - `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。`tools/visual-audit.mjs` は作例カタログ・配色・CSS レイヤー・モーションガードを検査し、7作例 × 2フィクスチャの全14組をビルドする。
 
@@ -52,4 +52,4 @@
 - 契約、実装、フィクスチャ、利用者向け手順が一致し、文書のリンクが有効である。配色の値は `style.css` を正本とし、文書には書き写さない。ギャラリーと各作例の README にトップと記事一覧の WebP が表示される。
 - `.navigator/verify.sh` が成功し、フィクスチャでトップ・記事一覧・英語トップ・プレビュー案内の静的ファイルが出力される。ローカル開発サーバーで下書きのタイトル・本文・画像の表示と許可外 URL の拒否を確認できる。
 - スタイルや作例を変更した場合は、ルートから `node tools/visual-audit.mjs` を実行する。Light / Dark とも指定の7配色ペア（`--accent` と `--surface` を含む）が 4.5:1 以上で、スタイルルール・キーフレーム・宣言が `@layer` に属し（最上位の `@property` 登録の記述子を除く）、`@view-transition` と `animation-timeline` のガードがあり、全14組のビルドで `<html>` の `data-design` が `SORUS_SAMPLE` の選択と一致することを確かめる。
-- 表示に変更がある場合は、`sample-site` と `minimal-site` の両方を実ブラウザで開く。トップ、記事一覧、記事詳細（目次・数式・Mermaid・添付・翻訳）、固定ページ階層、下書きプレビューのうち影響する画面を該当するフィクスチャで確認する。Light / Dark とデスクトップ・モバイルで、必須の2項目（一覧に空きマス・空白枠がない、記事0件でも扉が成立する）を確かめる。 [視覚批評チェックリスト](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
+- 表示に変更がある場合は、`sample-site` と `minimal-site` の両方を実ブラウザで開く。トップ、記事一覧、記事詳細（目次・数式・Mermaid・添付・翻訳）、固定ページ階層、下書きプレビューのうち影響する画面を該当するフィクスチャで確認する。Light / Dark とデスクトップ・モバイルで、必須の2項目（一覧の読み順が明確で末尾の孤立や空の画像枠がない。意図した余白は許容する、記事0件でも扉が成立する）を確かめる。 [視覚批評チェックリスト](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)

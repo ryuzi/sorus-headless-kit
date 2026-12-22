@@ -1,21 +1,40 @@
-import kenchiku from '../../../samples/kenchiku/sample.json' with { type: 'json' };
-import shosai from '../../../samples/shosai/sample.json' with { type: 'json' };
-import shinbun from '../../../samples/shinbun/sample.json' with { type: 'json' };
-import kuro from '../../../samples/kuro/sample.json' with { type: 'json' };
-import garou from '../../../samples/garou/sample.json' with { type: 'json' };
-import techDocs from '../../../samples/tech-docs/sample.json' with { type: 'json' };
-import kasumi from '../../../samples/kasumi/sample.json' with { type: 'json' };
+import { globSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const SAMPLE_SLUGS = ['kenchiku', 'shosai', 'shinbun', 'kuro', 'garou', 'tech-docs', 'kasumi'] as const;
-export type SampleSlug = (typeof SAMPLE_SLUGS)[number];
+interface Manifest {
+  slug: string;
+  name: string;
+  category: string;
+  summary: string;
+  fontsUrl?: string;
+}
 
-const designMeta = {
-  kenchiku, shosai, shinbun, kuro, garou, 'tech-docs': techDocs, kasumi,
-} satisfies Record<SampleSlug, { slug: string; name: string; category: string; summary: string; fontsUrl: string }>;
+// Astro bundles this module into a different directory during static rendering.
+const catalog = import.meta.env?.SSR
+  ? resolve('../samples')
+  : fileURLToPath(new URL('../../../samples/', import.meta.url));
+const designMeta = new Map<string, Manifest>();
+for (const path of globSync('*/sample.json', { cwd: catalog }).sort()) {
+  const sample: Manifest = JSON.parse(readFileSync(resolve(catalog, path), 'utf8'));
+  if (sample.slug !== path.split(/[\\/]/)[0] || !/^[a-z0-9-]+$/.test(sample.slug)) {
+    throw new Error(path + ': slug must match its directory');
+  }
+  for (const field of ['name', 'category', 'summary'] as const) {
+    if (typeof sample[field] !== 'string' || !sample[field].trim()) throw new Error(path + ': invalid ' + field);
+  }
+  if (sample.fontsUrl !== undefined && (typeof sample.fontsUrl !== 'string' ||
+      !/^(https?:\/\/|\/(?!\/))/.test(sample.fontsUrl) || !URL.canParse(sample.fontsUrl, 'https://localhost'))) {
+    throw new Error(path + ': invalid fontsUrl');
+  }
+  designMeta.set(sample.slug, sample);
+}
+export const SAMPLE_SLUGS = [...designMeta.keys()];
+export type SampleSlug = string;
 
 export function getDesignPreset(raw?: string): SampleSlug {
   const value = (raw ?? process.env.SORUS_SAMPLE ?? import.meta.env?.SORUS_SAMPLE)?.trim();
-  if (!value) return 'kasumi';
+  if (!value && designMeta.has('kasumi')) return 'kasumi';
   const sample = SAMPLE_SLUGS.find((slug) => slug === value);
   if (!sample) {
     throw new Error(`Unknown SORUS_SAMPLE value ${JSON.stringify(value)}. Expected one of: ${SAMPLE_SLUGS.join(', ')}.`);
@@ -24,7 +43,7 @@ export function getDesignPreset(raw?: string): SampleSlug {
 }
 
 export function getDesignMeta(sample: SampleSlug) {
-  const { name, category, summary, fontsUrl } = designMeta[sample];
+  const { name, category, summary, fontsUrl } = designMeta.get(sample)!;
   return { label: name, name, category, summary, fontsUrl };
 }
 
