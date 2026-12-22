@@ -2,7 +2,7 @@
 
 ## 設計方針
 
-`starter/src/lib/` がデータ取得・型・ルーティングを担い、`starter/src/styles/` と `samples/<slug>/style.css` が視覚表現を担います。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。書体は各サンプルの `sample.json` にある Google Fonts の URL から読み込みます。 [データ契約と設定](starter/src/lib/)・[共通 CSS](starter/src/styles/)・[サンプルカタログ](samples/)
+`starter/src/lib/` がデータ取得・型・ルーティングを担い、`starter/src/styles/` と `samples/<slug>/style.css` が視覚表現を担います。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。動き、光、奥行きの具体的なレシピは [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。書体は各サンプルの `sample.json` にある Google Fonts の URL から読み込みます。 [データ契約と設定](starter/src/lib/)・[共通 CSS](starter/src/styles/)・[サンプルカタログ](samples/)
 
 各 `samples/<slug>/` に次のファイルがあります。
 
@@ -137,7 +137,7 @@
 - **和欧混植。** 日本語には `font-feature-settings: 'palt'` と `line-break: strict`、見出しには `text-wrap: balance` を使います。日本語見出しでは対応ブラウザの `word-break: auto-phrase` も活かして1文字だけの行を防ぎます。`clamp()` で文字と余白を調整し、日付には `font-variant-numeric: tabular-nums` で幅の揃った数字を使えます。
 - **可変の一覧。** CSS Subgrid でカード間の見出し・抜粋・日付の行を揃えます。`@container` で一覧の実際の幅に応じて組み替え、`:has()` で件数や画像の有無を判定します。2枚なら同じ段でまとまる幅を与え、画像がなければ画像枠を消して本文の高さで組みます。
 - **紙目と縦書き。** `feTurbulence` の紙目は操作を遮らない薄いオーバーレイにします。`writing-mode: vertical-rl` は余白の署名など短い要素に使い、狭い画面では横書きに戻します。
-- **モーション。** `@media (prefers-reduced-motion: no-preference)` 内で `@view-transition { navigation: auto; }` を有効にします。スクロール連動の演出にはさらに `@supports (animation-timeline: scroll())` や `@supports (animation-timeline: view())` を使います。演出なしでも読める初期状態を作ります。`animation-duration: 0.01ms` で動きを擬似的に無効にする手法は使いません。
+- **モーション。** `@media (prefers-reduced-motion: no-preference)` 内で `@view-transition { navigation: auto; }` を有効にします。一覧カードのアイキャッチ画像（`--article-image-transition`）と見出し（`--article-title-transition`）に詳細と同じ `view-transition-name` を付けて同時にモーフさせ、同じ画面内で名前を重複させません。スクロール連動の入場やパララックスには、部分対応のブラウザを除くため `@supports ((animation-timeline: view()) and (animation-range: entry))`、ページ全体のスクロールには `@supports (animation-timeline: scroll())` を使い、`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。`@property` の登録はスタイルシートの最上位に置くことが許可され、`tools/visual-audit.mjs` はその `syntax`・`inherits`・`initial-value` をレイヤー外でもエラーにしません。演出なしでも読める初期状態を作ります。`animation-duration: 0.01ms` で動きを擬似的に無効にする手法は使いません。実装とスニペットは [CSS-CRAFT.md](CSS-CRAFT.md) を参照します。
 
 ### 記事0件・画像なしでも成立する画面
 
@@ -160,7 +160,7 @@ Light / Dark とも写真を除く UI の少なくとも 95% を、石材紙、�
 - **カタログと静的ビルド。** 登録済みスラッグとディレクトリ、メタデータと Google Fonts の CSS2 URL を確認します。6作例 × `sample-site`・`minimal-site` の全12組を静的ビルドし、新しい `starter/dist/index.html` の生成と `<html>` の `data-design` を確認します。
 - **通常サイズの文字の WCAG AA。** Light / Dark それぞれで `--text`、`--muted`、`--accent` の各前景色を `--canvas` と `--surface` の両方に対して検査します。`--accent` と `--surface` の組み合わせも対象です。ボタン文字の `--on-accent` と `--accent` を含め、7組すべてで 4.5:1 以上が必要です。
 - **レイヤー。** 作例ごとに `@layer tokens` と `@layer design` のブロック、および Dark の配色上書きを求めます。作例と `starter/src/` の CSS で、スタイルルール、キーフレーム、宣言が個別に `@layer` の中にあることを検査します。
-- **モーション。** `@view-transition` は `@media (prefers-reduced-motion: no-preference)` の内側、`animation-timeline` は同じメディア条件と `@supports (animation-timeline: …)` の両方の内側に置きます。`animation-duration` に 0 より大きく `0.01ms` 以下の値があればエラーになります。
+- **モーション。** `@view-transition` は `@media (prefers-reduced-motion: no-preference)` の内側、`animation-timeline` は同じメディア条件と `@supports (animation-timeline: …)` の両方の内側に置きます。`@property` の登録とその記述子は最上位に置けます。`animation-duration` に 0 より大きく `0.01ms` 以下の値があればエラーになります。ガイドの考え方は [CSS-CRAFT.md](CSS-CRAFT.md) にあります。
 
 実ブラウザでは各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。次の5項目で画面を見比べ、気になる箇所は幅・配色モードとともに記録し、修正後に同じ条件で確認します。
 

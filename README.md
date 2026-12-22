@@ -2,7 +2,7 @@
 
 SORUS で記事を書き、公開データを使って読者向けのサイトを作るキットです。Astro の作例はサンプルデータだけでも動きます。
 
-**生成 AI と独自サイトを作るなら**、[ONE-SHOT.md](ONE-SHOT.md) を丸ごとコピーしてチャットに貼り付けるだけで始められます。
+**生成 AI と独自サイトを作るなら**、[ONE-SHOT.md](ONE-SHOT.md) を丸ごとコピーしてチャットに貼り付けるだけで始められます。動きと光の作り方は、純 CSS の手引き [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。
 
 ```text
 SORUS で記事・固定ページを公開
@@ -54,6 +54,8 @@ npm run dev
 | [技術書](samples/tech-docs/) | 技術文書・ハンドブック | 仕様書のような索引、ティールの罫線と等幅書体<br>`npm run dev:tech-docs` | <img src="samples/tech-docs/preview-front.webp" width="200" alt="技術書のトップ"> | <img src="samples/tech-docs/preview-list.webp" width="200" alt="技術書の記事一覧"> |
 
 記事0件・写真なしのサンプルは `npm run dev:minimal` で試せます。起動後は [http://localhost:4321/](http://localhost:4321/) を開きます。
+
+6作例の動きは、すべて JavaScript なしの純 CSS です。開幕の演出、`:has()` のスポットライト、スクロール連動の奥行き、`@property` の光、ページ遷移の画像モーフを、コピーできるスニペットと「どの作例で見られるか」の対応表で説明しています。 [CSS-CRAFT.md](CSS-CRAFT.md)
 
 作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。Cloudflare Workers Builds や Pages で公開するときは、ホストのビルド時の環境変数にも設定します。`SORUS_SAMPLE` が未設定の場合は互換設定の `SORUS_DESIGN` を読み込みます。旧設定値の `architectural`、`editorial`、`kinetic` は、それぞれ `kenchiku`、`shosai`、`kuro` に対応します。 [デザインシステム](DESIGN-SYSTEM.md)
 
@@ -157,6 +159,7 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | `tools/visual-audit.mjs` | 配色、モーション、サンプル別のビルドを確認する監査スクリプト |
 | [AGENTS.md](AGENTS.md) | リポジトリで作業する AI 向けのルール |
 | [ONE-SHOT.md](ONE-SHOT.md) | 独自フロントエンドを作るために生成 AI へ貼る指示文 |
+| [CSS-CRAFT.md](CSS-CRAFT.md) | 純 CSS の動き・光・奥行きの手引き。開幕、スクロール連動、`:has()`、`@property`、View Transitions のレシピ |
 | [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | サンプルの配色・組版、CSS の設計方針、ブラウザでの確認項目 |
 
 ## コマンド

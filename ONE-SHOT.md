@@ -23,7 +23,15 @@
 
 ### 着工前にアートディレクションを提案する
 
-回答を受け取ったら、下の空間アーキタイプから内容と読者の行動に合うものを選び、骨格が異なる3案を A / B / C で短く提示してください。各案に、トップで最初に読ませるもの、一覧とモバイルでの並び、Light / Dark の OKLCH の背景色とアクセント色、役割別の和文・欧文書体、質感と構図を結び付ける仕掛け（Signature Move）を1つ、記事0件・写真なしの扉の構図を示します。選ばれた案を実装し、「おまかせ」なら、内容に合う1案とその理由を伝えて着手します。
+回答を受け取ったら、下の空間アーキタイプから内容と読者の行動に合うものを選び、骨格が異なる3案を A / B / C で短く提示してください。各案に、**空間アーキタイプ**の名前、トップで最初に読ませるもの、一覧とモバイルでの並び、Light / Dark の OKLCH の背景色とアクセント色、役割別の和文・欧文書体、質感と構図を結び付ける仕掛け（Signature Move）を1つ、記事0件・写真なしの扉の構図に加えて、**純 CSS のモーションと質感の署名（Pure CSS Motion & Material Signature）**を示します。署名は、次の5つから2〜3個を選んで名前を挙げてください。JavaScript のアニメーションライブラリ（GSAP、Framer Motion など）は使いません。
+
+- `clip-path` の開幕（見出しのマスク開示、1px 罫線の伸長、和紙のフォーカスイン）
+- `:has()` のシブリング・スポットライト（1枚に触れると、ほかのカードが沈む）
+- Scroll-Driven Animations のパララックスや入場（`view()` / `scroll()`）
+- `@property` で動かすエッジ光や光沢
+- Cross-Document View Transitions による、一覧から詳細への画像と見出しのモーフ
+
+選ばれた案を実装し、「おまかせ」なら、内容に合う1案とその理由を伝えて着手します。
 
 #### 6つの空間アーキタイプ
 
@@ -46,8 +54,13 @@
 - 和欧の Web フォントを選び、日本語は `font-feature-settings: 'palt'` と `line-break: strict` で組みます。見出しは `text-wrap: balance`、日本語では対応ブラウザで `word-break: auto-phrase` も使い、1文字だけの行を避けます。`clamp()` で文字と余白を画面幅に合わせます。
 - CSS Subgrid で揃えるのは項目の基準線です。`@container` と `:has()` を使うときは、0・1・2・5件と、それ以上で余りが出る件数、写真あり・なしが混ざる場合の構図を先に決めます。2件なら幅があるときに同じ段に収め、5件なら水平索引、新聞の6列、全幅リード＋2列2段、最後の1点を中央に据える展示などで右下の空きマスを解消します。写真のない項目はテキストの高さで組み、0件ならサイト名・説明・主要な移動先の組版を扉の主役にします。
 - `@view-transition { navigation: auto; }` やスクロール連動の動きは `@media (prefers-reduced-motion: no-preference)` 内で有効にします。Scroll-Driven Animations は、さらに `@supports (animation-timeline: scroll())` や `@supports (animation-timeline: view())` で対応状況を検査します。静止状態で本文と操作が成立するように組みます。
+- **純 CSS の動きは2〜3個の主役に絞る。** 静止した組版と 95/5 の色の規律を先に完成させ、そのうえで主役の動きだけを足します。全部を動かすと安っぽくなります。装飾の動きはすべて `@media (prefers-reduced-motion: no-preference)` と `@supports` の内側に置きます。
+  - スクロール連動の入場には `@supports ((animation-timeline: view()) and (animation-range: entry))`、ページ全体のスクロールには `@supports (animation-timeline: scroll())` を使います。`animation-timeline` と `animation-range` は必ず `animation` ショートハンドの後に書きます。
+  - `@property` はスタイルシートの最上位に置き、使う側を `@supports at-rule(@property)` で囲みます。`:has()` のスポットライトは `.card-grid:has(> .card:is(:hover, :focus-within)) > .card:not(:is(:hover, :focus-within))` のように、キーボードのフォーカスでも効かせます。
+  - 一覧から詳細へは、`@view-transition { navigation: auto; }` と、カードの画像・見出し、詳細の画像・見出しに同じ `view-transition-name` を付けて、画像と見出しを同時にモーフさせます。同じ画面内で名前を重複させません。
+  - `animation-duration: 0.01ms` で動きを擬似的に止めること、弾む・揺れるなど過剰な動きは禁止です。開幕の演出は `both` または `backwards` で、`opacity: 0` のまま取り残さないようにします。
 
-キットが手元にあれば、`samples/<slug>/` にある `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs` を設計の参考や実装の土台にできます。`SORUS_SAMPLE` にスラッグを設定して切り替えます。 [作例ギャラリー](README.md#デザインを選ぶ6つの作例)・[デザインシステム](DESIGN-SYSTEM.md)
+キットが手元にあれば、`samples/<slug>/` にある `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs` を設計の参考や実装の土台にできます。`SORUS_SAMPLE` にスラッグを設定して切り替えます。 [作例ギャラリー](README.md#デザインを選ぶ6つの作例)・[デザインシステム](DESIGN-SYSTEM.md)・[純 CSS の動きと光の手引き](CSS-CRAFT.md)。動きの具体的なレシピ（開幕、スクロール連動、`:has()`、`@property`、View Transitions、目次ハイライト）は `CSS-CRAFT.md` にあります。
 
 ### 公開 JSON の5つの入口
 
@@ -91,6 +104,7 @@
 - [ ] 公開先を使う場合は、ビルド環境の `SORUS_DATA_URL`、公開成果物、画像の配信を確認した。Deploy Hook を使う場合は試験通知と通常の反映時のビルドを確認した。
 - [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して WCAG AA の 4.5:1 以上を満たす。ホバー時も確認した。
 - [ ] 実ブラウザでデスクトップ（1440px）とモバイル（390px）を開き、Light / Dark と動きの軽減を確認した。長い見出しの1文字行、表示のはみ出し、フォーカスの見失いがあれば修正して再確認した。
+- [ ] 動きを確認した。開幕の演出が最後まで完了する。`:has()` のホバーとキーボードフォーカスで、選んだ1件が際立ち、ほかが沈む。スクロールの入場やパララックスが動く。動きを有効にした状態と `prefers-reduced-motion: reduce` の両方で、`opacity: 0` のまま残る要素がなく、本文と操作が読める。
 - [ ] キットを使った場合は、`starter/` の `npm run audit:design`（ルートの `node tools/visual-audit.mjs` と同じ）と、ルートの `.navigator/verify.sh` が通る。
 
 #### 必須の5項目セルフ批評ゲート
