@@ -89,6 +89,38 @@ function isObjectList(value: unknown, check: (entry: JsonObject) => boolean): bo
   return Array.isArray(value) && value.every((entry: unknown) => isObject(entry) && check(entry));
 }
 
+function isMenu(value: unknown): boolean {
+  return isObjectList(value, (entry) => isLink(entry) && hasStrings(entry, 'label') &&
+    optionalStrings(entry, 'lang') && (!('children' in entry) || isMenu(entry.children)));
+}
+
+// getJson checks the schema before passing site.json to this validator.
+function readSiteData(data: JsonObject): SiteData {
+  const { site, languages, menu, footer_menu, front, categories } = data;
+  const valid = {
+    site: isObject(site) && hasStrings(site, 'name', 'description') &&
+      optionalStrings(site, 'base_url', 'copyright') && isLink(site.image),
+    languages: isObjectList(languages, (entry) => isLink(entry) && hasStrings(entry, 'lang', 'name')),
+    menu: isMenu(menu),
+    footer_menu: isMenu(footer_menu),
+    front: isObject(front) &&
+      isObjectList(front.pages, (entry) => hasStrings(entry, 'lang', 'slug')) &&
+      isObjectList(front.sections, (entry) => hasStrings(entry, 'type') &&
+        optionalStrings(entry, 'tag', 'title', 'layout', 'link_url', 'link_label',
+          'secondary_url', 'secondary_label', 'article_tag') &&
+        (!('limit' in entry) || Number.isInteger(entry.limit)) &&
+        (!('pages' in entry) || (Array.isArray(entry.pages) &&
+          entry.pages.every((slug: unknown) => typeof slug === 'string')))),
+    categories: isObjectList(categories, (entry) => isLink(entry) &&
+      hasStrings(entry, 'lang', 'name', 'slug') && optionalStrings(entry, 'description')),
+  };
+  const invalid = Object.entries(valid).filter(([, ok]) => !ok).map(([key]) => key);
+  if (invalid.length > 0) {
+    throw new Error('SORUS /api-data/site.json has missing or invalid fields: ' + invalid.join(', ') + '.');
+  }
+  return data as SiteData;
+}
+
 function hasPreviewBody(data: JsonObject): boolean {
   return hasStrings(data, 'html') &&
     isObject(data.needs) && typeof data.needs.math === 'boolean' &&
@@ -160,7 +192,7 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
   return {
     getDataOrigin: () => dataRoot ? dataRoot.href.slice(0, -1) : '',
     isFixtureMode: () => !dataRoot,
-    getSite: () => getJson<SiteData>('api-data', 'site.json'),
+    getSite: () => getJson<JsonObject>('api-data', 'site.json').then(readSiteData),
     getArticles: () => getJson<List<ArticleItem>>('api-data', 'articles.json'),
     getArticle: async (slug) => getJson<Article>('api-data', 'articles', slugFilename(slug)),
     getPages: () => getJson<List<PageItem>>('api-data', 'pages.json'),

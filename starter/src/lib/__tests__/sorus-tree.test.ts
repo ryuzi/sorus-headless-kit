@@ -6,12 +6,13 @@ import {
   buildCategoryPath,
   buildPagePath,
   buildPageTree,
+  filterArticlesByTag,
   findPageNodeBySlug,
   flattenPageTree,
   getLangPrefix,
   isFrontPage,
 } from '../sorus-tree.ts';
-import type { PageItem } from '../sorus-types.ts';
+import type { ArticleItem, PageItem } from '../sorus-types.ts';
 
 function page(slug: string, fields: Partial<PageItem> = {}): PageItem {
   return {
@@ -19,6 +20,21 @@ function page(slug: string, fields: Partial<PageItem> = {}): PageItem {
     ...fields,
   };
 }
+
+test('filters articles by exact category name or slug and preserves their order', () => {
+  const base = { lang: 'ja', excerpt: '', published_at: '', updated_at: '' };
+  const articles: ArticleItem[] = [
+    { ...base, slug: 'first', title: 'First', category: { name: 'お知らせ', slug: 'news' } },
+    { ...base, slug: 'uncategorized', title: 'Uncategorized' },
+    { ...base, slug: 'other', title: 'Other', category: { name: 'ニュースレター', slug: 'newsletter' } },
+    { ...base, slug: 'last', title: 'Last', category: { name: 'お知らせ', slug: 'news' } },
+  ];
+  for (const tag of [undefined, '', '  ']) assert.equal(filterArticlesByTag(articles, tag), articles);
+  for (const tag of ['news', '  お知らせ  ']) {
+    assert.deepEqual(filterArticlesByTag(articles, tag), [articles[0], articles[3]]);
+  }
+  assert.deepEqual(filterArticlesByTag(articles, 'News'), []);
+});
 
 test('sorts roots and siblings and records the complete ancestry', () => {
   const pages = [

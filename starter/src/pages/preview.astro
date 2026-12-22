@@ -1,9 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DocumentShell from '../layouts/DocumentShell.astro';
 import ContentPage from '../components/ContentPage.astro';
 import { createSorusClient, type PreviewResult } from '../lib/sorus-client.ts';
 import { validatePreviewUrl } from '../lib/sorus-url.ts';
 
+const client = createSorusClient();
+const site = await client.getSite().catch((error) => {
+  if (!import.meta.env.DEV) throw error;
+  console.error(error.message);
+  return undefined;
+});
 let preview: PreviewResult | undefined;
 let message = '下書きプレビューは SORUS デスクトップ版から開けます。';
 if (import.meta.env.DEV) {
@@ -11,7 +18,10 @@ if (import.meta.env.DEV) {
   Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   Astro.response.headers.set('X-Robots-Tag', 'noindex');
   const urls = Astro.url.searchParams.getAll('sorus_preview');
-  if (urls.length > 0) {
+  if (!site) {
+    Astro.response.status = 502;
+    message = '公開サイトの情報（site.json）を取得できないため、プレビューを表示できません。ネットワークと .env の SORUS_DATA_URL を確認してから、再読み込みしてください。';
+  } else if (urls.length > 0) {
     let source: URL | undefined;
     try {
       if (urls.length !== 1) throw new Error();
@@ -22,7 +32,7 @@ if (import.meta.env.DEV) {
     }
     if (source) {
       try {
-        preview = await createSorusClient({ useFixtures: true }).fetchPreview(source.href);
+        preview = await client.fetchPreview(source.href);
       } catch {
         Astro.response.status = 502;
         message = '下書きを取得できませんでした。SORUS から開き直してください。';
@@ -31,10 +41,19 @@ if (import.meta.env.DEV) {
   }
 }
 ---
-{preview ? (
-  <ContentPage content={preview.data} assetOrigin={preview.assetOrigin} draft />
+{!site ? (
+  <DocumentShell lang="ja" title="下書きプレビュー" noindex>
+    <main class="container">
+      <div class="preview-message">
+        <p>{message}</p>
+        <a href="">再読み込み</a>
+      </div>
+    </main>
+  </DocumentShell>
+) : preview ? (
+  <ContentPage content={preview.data} {site} assetOrigin={preview.assetOrigin} draft />
 ) : (
-  <BaseLayout lang="ja" title="下書きプレビュー" noindex>
+  <BaseLayout lang="ja" title="下書きプレビュー" {site} noindex>
     <div class="preview-message">
       <p>{message}</p>
       <a href="/">トップへ</a>

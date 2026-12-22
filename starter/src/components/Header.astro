@@ -3,28 +3,26 @@ import MenuList from './MenuList.astro';
 import { getLangPrefix } from '../lib/sorus-tree.ts';
 import type { SiteData } from '../lib/sorus-types.ts';
 
-interface Props { lang: string; site?: SiteData }
+interface Props { lang: string; site: SiteData }
 const { lang, site } = Astro.props;
 const home = `${getLangPrefix(lang)}/`;
 const isHome = Astro.url.pathname.replace(/\/$/, '') === home.replace(/\/$/, '');
-const siteName = site?.languages.find((language) => language.lang === lang)?.name ?? site?.site.name ?? 'SORUS';
-const menu = site?.menu.filter((item) => !item.lang || item.lang === lang) ?? [];
-const otherLanguages = site?.languages.filter((language) => language.lang !== lang) ?? [];
+const siteName = site.languages.find((language) => language.lang === lang)?.name ?? site.site.name;
+const menu = site.menu.filter((item) => !item.lang || item.lang === lang);
+const otherLanguages = site.languages.filter((language) => language.lang !== lang);
 ---
 <header class="site-header">
   <div class="container header-row">
     <a class="site-brand" href={home} aria-current={isHome ? 'page' : undefined}>{siteName}</a>
-    {site && (
-      <nav aria-label={lang === 'ja' ? 'メインメニュー' : 'Main menu'} class="header-nav">
-        <MenuList items={menu.length ? menu : [
-          { label: lang === 'ja' ? '記事一覧' : 'Articles', path: `${getLangPrefix(lang)}/articles` },
-        ]} dropdowns />
-        {otherLanguages.map(({ lang: otherLang, name }) => (
-          <a class="language-link" href={`${getLangPrefix(otherLang)}/`} lang={otherLang} hreflang={otherLang} aria-label={name}>
-            {otherLang === 'ja' ? '日本語' : otherLang === 'en' ? 'English' : name}
-          </a>
-        ))}
-      </nav>
-    )}
+    <nav aria-label={lang === 'ja' ? 'メインメニュー' : 'Main menu'} class="header-nav">
+      <MenuList items={menu.length ? menu : [
+        { label: lang === 'ja' ? '記事一覧' : 'Articles', path: `${getLangPrefix(lang)}/articles` },
+      ]} dropdowns />
+      {otherLanguages.map(({ lang: otherLang, name }) => (
+        <a class="language-link" href={`${getLangPrefix(otherLang)}/`} lang={otherLang} hreflang={otherLang} aria-label={name}>
+          {otherLang === 'ja' ? '日本語' : otherLang === 'en' ? 'English' : name}
+        </a>
+      ))}
+    </nav>
   </div>
 </header>

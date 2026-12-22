@@ -338,7 +338,7 @@ npm run preview
 | `secondary_label` | `hero` | 2つ目のボタンの文言。省略時は URL |
 | `pages` | `cards` | 固定ページのスラッグ（最大6件）。同じ言語の `pages.json` から探し、無いものは飛ばす |
 | `tag` | `gallery` | 画像タグの指定。公開 JSON に画像のタグはないため、表示側では絞り込まない。キットは記事と固定ページのアイキャッチを表示する |
-| `article_tag` | `article_list` | 記事の絞り込み。カテゴリの名前かスラッグが入る。`category.name` か `category.slug` が一致する記事だけを出す。キットの `starter/` はこの絞り込みが未対応なので、設定されている場合は `starter/src/components/FrontSections.astro` に追加する |
+| `article_tag` | `article_list` | `starter/` は、前後の空白を除いた設定値と `category.name` または `category.slug` が完全に一致する記事だけを表示する。未設定または空なら絞り込まない |
 
 `front.sections` が空なら、記事一覧だけを表示します。`hero` セクションがない場合、トップの見出しは表示し、ボタンは出しません。
 

@@ -2,7 +2,7 @@
 import ArticleCard from './ArticleCard.astro';
 import ContentBody from './ContentBody.astro';
 import { stripLeadingDuplicateHeading } from '../lib/sorus-design.ts';
-import { buildArticlePath, buildPagePath, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
+import { buildArticlePath, buildPagePath, filterArticlesByTag, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
 import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
 import { resolveFeaturedImage } from '../lib/sorus-url.ts';
 
@@ -30,13 +30,16 @@ const titleId = front && frontBodyHtml !== front.html
 const sections: FrontSection[] = site.front.sections.length
   ? site.front.sections
   : [{ type: 'article_list' }];
-const firstArticleList = sections.findIndex((section) => section.type === 'article_list');
+const articlesBySection = sections.map((section) => section.type === 'article_list'
+  ? filterArticlesByTag(articles, section.article_tag).slice(0, section.limit || 6)
+  : undefined);
+// Later lists can repeat cards, so only the first visible list names transitions.
+const firstArticleList = articlesBySection.findIndex((items) => items && items.length > 0);
 const pageBySlug = new Map(pages.map((page) => [page.slug, page]));
 const pageHref = (page: PageItem) => buildPagePath(lang, page.slug, isFrontPage(site, lang, page.slug));
 const externalRel = (url: string) => /^https?:\/\//i.test(url) ? 'noopener noreferrer' : undefined;
 const heroImage = resolveFeaturedImage(front?.image, assetOrigin);
-// The schema exposes published cover images. Gallery assets and article tags
-// aren't separate collections in the headless endpoints.
+// The schema exposes published cover images; gallery assets have no separate endpoint.
 const galleryImages = [...new Map(
   [...articles, ...pages].flatMap(({ image }) => image ? [[image.src, image] as const] : []),
 ).values()].map((image) => resolveFeaturedImage(image, assetOrigin)!);
@@ -90,7 +93,8 @@ const galleryImages = [...new Map(
       </section>
     );
   }
-  if (section.type === 'article_list' && articles.length > 0) {
+  const filteredArticles = articlesBySection[sectionIndex];
+  if (filteredArticles?.length) {
     return (
       <section class="front-section reveal-in">
         <div class="section-heading">
@@ -98,7 +102,7 @@ const galleryImages = [...new Map(
           <a href={articleIndex}>{articlesLabel}</a>
         </div>
         <div class="card-grid">
-          {articles.slice(0, section.limit || 6).map((article, index) => (
+          {filteredArticles.map((article, index) => (
             <ArticleCard item={article} href={buildArticlePath(lang, article.slug)} {assetOrigin} transition={sectionIndex === firstArticleList} {index} />
           ))}
         </div>

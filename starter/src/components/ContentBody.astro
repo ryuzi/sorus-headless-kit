@@ -3,7 +3,7 @@ import { buildArticlePath, buildPagePath, isFrontPage } from '../lib/sorus-tree.
 import { isArticle, type PreviewDocument, type SiteData } from '../lib/sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../lib/sorus-url.ts';
 
-interface Props { content: PreviewDocument; assetOrigin: string; site?: SiteData }
+interface Props { content: PreviewDocument; assetOrigin: string; site: SiteData }
 const { content, assetOrigin, site } = Astro.props;
 const { lang, headings, translations, attachments, needs } = content;
 const article = isArticle(content) ? content : undefined;
@@ -65,9 +65,10 @@ function formatBytes(bytes: number) {
   <nav class="content-section translations" aria-label={japanese ? '翻訳' : 'Translations'}>
     <h2>{japanese ? '翻訳' : 'Translations'}</h2>
     <ul role="list">
-      {translations.map(({ lang: targetLang, slug, title, path }) => {
-        const front = site ? isFrontPage(site, targetLang, slug) : path === buildPagePath(targetLang, slug, true);
-        const href = article ? buildArticlePath(targetLang, slug) : buildPagePath(targetLang, slug, front);
+      {translations.map(({ lang: targetLang, slug, title }) => {
+        const href = article
+          ? buildArticlePath(targetLang, slug)
+          : buildPagePath(targetLang, slug, isFrontPage(site, targetLang, slug));
         return <li><a href={href} lang={targetLang} hreflang={targetLang}>{title}</a></li>;
       })}
     </ul>
