@@ -1,6 +1,8 @@
 # CSS-CRAFT.md — 純 CSS で動きと光をつくる手引き
 
-SORUS ヘッドレス制作キットの6作例で実際に動いている、モダン CSS の動き・光・奥行きの技法集です。この kit の作例は、GSAP、Framer Motion、Tailwind などのライブラリを使わずに作っています（作例の方針で、あなたのサイトを縛るものではありません）。スニペットは `starter/src/styles/motion.css` と `samples/<slug>/style.css` の抜粋または要約です。どれも `@layer design { … }` で包んであり、作例の `style.css` に追記して `node tools/visual-audit.mjs` の監査を通る形です（`@property` の登録は最上位に置きます）。別の作例で使うときは、セレクタの `data-design` の値を置き換えてください。共通の動き（`.reveal-in`、読書進捗、View Transitions）は `starter/src/styles/motion.css` に入っているので、貼り足さなくても動きます。生成 AI へ貼る指示文は [ONE-SHOT.md](ONE-SHOT.md)、配色と組版の方針は [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)、作例の一覧は [README.md](README.md) にあります。
+SORUS ヘッドレス制作キットの7作例で使う、純 CSS の動き・光・奥行きの技法集です。開いたまま静かに動く霞から、表示直後やスクロール、ホバー、ページ遷移で動く演出まで扱います。 [作例ギャラリー](README.md#デザインを選ぶ7つの作例)
+
+コードは共通 CSS と各作例の `style.css` の抜粋・要約です。作例のルールは `@layer design` に置き、共通の動きを上書きするときは `@layer motion`、`@property` の登録はスタイルシートの最上位を使います。別の作例に移すときは、対象の `data-design` と参照するトークンを揃えます。共通の入場（`.reveal-in`）、読書進捗、View Transitions は共通 CSS にあります。 [共通のモーション CSS](starter/src/styles/motion.css)
 
 ## なぜ「動きと光」が感動を決めるのか
 
@@ -19,9 +21,183 @@ SORUS ヘッドレス制作キットの6作例で実際に動いている、モ�
 | イージング | `starter/src/styles/motion.css` の `:root` に `--ease-expo: cubic-bezier(.16, 1, .3, 1)` と `--ease-quint: cubic-bezier(.22, 1, .36, 1)` を定義。作例は主に `--ease-expo` を使う |
 | レイヤー | kit では、動きを `@layer motion`（共通）か各作例の `@layer design` の中に書く。監査がレイヤー外の宣言をエラーにする |
 | メディア条件 | 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側だけで有効にする |
-| 対応検査 | 新しい機能は `@supports` で囲み、非対応では何も起きない（ポリフィル不要）状態にする |
+| 対応検査 | `@supports` など機能に合った条件で囲み、非対応でも読める静止状態を用意する |
 | 動かす属性 | 目安として、合成だけで済む `transform`、`opacity`、`clip-path` を中心にする。`width`・`top` などレイアウトを動かす属性は、かくつきやすい |
 | 長さ | 開幕は 460〜960ms、ホバーは 180〜420ms、スタッガーの遅延は 80〜300ms が目安 |
+
+## 技法 0 — 開いたまま静かに動く常時モーション（アンビエント）
+
+「霞」のトップでは背景の霞と光点、記事一覧では先頭記事の光輪が動きます。ヘッダー下の光線は両方の画面で見られます。静止状態の色と構図を先に作り、下の動きは `prefers-reduced-motion: no-preference` のときだけ有効にします。 [霞の起動手順](samples/kasumi/)・[実装の全体](samples/kasumi/style.css)
+
+### 3層の霞をずらして漂わせる
+
+`body::before` と `body::after` に画面を覆う固定の放射グラデーションを置き、`.hero::before` に扉の範囲で切り抜く3層目を置きます。グラデーションの形を毎回変えず、疑似要素を `translate3d()` と `scale()` で移動・拡大します。周期を素数の 17 秒・23 秒・31 秒にずらし、負の遅延で初回表示からそれぞれ4秒・6秒・8秒進んだ位相にします。
+
+```css
+@property --kasumi-drift {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: .5;
+}
+
+@layer design {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kasumi'] body::before {
+      --kasumi-travel-x: -37vi;
+      --kasumi-travel-y: 16vh;
+      animation: kasumi-drift 17s ease-in-out -4s infinite;
+    }
+
+    [data-design='kasumi'] body::after {
+      --kasumi-travel-x: 32vi;
+      --kasumi-travel-y: -21vh;
+      animation: kasumi-drift 23s ease-in-out -6s infinite;
+    }
+
+    [data-design='kasumi'] .hero::before {
+      --kasumi-travel-x: -42vi;
+      --kasumi-travel-y: -12vh;
+      animation: kasumi-drift 31s ease-in-out -8s infinite;
+    }
+
+    [data-design='kasumi'] :is(body, .hero)::before,
+    [data-design='kasumi'] body::after {
+      will-change: transform;
+      transform: translate3d(
+        calc(var(--kasumi-drift, .5) * var(--kasumi-travel-x)),
+        calc(var(--kasumi-drift, .5) * var(--kasumi-travel-y)), 0
+      ) scale(calc(1 + var(--kasumi-drift, .5) * .14));
+      animation-play-state: var(--kasumi-play-state, paused);
+    }
+
+    @keyframes kasumi-drift {
+      0%, 100% { --kasumi-drift: 0; }
+      50% { --kasumi-drift: 1; }
+    }
+  }
+}
+```
+
+### ヘッダー下に光を通し、先頭記事の縁を照らす
+
+ヘッダーの疑似要素 `.site-header::after` は高さ 1px です。線形グラデーションの光の中心を `--kasumi-beam` で指定し、11秒かけて画面の端から端へ渡します。開始位置と終了位置を線の外側に置くので、繰り返しの境目では光が画面外にあります。
+
+記事一覧の先頭カードでは円錐グラデーションの `--kasumi-angle` を17秒で1周させます。2枚のマスクを `mask-composite: exclude` で重ねて内側を抜き、`padding: 1px` の縁だけに光を残します。グラデーションとマスクが使える環境でだけ光輪を描き、先頭カードの罫線は通常の `border` で用意します。
+
+```css
+@property --kasumi-beam {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 34%;
+}
+
+@property --kasumi-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer design {
+  [data-design='kasumi'] .site-header::after {
+    position: absolute;
+    inset: auto 0 -1px;
+    block-size: 1px;
+    background: linear-gradient(90deg,
+      transparent calc(var(--kasumi-beam, 34%) - 15%),
+      var(--kasumi-ray) var(--kasumi-beam, 34%),
+      transparent calc(var(--kasumi-beam, 34%) + 15%));
+    content: '';
+    pointer-events: none;
+  }
+
+  @supports (background: conic-gradient(from 0deg, transparent, white)) and (mask-composite: exclude) {
+    [data-design='kasumi'] .listing-header + section .card:first-child::after {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: conic-gradient(from var(--kasumi-angle, 0deg) at 50% 50%,
+        transparent 0%, var(--kasumi-rim-cool) 18%, var(--kasumi-ray) 25%, transparent 44%,
+        transparent 56%, var(--kasumi-rim-warm) 75%, transparent 92%);
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kasumi'] .site-header::after {
+      animation: kasumi-beam 11s linear -2.7s infinite;
+      animation-play-state: var(--kasumi-play-state, paused);
+    }
+
+    [data-design='kasumi'] .listing-header + section .card:first-child::after {
+      animation: kasumi-rim 17s linear infinite;
+      animation-play-state: var(--kasumi-play-state, paused);
+    }
+
+    @keyframes kasumi-beam {
+      from { --kasumi-beam: -15%; }
+      to { --kasumi-beam: 115%; }
+    }
+
+    @keyframes kasumi-rim {
+      from { --kasumi-angle: 0deg; }
+      to { --kasumi-angle: 360deg; }
+    }
+  }
+}
+```
+
+### 扉の光点を呼吸させる
+
+見出しの手前に置いた `.hero-copy::before` の光点だけを、`opacity` と `scale()` で7秒ごとに明るく大きくして戻します。文字やリンクの位置は固定します。
+
+```css
+@layer design {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='kasumi'] .hero-copy::before {
+      animation: kasumi-breath 7s ease-in-out -1.5s infinite;
+    }
+
+    @keyframes kasumi-breath {
+      0%, 100% { opacity: .62; transform: scale(.86); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+  }
+}
+```
+
+### `@property` 非対応時は霞・光線・光輪を止める
+
+スタイルシートの最上位で再生状態を登録し、上の3つの演出には `animation-play-state: var(--kasumi-play-state, paused)` を指定します。登録に対応するブラウザは初期値の `running` を、非対応のブラウザは `var()` の代替値 `paused` を使います。光点は型付きのカスタムプロパティを使わず、動きの軽減設定に従います。
+
+```css
+@property --kasumi-play-state {
+  syntax: '*';
+  inherits: false;
+  initial-value: running;
+}
+```
+
+### 共通の入場アニメーションを外す
+
+共通の `.reveal-in` はスクロールで文字を含むセクション全体を動かします。「霞」では背景や輪郭の動きに絞るため、作例側でこの入場を無効にします。レイヤー順では `@layer motion` が `@layer design` より優先されるので、共通の入場を上書きするときは `@layer motion` に書きます。 [共通のモーション CSS](starter/src/styles/motion.css)
+
+```css
+@layer motion {
+  [data-design='kasumi'] .reveal-in { animation: none; }
+}
+```
+
+### 無操作での動きを実ブラウザで確認する
+
+1. 開発者ツールで `prefers-reduced-motion: no-preference` を確認します。コンソールなら `matchMedia('(prefers-reduced-motion: no-preference)').matches` が `true` になります。
+2. トップと記事一覧でマウスやスクロールを操作せず、同じ位置で4秒あけて2枚ずつ撮影します。トップは霞と光点、一覧は光輪、両方で光線の位置を見比べます。見出しや操作の位置と読みやすさも確かめます。
+3. コンソールで `document.getAnimations()` を実行し、`animationName` が `kasumi-` で始まるアニメーションの `playState` と `currentTime` を確認します。`document.getAnimations({ subtree: true })` でも同じ結果になり、`Document` では引数なしでページ全体が対象になります。 [MDN の API リファレンス](https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations)
+4. `reduce` に切り替え、同じ画面を開いて静止した完成形を確認します。記事0件・写真なしの扉は `npm run dev:kasumi -- --fixture minimal-site` で開きます。
+5. Light / Dark とも、スクリーンショットで文字近くの合成後の背景色を採り、開発者ツールで確認した文字色とのコントラストを測ります。動きの複数の時点を見比べ、背景が文字色に最も近づく場面でも通常サイズの文字が 4.5:1 以上になることを確かめます。 [ブラウザでの確認項目](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
 
 ## 技法 1 — 開幕のコレオグラフィ
 
@@ -223,7 +399,7 @@ Scroll-Driven Animations で、読者のスクロール位置に動きを結び�
 
 ### `:has()` のシブリング・スポットライト
 
-カードの1枚にホバーかフォーカスがあるとき、**ほかのカード**を沈めて、選んだ1件に光を当てます。JavaScript は不要で、キーボードの `:focus-within` でも同じ効果になります。6作例すべてが同じ構造を使います。
+カードの1枚にホバーかフォーカスがあるとき、**ほかのカード**を沈めて、選んだ1件に光を当てます。JavaScript は不要で、キーボードの `:focus-within` でも同じ効果になります。下の表にある6作例がこの構造を使います。
 
 ```css
 @layer design {
@@ -408,7 +584,7 @@ Cross-Document View Transitions は、MPA（通常のページ遷移）のまま
 1. **静止した完成形を先に作る。** 動きを全部消した状態で、本文・操作・色・余白を仕上げます。
 2. **主役の仕掛けを選ぶ。** 下の対応表から、骨格に合うものを選びます。目安は2〜3個で、1つの要素には重ねすぎないようにします。
 3. **合成されるプロパティを中心に書く。** `transform`、`opacity`、`clip-path`、`filter` が目安です。大きなぼかしや影の連続的なアニメーションは、小さな面に限ると軽く済みます。
-4. **ガードを付ける。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に置き、新しい機能は `@supports` で囲みます。非対応の環境は、静止した完成形のままになります（kit の作例はさらに `@layer` の内側に置きます）。
+4. **ガードを付ける。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に置きます。`@supports` や `var()` の代替値を機能に合わせて使い、非対応の環境にも静止した完成形を用意します（kit の作例はさらに `@layer` の内側に置きます）。
 5. **開始状態で取り残さない。** `both` または `backwards` の fill-mode を使い、`opacity: 0` で始めるなら、必ず終端で `1` に戻します。キーボードで入るボタンや入力欄は `:focus-within` で保護します。
 6. **実ブラウザで両モードを確認する。** 動きを有効にした状態と `prefers-reduced-motion: reduce` の状態で、開幕の完了、ホバーとフォーカスのスポットライト、スクロールの入場、`opacity: 0` のまま残る要素がないことを見ます。
 
@@ -425,16 +601,17 @@ Cross-Document View Transitions は、MPA（通常のページ遷移）のまま
 
 ### どの作例でどの技法を見られるか
 
-| 技法 | `kenchiku` | `shosai` | `shinbun` | `kuro` | `garou` | `tech-docs` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 開幕（`clip-path`・罫線の伸長・ぼかし） | ✓ | ✓ | ✓ | ✓ | ✓ | 控えめなフェードアップ |
-| 2 スクロールの奥行き（`view()`） | 写真の焦点 | 墨のにじみ | 写真のパン・引用 | 写真の奥行き | 偶奇列の歩行・額装 | コード・表・引用 |
-| 2 スクロールの奥行き（`scroll()`） | 読書進捗（共通） | 読書進捗（共通） | 読書進捗（共通） | ヘッダー凝縮・読書進捗（グラデーション） | 読書進捗（共通） | 読書進捗（共通） |
-| 3 `:has()` スポットライト | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 3 `@property` の光 | — | 墨の濃度 | — | 回転エッジ・環境光 | — | コードの光沢 |
-| 3 レール・下線 | 精密スライド下線 | — | — | — | — | 左レール |
-| 4 画像と見出しのモーフ | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） |
-| 5 スクロール連動目次 | — | — | — | — | — | ✓ |
+| 技法 | `kenchiku` | `shosai` | `shinbun` | `kuro` | `garou` | `tech-docs` | `kasumi` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 0 常時モーション | — | — | — | — | — | — | 霞・光線・光輪・光点 |
+| 1 開幕（`clip-path`・罫線の伸長・ぼかし） | ✓ | ✓ | ✓ | ✓ | ✓ | 控えめなフェードアップ | — |
+| 2 スクロールの奥行き（`view()`） | 写真の焦点 | 墨のにじみ | 写真のパン・引用 | 写真の奥行き | 偶奇列の歩行・額装 | コード・表・引用 | — |
+| 2 スクロールの奥行き（`scroll()`） | 読書進捗（共通） | 読書進捗（共通） | 読書進捗（共通） | ヘッダー凝縮・読書進捗（グラデーション） | 読書進捗（共通） | 読書進捗（共通） | 読書進捗（共通） |
+| 3 `:has()` スポットライト | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| 3 `@property` の光 | — | 墨の濃度 | — | 回転エッジ・環境光 | — | コードの光沢 | 光線・光輪（技法 0） |
+| 3 レール・下線 | 精密スライド下線 | — | — | — | — | 左レール | — |
+| 4 画像と見出しのモーフ | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） | ✓（共通） |
+| 5 スクロール連動目次 | — | — | — | — | — | ✓ | — |
 
 新しい作例を作るときは、主役を絞って選びます（目安は2〜3個）。たとえば `kuro` は回転エッジ・ガラスヘッダー・写真の奥行き、`garou` は歩行パララックス・額装の入場・スポットライトの組み合わせです。
 
@@ -444,4 +621,4 @@ Cross-Document View Transitions は、MPA（通常のページ遷移）のまま
 node tools/visual-audit.mjs
 ```
 
-ルートで実行すると、配色、`@layer`、モーションガード、全12組のビルドを検査します。1作例だけ確認するときは `--sample <slug>`、ビルドを省くときは `--css-only` を付けます。表示の確認は、1440px と 390px、Light と Dark、動きの有効と軽減の両方で行います。
+ルートで実行すると、配色トークン、`@layer`、`@view-transition` と `animation-timeline` のガード、7作例 × 2フィクスチャの全14組のビルドを検査します。1作例だけ確認するときは `--sample <slug>`、ビルドを省くときは `--css-only` を付けます。表示の確認は実ブラウザを使い、1440px と 390px、Light と Dark、動きの有効と軽減の両方で行います。

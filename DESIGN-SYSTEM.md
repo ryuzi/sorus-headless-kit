@@ -4,12 +4,12 @@
 
 `starter/src/lib/` がデータ取得・型・ルーティングを担い、`starter/src/styles/` と `samples/<slug>/style.css` が視覚表現を担います。同じ公開 JSON と HTML 構造から、色、組版、レイアウト、動きを切り替えます。視覚表現はブラウザ標準の CSS で実装します。動き、光、奥行きの具体的なレシピは [CSS-CRAFT.md](CSS-CRAFT.md) にまとめています。書体は各サンプルの `sample.json` にある Google Fonts の URL から読み込みます。 [データ契約と設定](starter/src/lib/)・[共通 CSS](starter/src/styles/)・[サンプルカタログ](samples/)
 
-各 `samples/<slug>/` に次のファイルがあります。
+作例の制作を始めるときは、`samples/<slug>/` に `sample.json`、`style.css`、`README.md` を用意します。`tools/visual-audit.mjs` は登録済み作例の `sample.json` と `style.css` を検査できるので、WebP の撮影前から実行できます。公開ギャラリーに載せるときは、実ブラウザで撮影したトップと記事一覧の WebP を添えます。 [作例の追加手順](README.md#新しい作例を足すとき)
 
 | ファイル | 用途 |
 | :--- | :--- |
 | `sample.json` | `slug`、`name`、`category`、`summary`、`fontsUrl` を定義する作例のメタデータ |
-| `style.css` | `tokens` と `design` のレイヤーに置く配色・書体・組版・レイアウト |
+| `style.css` | `tokens` と `design` のレイヤーに置く配色・書体・組版・レイアウト。`motion` で共通の動きを上書きできる |
 | `README.md` | コンセプト、用途、Signature Move、起動手順 |
 | `preview-front.webp`、`preview-list.webp` | 実ブラウザで撮影したトップと記事一覧。ギャラリーと作例の README に掲載 |
 
@@ -23,9 +23,11 @@
 
 `reset` で初期値を整え、`tokens` に色・書体・寸法を置きます。`base` は文字と本文、`layout` はページ構造、`components` はカードやナビゲーション、`design` はサンプル固有の表現、`motion` は共通の動きを担います。
 
-`SORUS_SAMPLE` で読み込む CSS が決まり、レイアウトは `<html data-design="<slug>">` を出力します。`tokens` と `design` のルールをこの属性でスコープし、共通部品への上書きはレイヤー順で解決します。`SORUS_SAMPLE` が未設定か空なら `kenchiku` を使います。未登録の値はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[サンプル設定](starter/src/lib/sorus-design.ts)・[作例ギャラリーと起動手順](README.md#デザインを選ぶ6つの作例)
+`SORUS_SAMPLE` で読み込む CSS が決まり、レイアウトは `<html data-design="<slug>">` を出力します。`tokens` と `design` のルールをこの属性でスコープします。`SORUS_SAMPLE` が未設定か空なら `kenchiku` を使います。未登録の値はエラーになります。 [ベースレイアウト](starter/src/layouts/BaseLayout.astro)・[サンプル設定](starter/src/lib/sorus-design.ts)・[作例ギャラリーと起動手順](README.md#デザインを選ぶ7つの作例)
 
-## 6つのデザインサンプル
+通常の宣言では、後ろにある `@layer motion` が `@layer design` より優先されます。共通の `.reveal-in` を止めたり動きを差し替えたりするときは、作例側でも `@layer motion` に置き、`data-design` で対象を指定します。「霞」はこの方法でセクション全体の入場を止めています。 [共通モーション](starter/src/styles/motion.css)・[霞の実装](samples/kasumi/style.css)
+
+## 7つのデザインサンプル
 
 作例は出発点です。下の型にない骨格を作ってもかまいません。
 
@@ -39,12 +41,13 @@
 | [`kuro`](samples/kuro/) | Syne、Noto Sans JP | Noto Sans JP | Space Mono | **現代スタジオ・キネティック型**。黒曜石の色とエッジの光。広い一覧の先頭に写真があればカードいっぱいに広げ、5件なら後続は2列2段。対応環境ではスクロールに連動して写真の奥行きと読書進捗を示す。 |
 | [`garou`](samples/garou/) | Instrument Serif、Shippori Mincho | Inter、Noto Sans JP | `ui-monospace` | **白壁画廊・写真集型**。余白のあるマットに写真を額装し、キャプションの前に `No. 01` のような作品番号を置く。広い画面は段違いの2列で、奇数件の最後は中央の展示にする。 |
 | [`tech-docs`](samples/tech-docs/) | Inter、Noto Sans JP | Inter、Noto Sans JP | JetBrains Mono | **技術書・ハンドブック型**。番号・カテゴリ・見出し・日付を横罫で揃える索引。固定ページのツリーと目次は現在地を罫線で示し、コードと引用の囲みを読み分けられるようにする。 |
+| [`kasumi`](samples/kasumi/) | Cormorant Garamond、Shippori Mincho | Plus Jakarta Sans、Noto Sans JP | IBM Plex Mono | **霞**。すりガラスのような扉の背後で光と霞が漂う。広い一覧は先頭記事を全幅にし、縁に光を巡らせ、後続を2列に組む。 |
 
 ### 配色トークン（Light / Dark）
 
 配色の値は、各作例の `style.css` の `@layer tokens` が正本です。Light の値と、`@media (prefers-color-scheme: dark)` の中の Dark の値が並んでいます。
 
-[`kenchiku`](samples/kenchiku/style.css)・[`shosai`](samples/shosai/style.css)・[`shinbun`](samples/shinbun/style.css)・[`kuro`](samples/kuro/style.css)・[`garou`](samples/garou/style.css)・[`tech-docs`](samples/tech-docs/style.css)
+[`kenchiku`](samples/kenchiku/style.css)・[`shosai`](samples/shosai/style.css)・[`shinbun`](samples/shinbun/style.css)・[`kuro`](samples/kuro/style.css)・[`garou`](samples/garou/style.css)・[`tech-docs`](samples/tech-docs/style.css)・[`kasumi`](samples/kasumi/style.css)
 
 共通して使うトークンは、`--canvas`（地）、`--surface`・`--surface-elevated`・`--tint`（面）、`--text`・`--muted`（文字）、`--line`（線）、`--accent`・`--accent-hover`（アクセント）、`--on-accent`（アクセントの上の文字）です。
 
@@ -78,12 +81,12 @@
 
 依存関係をインストールしたら、`starter/` で `npm run audit:design` を実行します。リポジトリのルートでは `node tools/visual-audit.mjs` が同じ監査を実行します。ルートから1作例に絞るには `--sample <slug>`、ビルドを省くには `--css-only` を付けます。 [監査スクリプト](tools/visual-audit.mjs)
 
-- **カタログと静的ビルド。** 登録済みスラッグとディレクトリ、メタデータと Google Fonts の CSS2 URL を確認します。6作例 × `sample-site`・`minimal-site` の全12組を静的ビルドし、新しい `starter/dist/index.html` の生成と `<html>` の `data-design` を確認します。
-- **通常サイズの文字の WCAG AA。** Light / Dark それぞれで `--text`、`--muted`、`--accent` の各前景色を `--canvas` と `--surface` の両方に対して検査します。`--accent` と `--surface` の組み合わせも対象です。ボタン文字の `--on-accent` と `--accent` を含め、7組すべてで 4.5:1 以上が必要です。
+- **カタログと静的ビルド。** 登録済みスラッグとディレクトリ、メタデータと Google Fonts の CSS2 URL を確認します。7作例 × `sample-site`・`minimal-site` の全14組を静的ビルドし、新しい `starter/dist/index.html` の生成と `<html>` の `data-design` を確認します。
+- **通常サイズの文字の WCAG AA。** Light / Dark それぞれで、不透明な単色トークンの組み合わせを検査します。`--text`、`--muted`、`--accent` の各前景色と `--canvas`、`--surface` の6組に、ボタン文字の `--on-accent` と `--accent` を加えた7組で 4.5:1 以上が必要です。
 - **レイヤー。** 作例ごとに `@layer tokens` と `@layer design` のブロック、および Dark の配色上書きを求めます。作例と `starter/src/` の CSS で、スタイルルール、キーフレーム、宣言が個別に `@layer` の中にあることを検査します。
-- **モーション。** `@view-transition` は `@media (prefers-reduced-motion: no-preference)` の内側、`animation-timeline` は同じメディア条件と `@supports (animation-timeline: …)` の両方の内側に置きます。`@property` の登録とその記述子は最上位に置けます。ガイドの考え方は [CSS-CRAFT.md](CSS-CRAFT.md) にあります。
+- **モーション。** `@view-transition` が `@media (prefers-reduced-motion: no-preference)` 内にあり、`animation-timeline` が同じメディア条件と `@supports (animation-timeline: …)` の両方の内側にあることを検査します。`@property` の登録とその記述子は最上位に置けます。
 
-実ブラウザでは各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。下の必須項目を満たし、気になる箇所は幅・配色モードとともに記録して、修正後に同じ条件で確認します。
+半透明の霞を重ねた画面の実効コントラストと、一般の `animation` が動きの軽減設定で止まるかは、実ブラウザで確認します。各サンプルを幅 1440px と 390px、Light と Dark、両方のフィクスチャで開きます。下の必須項目を満たし、気になる箇所は幅・配色モードとともに記録して、修正後に同じ条件で確認します。 [常時モーションの確認手順](CSS-CRAFT.md#無操作での動きを実ブラウザで確認する)
 
 ### 画面の必須項目と注意点
 
@@ -98,5 +101,5 @@
 
 - [ ] トップ、一覧、詳細で見出しに1文字だけの行がなく、長いタイトル、ナビゲーション、目次や添付が画面からはみ出さない。
 - [ ] `sample-site` で記事や画像があるときの視線の流れを確認する。トップの固定ページカード2枚のうち片方が孤立せず、画像なしカードに大きな空枠ができない。
-- [ ] 通常時、ホバー時、キーボード操作時に、本文・ボタンの文字・リンクが背景から十分に離れて見える。写真の上や色を合成した面も 4.5:1 以上を確かめる。
-- [ ] 動きの軽減設定を有効にしても、内容が読めて、操作やフォーカスの移動を追える。
+- [ ] 通常時、ホバー時、キーボード操作時に、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上になる。写真や半透明の霞に重ねた文字は、合成後の背景でコントラストを確かめる。霞が動くときは複数の時点で測る。
+- [ ] `prefers-reduced-motion: reduce` で装飾のアニメーションが止まり、静止した画面で本文を読めて、操作やフォーカスの移動を追える。
