@@ -16,9 +16,20 @@ SORUS で記事・固定ページを公開
 
 ## 3分クイックスタート
 
+### キットを取得する
+
+[Node.js](https://nodejs.org/ja/download) 24 以上（npm は同梱）を入れてから、このリポジトリを取得します。
+
+```sh
+git clone https://github.com/ryuzi/sorus-headless-kit.git
+cd sorus-headless-kit
+```
+
+Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) をダウンロードして展開し、そのフォルダを開きます。
+
 ### サンプルデータで起動する
 
-Node.js 24 以上と npm を用意し、このリポジトリのルートで実行します。
+このリポジトリのルートで実行します。
 
 ```sh
 cd starter
@@ -26,7 +37,9 @@ npm ci
 npm run dev
 ```
 
-ブラウザで [http://localhost:4321/](http://localhost:4321/) を開きます。`SORUS_DATA_URL` が未設定ならサンプルが表示されます。接続先を設定済みの場合は `SORUS_USE_FIXTURES=1` でサンプルに切り替えられます。
+ブラウザで [http://localhost:4321/](http://localhost:4321/) を開きます。開発サーバーは、`SORUS_DATA_URL` が未設定ならサンプルを表示します。接続先を設定済みの場合は `SORUS_USE_FIXTURES=1` でサンプルに切り替えられます。
+
+静的サイトを出力する `npm run build` は、サンプルと自分のサイトのどちらを公開するかの指定が必要です。サンプルを出力するときは `starter/.env` に `SORUS_USE_FIXTURES=1` を書きます。
 
 ### 公開中の SORUS サイトにつなぐ
 
@@ -57,7 +70,7 @@ npm run dev
 
 6作例の動きは、すべて JavaScript なしの純 CSS です。開幕の演出、`:has()` のスポットライト、スクロール連動の奥行き、`@property` の光、ページ遷移の画像モーフを、コピーできるスニペットと「どの作例で見られるか」の対応表で説明しています。 [CSS-CRAFT.md](CSS-CRAFT.md)
 
-作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。Cloudflare Workers Builds や Pages で公開するときは、ホストのビルド時の環境変数にも設定します。`SORUS_SAMPLE` が未設定の場合は互換設定の `SORUS_DESIGN` を読み込みます。旧設定値の `architectural`、`editorial`、`kinetic` は、それぞれ `kenchiku`、`shosai`、`kuro` に対応します。 [デザインシステム](DESIGN-SYSTEM.md)
+作例を継続して使うには、`starter/.env` に `SORUS_SAMPLE=shosai` のように設定します。Cloudflare Workers Builds や Pages で公開するときは、ホストのビルド時の環境変数にも設定します。`SORUS_SAMPLE` が未設定なら `kenchiku` になります。自分の好みに合わせるには、選んだ作例の `samples/<スラッグ>/style.css` を書き換えます。 [デザインシステム](DESIGN-SYSTEM.md)
 
 ## 本番公開
 
@@ -75,9 +88,9 @@ Cloudflare Workers Builds または Pages に Git リポジトリを接続し、
 | Build command | `npm run build` |
 | Build variables（ビルド時の環境変数） | `SORUS_DATA_URL=https://data.example.com`、`SORUS_USE_FIXTURES=0`、`SORUS_SAMPLE=kenchiku`（選んだ作例のスラッグ）、`NODE_VERSION=24` |
 | Pages の Build output directory | `dist` |
-| Workers Builds の Deploy command | `npx wrangler deploy`。Wrangler 設定の `assets.directory` に `./dist` を指定 |
+| Workers Builds の Deploy command | `npx wrangler deploy`（下の `starter/wrangler.jsonc` を使う） |
 
-Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれていないため、リポジトリのルート（Root directory を `starter` にする場合は `starter/wrangler.jsonc`）に次の設定ファイルを追加してコミットします。`name` は Worker 名に、`compatibility_date` は利用する日付に置き換えてください。
+Workers Builds を使う場合は、次の内容で `starter/wrangler.jsonc` を作ってコミットします。`name` は Worker 名に、`compatibility_date` は利用する日付に置き換えてください。
 
 ```jsonc
 {
@@ -126,6 +139,16 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 
 本番サイトの `/preview` には `noindex` 付きの案内が表示されます。下書きの確認には同じ PC の開発サーバーを使います。
 
+## 困ったとき
+
+| 起きること | 次にすること |
+| :--- | :--- |
+| `npm run dev` が `Cannot find module` などで起動しない | `starter/` で `npm ci` を実行してから、もう一度起動します。`node -v` が `v24` 以上かも確かめます |
+| `Unknown SORUS_SAMPLE` と出る | `SORUS_SAMPLE` を `kenchiku`、`shosai`、`shinbun`、`kuro`、`garou`、`tech-docs` のいずれかにします |
+| `npm run build` が取得先の指定がないと言って止まる | `starter/.env` か公開先のビルド時の環境変数に、`SORUS_DATA_URL`（自分のサイト）か `SORUS_USE_FIXTURES=1`（サンプル）を設定します |
+| データの取得が `HTTP 404` などで失敗する | `SORUS_DATA_URL` は `/api-data/` の手前までです。`<URL>/api-data/site.json` をブラウザで開いて確かめます |
+| 画面がサンプルのまま変わらない | `SORUS_USE_FIXTURES=0` にして、開発サーバーを起動し直します |
+
 ## 公開データの契約
 
 静的書き出しとライブ配信は共通の `schema: 1` です。
@@ -160,7 +183,7 @@ Workers Builds を使う場合、`starter/` には `wrangler.jsonc` が含まれ
 | [AGENTS.md](AGENTS.md) | リポジトリで作業する AI 向けのルール |
 | [ONE-SHOT.md](ONE-SHOT.md) | 独自フロントエンドを作るために生成 AI へ貼る指示文 |
 | [CSS-CRAFT.md](CSS-CRAFT.md) | 純 CSS の動き・光・奥行きの手引き。開幕、スクロール連動、`:has()`、`@property`、View Transitions のレシピ |
-| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | サンプルの配色・組版、CSS の設計方針、ブラウザでの確認項目 |
+| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | サンプルの組版、CSS の設計方針、ブラウザでの確認項目 |
 
 ## コマンド
 

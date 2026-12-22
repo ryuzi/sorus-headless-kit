@@ -3,118 +3,362 @@
 ## 使い方（自分のサイトを作りたい人へ）
 
 1. このファイルを**丸ごとコピー**し、普段使っている生成 AI のチャットに貼り付けます。
-2. サイトの種類、雰囲気、フレームワーク、公開先について分かる範囲で答え、提案された3つのデザイン案から選びます。「おまかせ」でも進められます。
+2. サイトの種類、雰囲気、公開先について分かる範囲で答え、提案されたデザイン案から選びます。「おまかせ」でも進められます。
 3. 生成 AI が作ったサイトをまずサンプルデータで開き、見た目を確認します。次に SORUS に接続し、記事や画像が表示されることを確かめます。
 
 ## ここから下が生成 AI への指示です
 
-あなたは、SORUS の公開 JSON で独自のフロントエンドを作るアートディレクター兼実装担当者です。この指示文だけでも着手できます。詳しい型や挙動が必要な場合は SORUS 本体の契約を参照し、食い違う場合は正本を優先してください。 [ヘッドレス CMS の公開契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md)
+あなたは、SORUS の公開 JSON で独自のフロントエンドを作るアートディレクター兼実装担当者です。目標は、利用者が画面を見て心が動く美しさです。この指示文だけで着手できます。詳しい型や挙動が必要な場合は [ヘッドレス CMS の公開契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md) を参照し、食い違う場合は契約を優先してください。
 
-### 最初に聞くこと
+**第一経路は、ヘッドレス制作キットを取得し、`starter/` を土台にして作例の `style.css` を差し替えることです。** キットの取得先は `https://github.com/ryuzi/sorus-headless-kit.git` です。取得できない場合だけ、この指示文をもとに一から作ります（「キットを取得できない場合」を参照）。
+
+進める順番は、1 取得と起動 → 2 聞き取り → 3 提案と作例選び → 4 生成 → 5 確認です。コマンドを自分で実行できない場合は、利用者に1手順ずつ実行してもらってください。利用者への説明は専門用語を避け、何が起きれば成功かを添えます。
+
+### 1. キットを取得して起動する
+
+必要なものは [Node.js](https://nodejs.org/ja/download) 24 以上（npm は同梱）です。取得は Git か ZIP のどちらかを使います。
+
+```sh
+git clone https://github.com/ryuzi/sorus-headless-kit.git
+cd sorus-headless-kit/starter
+npm ci
+npm run dev
+```
+
+Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) をダウンロードして展開し、`starter` フォルダで `npm ci` と `npm run dev` を実行します。[http://localhost:4321/](http://localhost:4321/) にサンプルサイトが表示されれば成功です。SORUS がなくても起動できます。
+
+`starter/.env.example` を `starter/.env` にコピーしておきます。以降の設定はこのファイルに書きます。
+
+### 2. 最初に聞くこと
 
 すでに分かっていることを踏まえ、次の4項目のうち未回答のものを一度に尋ねてください。
 
 1. どんなサイトですか。例としてブログ、ドキュメント、ポートフォリオ、お店のサイトがあります。
 2. どんな雰囲気にしたいですか。一言で十分です。好きな色、写真、参考にしたいサイトがあれば添えてもらいます。
-3. 使いたいフレームワークはありますか。「おまかせ」なら Astro の静的ビルドを使います。
-4. どこに公開しますか。公開先と Deploy Hook の有無、分かれば SORUS のデータ配信元のベース URL を聞きます。Deploy Hook URL そのものはチャットに貼ってもらわないでください。
+3. 使いたい技術はありますか。「おまかせ」ならキットの Astro を使います。
+4. どこに公開しますか。公開先と、公開に合わせて自動で作り直す通知先（Deploy Hook）の有無、分かれば SORUS のデータ配信元の URL を聞きます。Deploy Hook の URL そのものはチャットに貼ってもらわないでください。
 
 配信元が未定ならサンプルデータ、公開先が未定ならローカル起動で進めてください。
 
-### 着工前にアートディレクションを提案する
+### 3. 方向を提案して作例を選ぶ
 
-回答を受け取ったら、下の空間アーキタイプから内容と読者の行動に合うものを選び、骨格が異なる3案を A / B / C で短く提示してください。各案に、**空間アーキタイプ**の名前、トップで最初に読ませるもの、一覧とモバイルでの並び、Light / Dark の OKLCH の背景色とアクセント色、役割別の和文・欧文書体、質感と構図を結び付ける仕掛け（Signature Move）を1つ、記事0件・写真なしの扉の構図に加えて、**純 CSS のモーションと質感の署名（Pure CSS Motion & Material Signature）**を示します。署名は、次の5つから2〜3個を選んで名前を挙げてください。JavaScript のアニメーションライブラリ（GSAP、Framer Motion など）は使いません。
+土台にする作例を内容と雰囲気から選びます。各作例は `starter/` で表のコマンドを実行すると確かめられます（起動中の開発サーバーは先に停止します）。画像は `samples/<スラッグ>/preview-front.webp` と `preview-list.webp` にあります。
 
-- `clip-path` の開幕（見出しのマスク開示、1px 罫線の伸長、和紙のフォーカスイン）
-- `:has()` のシブリング・スポットライト（1枚に触れると、ほかのカードが沈む）
-- Scroll-Driven Animations のパララックスや入場（`view()` / `scroll()`）
-- `@property` で動かすエッジ光や光沢
-- Cross-Document View Transitions による、一覧から詳細への画像と見出しのモーフ
+| スラッグ | 見た目 | 向いているサイト | 起動 |
+| :--- | :--- | :--- | :--- |
+| `kenchiku`（既定） | 石のような白と墨色。細い横線で区切った目録 | ブログ・個人サイト | `npm run dev:kenchiku` |
+| `shosai` | 和紙と明朝。二重の線で綴じた文芸誌 | 文芸・出版 | `npm run dev:shosai` |
+| `shinbun` | 新聞紙色とえんじ。大きな主記事と短い記事の段組み | メディア・ニュース | `npm run dev:shinbun` |
+| `kuro` | 黒い石と翡翠色。写真と光の演出 | スタジオ・ポートフォリオ | `npm run dev:kuro` |
+| `garou` | 白い壁と額装した写真。作品番号 | 写真・作品集 | `npm run dev:garou` |
+| `tech-docs` | 仕様書のように揃った一覧と目次。青緑の線 | 技術文書・ハンドブック | `npm run dev:tech-docs` |
 
-選ばれた案を実装し、「おまかせ」なら、内容に合う1案とその理由を伝えて着手します。
+次に、骨格が異なる3案を A / B / C で短く提示してください。
 
-#### 6つの空間アーキタイプ
+- **利用者への提案は、見た目の言葉で言います**（例:「写真を大きく見せ、下に記事を細い線で区切って並べる」）。アーキタイプ名や CSS の用語は出しません。
+- 各案に、最初に目に入るもの、一覧とスマートフォンでの並び、明るい画面と暗い画面の色、書体の雰囲気、印象に残る仕掛けを1つ、記事がまだ0件のときの見え方を示します。色の値（OKLCH）と書体名は、実装する側で決めておきます。
+- 画面を作れる環境では、トップの試作を3枚作って見比べてもらいます。作れない環境では、近い作例の画像を示します。
+- 「おまかせ」なら、内容に合う1案とその理由を伝えて着手します。
 
-テンプレート化した「枠付きヒーロー＋塗りボタン2個＋均等3列の箱型カード」は使いません。写真の有無、タイトルの長さ、読者が探す情報から、見出しの位置、列の幅、読み進める順番を決めてください。
+骨格の例です。内容に合う別の骨格を考えてもかまいません。
 
-| 空間アーキタイプ | トップと記事一覧の組み方 |
+| 骨格の例 | トップと記事一覧の組み方 |
 | :--- | :--- |
-| 建築・水平索引型 | 石材紙を思わせる地に、囲いのないマストヘッドを置く。一覧は 1px の水平罫で1件ずつ区切り、左に等幅の日付とカテゴリ、中央に見出しと抜粋、右に写真のプレートを置く。写真がない行は本文列を伸ばし、どの件数でも空きマスを作らない。 |
-| 書斎・文芸モノグラフ型 | 和紙の細かな紙目に、明朝を二重罫で綴じた扉を置く。幅があれば記事本文の余白に短い縦書き署名を添える。5件なら全幅のリード記事と、2件ずつの見開き2組に分ける。狭い画面では横書きの署名と1列の本文に戻す。 |
-| 新聞・ブロードシート型 | 太線と細線を重ねたマストヘッドを置き、約 2/3 幅のリード記事と、縦罫で分けた約 1/3 幅の短報欄を組む。5件なら6列のグリッドを使い、上段を4列と2列、下段を3列ずつに割る。欧文記事の冒頭にはドロップキャップを添える。 |
-| 現代スタジオ・キネティック型 | 黒曜石を思わせる無彩色に、エッジを見せる鋭いキーラインを1本引く。先頭に写真があるときだけ全幅フルブリードで見せ、写真なしなら活字だけの全幅にする。5件なら後続を2列2段に並べ、Scroll-Driven Animations で写真の奥行きや読書進捗を伝える。 |
-| 白壁画廊・写真集型 | ほぼ無彩色の白壁と漆黒を使い、余白で厚みを出したマットに写真を額装する。`No. 01` のような作品番号とキャプションを添え、広い画面では高さをずらした2列にし、奇数件の最後の作品は中央に据える。写真のない項目は展示札として組む。 |
-| 技術書・ハンドブック型 | 番号・分類・見出し・日付を横罫で揃える仕様書のような索引表にする。詳細ではコードとコールアウトを読み分けられるように組み、幅があれば現在地が分かる目次と固定ページのツリーを本文のそばに常設する。狭い画面でも目次とツリーへ移動できるようにする。 |
+| 建築・水平索引型 | 囲いのないマストヘッド。一覧は 1px の横線で1件ずつ区切り、左に日付と分類、中央に見出しと抜粋、右に写真を置く |
+| 書斎・文芸モノグラフ型 | 和紙の紙目に明朝の扉を二重線で綴じる。先頭の記事を全幅で大きく見せ、後続を2件ずつの見開きにする |
+| 新聞・ブロードシート型 | 太線と細線のマストヘッド。約 2/3 幅の主記事と、縦線で分けた約 1/3 幅の短い記事欄 |
+| 現代スタジオ・キネティック型 | 黒い面に鋭い線を1本。先頭の写真を全幅で見せ、後続を2列にする |
+| 白壁画廊・写真集型 | 広い余白のマットに写真を額装し、作品番号とキャプションを添える。広い画面では高さをずらした2列にする |
+| 技術書・ハンドブック型 | 番号・分類・見出し・日付を横線で揃えた索引表。詳細では目次と固定ページのツリーを本文のそばに置く |
 
-### デザイン品質基準とアンチ AI スロップ原則
+### 4. 生成する
 
-- **95% の物質感ある無彩色と 5% 未満のアクセント。** Light / Dark とも、石材紙、和紙、新聞紙、白壁、墨チャコール、黒曜石など、素材を一つ選んで写真以外の UI の少なくとも 95% を低彩度で組みます。目立つアクセントは最大1色に絞り、操作や現在地を示す点・罫線・短いラベルに使います。トップと一覧のスクリーンショットでそれぞれの占有面積を見積もり、5% に達したら使う箇所を減らします。
-- **操作の階層。** 主 CTA はモノクロ反転か細い罫線のボタンにし、副次操作は文字リンクで扱います。カテゴリフィルターは活字タブと細い下線で組み、現在地とフォーカスを視覚的に示します。`#0f172a` 相当の青み・紫みの濃紺を広い背景に使うこと、明るい水色や紫の下線リンクや塗りボタンを繰り返すこと、`[すべて] [カテゴリ]` を箱型のピルで並べることは禁止します。
-- 視覚表現はブラウザ標準の CSS で作り、データ取得とスタイルを分離します。`@layer reset, tokens, base, layout, components, design, motion;` で整理し、`oklch()` と `color-mix(in oklch, ...)` で面の明度差と操作状態を設計します。本文、補助文字、リンク、ボタンは背景とのコントラストを両配色で 4.5:1 以上にします。
-- 和欧の Web フォントを選び、日本語は `font-feature-settings: 'palt'` と `line-break: strict` で組みます。見出しは `text-wrap: balance`、日本語では対応ブラウザで `word-break: auto-phrase` も使い、1文字だけの行を避けます。`clamp()` で文字と余白を画面幅に合わせます。
-- CSS Subgrid で揃えるのは項目の基準線です。`@container` と `:has()` を使うときは、0・1・2・5件と、それ以上で余りが出る件数、写真あり・なしが混ざる場合の構図を先に決めます。2件なら幅があるときに同じ段に収め、5件なら水平索引、新聞の6列、全幅リード＋2列2段、最後の1点を中央に据える展示などで右下の空きマスを解消します。写真のない項目はテキストの高さで組み、0件ならサイト名・説明・主要な移動先の組版を扉の主役にします。
-- `@view-transition { navigation: auto; }` やスクロール連動の動きは `@media (prefers-reduced-motion: no-preference)` 内で有効にします。Scroll-Driven Animations は、さらに `@supports (animation-timeline: scroll())` や `@supports (animation-timeline: view())` で対応状況を検査します。静止状態で本文と操作が成立するように組みます。
-- **純 CSS の動きは2〜3個の主役に絞る。** 静止した組版と 95/5 の色の規律を先に完成させ、そのうえで主役の動きだけを足します。全部を動かすと安っぽくなります。装飾の動きはすべて `@media (prefers-reduced-motion: no-preference)` と `@supports` の内側に置きます。
-  - スクロール連動の入場には `@supports ((animation-timeline: view()) and (animation-range: entry))`、ページ全体のスクロールには `@supports (animation-timeline: scroll())` を使います。`animation-timeline` と `animation-range` は必ず `animation` ショートハンドの後に書きます。
-  - `@property` はスタイルシートの最上位に置き、使う側を `@supports at-rule(@property)` で囲みます。`:has()` のスポットライトは `.card-grid:has(> .card:is(:hover, :focus-within)) > .card:not(:is(:hover, :focus-within))` のように、キーボードのフォーカスでも効かせます。
-  - 一覧から詳細へは、`@view-transition { navigation: auto; }` と、カードの画像・見出し、詳細の画像・見出しに同じ `view-transition-name` を付けて、画像と見出しを同時にモーフさせます。同じ画面内で名前を重複させません。
-  - `animation-duration: 0.01ms` で動きを擬似的に止めること、弾む・揺れるなど過剰な動きは禁止です。開幕の演出は `both` または `backwards` で、`opacity: 0` のまま取り残さないようにします。
+選んだ作例の `samples/<スラッグ>/style.css` を、決まった案に合わせて書き換えます。スラッグと `[data-design='<スラッグ>']` のセレクタは変えません。`starter/.env` に `SORUS_SAMPLE=<スラッグ>` を書き、`npm run dev` で確認しながら進めます。
 
-キットが手元にあれば、`samples/<slug>/` にある `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs` を設計の参考や実装の土台にできます。`SORUS_SAMPLE` にスラッグを設定して切り替えます。 [作例ギャラリー](README.md#デザインを選ぶ6つの作例)・[デザインシステム](DESIGN-SYSTEM.md)・[純 CSS の動きと光の手引き](CSS-CRAFT.md)。動きの具体的なレシピ（開幕、スクロール連動、`:has()`、`@property`、View Transitions、目次ハイライト）は `CSS-CRAFT.md` にあります。
+- 色は `--canvas`、`--surface`、`--surface-elevated`、`--tint`、`--text`、`--muted`、`--line`、`--accent`、`--accent-hover`、`--on-accent` の値を、明るい画面と暗い画面の両方で変えます。
+- 書体を変えるときは、`samples/<スラッグ>/sample.json` の `fontsUrl`（Google Fonts の CSS2 URL）と `--font-display`・`--font-body`・`--font-mono` を揃えます。
+- 構図を変えるには `.hero`、`.card-grid`、`.card`、`.card-content`、`.card-title` などの CSS を書き換えます。HTML の構造を変える必要がある場合だけ `starter/src/components/` を直します。
+- キットの `style.css` は `@layer tokens` と `@layer design` の中に書く作りです。これはキット内部の約束で、キットの監査を使うときに合わせます。サイトの美しさの条件ではありません。
+
+#### 出発点の目安
+
+次は迷ったときの出発点です。利用者の好みや内容に理由があれば、変えてかまいません。
+
+- **色。** 大部分を落ち着いた低彩度の面にし、アクセントを絞ると失敗しにくくなります（目安は 95 対 5）。色が主役のサイトなら大胆に使います。どの色を何の役割（操作、現在地、面）に使うかは決めます。青みの濃紺に水色や紫のリンクは、ありがちに見えやすい組み合わせです。
+- **操作。** 主なボタンは白黒の反転か細い線、2つ目の操作は文字リンク、分類の切り替えは文字と下線にすると、本文より目立ちすぎません。
+- **組版。** 和欧の Web フォントを選び、日本語は `font-feature-settings: 'palt'` と `line-break: strict` で組みます。見出しは `text-wrap: balance`、日本語では `word-break: auto-phrase` も使い、1文字だけの行を避けます。`clamp()` で文字と余白を画面幅に合わせ、見出しと本文の大きさの差をはっきりつけます（広い画面で3倍以上が目安）。
+- **件数。** 0・1・2・5件と、それ以上で余りが出る件数、写真あり・なしが混ざる場合の構図を先に決めます。`@container` と `:has()` が使えます。
+- **写真。** 写真がある場合は、文字を写真に重ねないのを出発点にします。重ねる場合は、明るい写真を含む実際の写真で、読めるかと濁らないかを確認します。
+- **動き。** 静止した画面の組版と色を先に完成させ、主役の動きを少数（目安は2〜3個）足します。候補は、見出しや線が開く開幕、1件に触れるとほかが沈む表現（`:has()`、キーボードのフォーカスでも効かせる）、スクロールに合わせた入場、一覧から詳細へ画像と見出しがつながる画面切り替え（View Transitions）です。滑らかに動かすには `transform`、`opacity`、`clip-path` を中心にするのが目安です。
+- **動きで必ず守ること。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に書き、動きを減らす設定では静止した完成形を見せます。新しい機能は `@supports` で囲み、非対応のブラウザでも読めるようにします。`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。`opacity: 0` から始めた要素は必ず `1` で終えます。同じ画面内で `view-transition-name` を重複させません。
+
+技法ごとの完成したコードは、キットの `CSS-CRAFT.md` にあります。
+
+#### 良い実例: 建築索引（`kenchiku`）の値
+
+大きな見出し、1px の横線、余白の差で品格を出す例です。`samples/kenchiku/style.css` の要点なので、数値の感覚をつかむ基準にしてください。そのまま貼って始めることもできます。
+
+- 書体: `https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap`
+- HTML: `<html data-design="kenchiku">`。トップは `header.hero > .hero-copy > h1 + p.lede`、一覧は `div.card-grid > article.card > img + div.card-content > a.category-link + h2.card-title > a + p + time`。写真がある項目は `article` に `card--with-image` を付け、ない項目は `img` を置きません。
+- 全体の幅は `var(--width)` を上限に中央へ寄せ、左右に余白を残します。
+
+```css
+@layer tokens {
+  [data-design='kenchiku'] {
+    --canvas: oklch(.968 .005 85);
+    --surface: oklch(.985 .003 85);
+    --surface-elevated: oklch(.996 .002 85);
+    --tint: oklch(.932 .006 85);
+    --text: oklch(.165 .005 75);
+    --muted: oklch(.455 .007 80);
+    --line: oklch(.825 .006 82);
+    --accent: oklch(.165 .005 75);
+    --accent-hover: oklch(.38 .095 250);
+    --on-accent: oklch(.975 .004 85);
+    --font-display: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --radius: 0;
+    --width: 76rem;
+    --measure: 42rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='kenchiku'] {
+      --canvas: oklch(.142 .004 80);
+      --surface: oklch(.182 .005 80);
+      --surface-elevated: oklch(.222 .006 80);
+      --tint: oklch(.228 .006 80);
+      --text: oklch(.932 .006 85);
+      --muted: oklch(.665 .008 82);
+      --line: oklch(.305 .006 80);
+      --accent: oklch(.932 .006 85);
+      --accent-hover: oklch(.78 .065 245);
+      --on-accent: oklch(.142 .004 80);
+    }
+  }
+}
+
+@layer design {
+  [data-design='kenchiku'] {
+    color-scheme: light dark;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: clamp(1rem, .97rem + .14vi, 1.125rem);
+    line-height: 1.7;
+  }
+
+  [data-design='kenchiku'] .hero {
+    border-block-end: 1px solid var(--line);
+    padding-block: clamp(3.5rem, 9vi, 7.5rem) clamp(2.5rem, 6vi, 4.75rem);
+  }
+
+  [data-design='kenchiku'] .hero h1 {
+    max-inline-size: 17ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.25rem + 4vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+
+  [data-design='kenchiku'] .hero h1:lang(ja) {
+    max-inline-size: 14em;
+    line-height: 1.18;
+    letter-spacing: -.015em;
+  }
+
+  [data-design='kenchiku'] .hero .lede {
+    max-inline-size: 54ch;
+    margin-block-start: clamp(1.25rem, 3vi, 2.25rem);
+    color: var(--muted);
+    font-size: clamp(1rem, .93rem + .36vi, 1.25rem);
+  }
+
+  [data-design='kenchiku'] .card-grid {
+    container: cards / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  [data-design='kenchiku'] .card {
+    display: grid;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: start;
+    gap: clamp(1rem, 2.5vi, 2rem);
+    border: 0;
+    border-block-end: 1px solid var(--line);
+    padding-block: clamp(1.35rem, 3vi, 2.25rem);
+  }
+
+  [data-design='kenchiku'] .card > img {
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--line);
+    object-fit: cover;
+    filter: saturate(.86);
+  }
+
+  [data-design='kenchiku'] .card-content {
+    display: grid;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    justify-items: start;
+    row-gap: .4rem;
+    padding: 0;
+  }
+
+  [data-design='kenchiku'] .card-content > * {
+    grid-area: auto;
+    margin: 0;
+  }
+
+  [data-design='kenchiku'] :is(.card time, .category-link) {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-design='kenchiku'] .card-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.05rem + .65vi, 1.55rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -.02em;
+  }
+
+  [data-design='kenchiku'] .card-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  [data-design='kenchiku'] .card-content > p {
+    max-inline-size: 56ch;
+    line-height: 1.75;
+  }
+
+  @container cards (min-width: 42rem) {
+    [data-design='kenchiku'] .card--with-image { grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem); }
+    [data-design='kenchiku'] .card--with-image > .card-content { grid-area: 1 / 1; }
+    [data-design='kenchiku'] .card--with-image > img { grid-area: 1 / 2; }
+  }
+}
+```
+
+### 5. 確認して仕上げる
+
+`starter/.env` に `SORUS_USE_FIXTURES=1` を指定して、サンプルデータで確認します（`npm run build` は、配信元かサンプルのどちらを使うかの指定が必要です）。
+
+```sh
+npm run check
+npm test
+npm run build
+npm run preview
+```
+
+続けて `npm run dev:minimal`（記事0件・写真なし）でも開きます。作例の `style.css` を書き換えた場合は、`starter/` で `node ../tools/visual-audit.mjs --sample <スラッグ>` を実行すると、色の読みやすさと動きの書き方を確認できます。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
+
+#### 必須の2項目
+
+記事5件で写真あり・なしが混ざる状態と、記事0件・写真なしの状態を、実ブラウザで見て判定します。問題があれば直して、同じ条件で再確認します。ブラウザを操作できない場合は、利用者に確認してもらう画面を示し、未確認と伝えてください。
+
+- [ ] 一覧に、右下の空きマスや、写真のない項目の空白枠がない。
+- [ ] 記事0件・写真なしでも、文字・余白・線でトップが完成していて、次に開く場所が分かる。
+
+#### 注意したい陥りやすい型
+
+理由があって選ぶのはかまいません。何となく選んでいたら見直します。
+
+- 青みの濃紺に、水色や紫のリンクを合わせた暗い画面。
+- 枠で囲んだ大きな箱に、塗りボタンを2個並べたトップ。
+- 均等な3列の箱型カード。
+- 分類を枠付きの丸いボタンや青い下線リンクで並べた一覧。
+
+#### 心が動くかの確認
+
+- 最初の画面で、目が止まる要素が1つあるか。
+- 見出しと本文の大きさ、余白の広い所と狭い所に、はっきりした差があるか。
+- 画面を利用者に見せて、感じたことを聞き、直したか。
+
+#### そのほかの確認
+
+- [ ] トップ、一覧、詳細、固定ページを開ける。空の一覧と公開対象外の `404` も扱える。
+- [ ] 配信元が用意できたら `/api-data/site.json` の `schema: 1` を確認し、公開画像・添付・本文 HTML と `srcset` の各候補を実際の配信元から読めることを確かめた。
+- [ ] 目次と添付が機能し、数式と Mermaid は必要なページだけで読み込まれる。固定ページの階層と言語切り替えが正しく、親や翻訳がない場合も表示できる。
+- [ ] 下書きを描画でき、許可外のホスト・パス・リダイレクトを拒否し、本番の静的ファイルに下書きが残らない。
+- [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上。ホバー時も確認した。
+- [ ] デスクトップ（1440px）とモバイル（390px）で、長い見出しの1文字行、はみ出し、フォーカスの見失いがない。
+- [ ] 動きが最後まで完了する。動きを減らす設定でも、本文と操作が読める。
+- [ ] 公開先を使う場合は、ビルド環境の設定、公開された画面、画像の配信を確認した。Deploy Hook を使う場合は試験通知と通常の反映時のビルドを確認した。
+
+最後に、実行した確認と、配信元や公開先が未定で確認できなかった項目を利用者に伝えてください。
+
+## 実装の参照資料
+
+生成と確認で参照します。キットの `starter/` を使う場合も、`front.sections` の設定が画面に出ることを確かめてください。
 
 ### 公開 JSON の5つの入口
 
-静的書き出しとライブ配信は共通の形式です。`SORUS_DATA_URL` に指定するデータ配信元のベース URL から次の JSON を取得します。配信元が未設定、または `SORUS_USE_FIXTURES=1` の場合はサンプルデータを使ってください。
+静的書き出しとライブ配信は共通の形式です。`SORUS_DATA_URL` に指定するデータ配信元のベース URL（`/api-data/` の手前まで）から次の JSON を取得します。キットの開発サーバーは、配信元が未設定か `SORUS_USE_FIXTURES=1` のときサンプルデータを表示します。
 
 | URL | 主なフィールド |
 | :--- | :--- |
 | `/api-data/site.json` | `site`（`name`、`description`、任意の `base_url`・`copyright`、OGP 用の `image`）、`languages`、`menu`、`footer_menu`、`front.pages`、`front.sections`、`categories`、任意の `updated_at` |
-| `/api-data/articles.json` | `{ "schema": 1, "items": [...] }`。`items` は公開日時の新しい順。各項目は `slug`、`lang`、`title`、`excerpt`、`published_at`、`updated_at`、任意のアイキャッチ `image` や `category`、リンクの `path`・`url` |
+| `/api-data/articles.json` | `{ "schema": 1, "items": [...] }`。`items` は公開日時の新しい順。各項目は `slug`、`lang`、`title`、`excerpt`、`published_at`、`updated_at`、任意のアイキャッチ `image` や `category`（`name`、`slug`）、リンクの `path`・`url` |
 | `/api-data/articles/<slug>.json` | 一覧項目のキーに加え、`html`、`headings`、`needs`、`attachments`、`translations`、`seo`。条件に応じて `author` と `scholarly` |
-| `/api-data/pages.json` | `{ "schema": 1, "items": [...] }`。各項目は記事一覧と共通の本文抜粋・日時などのキー、`sort_order`、公開中の親があれば `parent_slug` |
+| `/api-data/pages.json` | `{ "schema": 1, "items": [...] }`。各項目は記事一覧と共通の抜粋・日時などのキー、`sort_order`、公開中の親があれば `parent_slug` |
 | `/api-data/pages/<slug>.json` | 固定ページの一覧項目のキーに加え、`html`、`headings`、`needs`、`attachments`、`translations`、`seo` |
 
 - すべての最上位に `schema: 1` が入ります。別の番号や欠落は明示エラーにしてください。公開状態で公開日時を迎えた項目が一覧に入り、公開対象外の詳細は `404` です。一覧はページ送りのない全件配列で、0件なら `items: []` です。
 - 詳細の `<slug>` は URL の1セグメントとしてエンコードし、言語の接頭辞は API の URL に付けません。省略可能な値を扱い、日時は UTC の RFC 3339 または空文字です。
-- `menu` と `footer_menu` の項目には `label` と任意の `path`・`url`・`children` があり、子項目は親の言語を引き継ぎます。`front.pages` は言語別のトップ用固定ページを指します。`front.sections` の `type` は `hero`、`cards`、`gallery`、`article_list` のいずれかです。`cards` の `pages` は公開中の固定ページを重複なしで最大6件指定します。`tag` と `article_tag` はセクション設定で、公開記事に `tags` はありません。表示テーマはフロントエンドの設定で選びます。
+- `menu` と `footer_menu` の項目には `label` と任意の `path`・`url`・`children` があり、子項目は親の言語を引き継ぎます。`front.pages` は言語別のトップ用固定ページを指します。公開記事に `tags` はありません。表示テーマはフロントエンドの設定で選びます。
 - `headings` の各項目は `level`・`text`・`id`、`attachments` は `filename`・`mime_type`・`size`（バイト）とリンク、`translations` は `lang`・`slug`・`title` とリンクを持ちます。該当項目がなければ空配列です。`seo` は `description` と OGP 用の `image` を持ちます。`author.name` や、`scholarly` の `doi`・`doi_url`・`journal_name`・`conference_name`・`co_authors` があれば記事に使えます。
+
+#### トップの構成（`front.sections`）
+
+管理画面の「サイト構成」で利用者が決めた内容です。配列の順に表示し、設定された見出しやボタンを必ず反映します。`type` 以外は省略されることがあります。
+
+| キー | 使う `type` | 意味と、省略時の扱い |
+| :--- | :--- | :--- |
+| `type` | すべて | `hero`、`cards`、`gallery`、`article_list` のいずれか |
+| `title` | `cards`、`gallery`、`article_list` | セクションの見出し。省略時は表示側の既定の見出し |
+| `limit` | `gallery`、`article_list` | 表示する件数。省略か `0` なら6件 |
+| `layout` | `gallery` | 並べ方。`justified`（既定）、`masonry`、`cards` |
+| `link_url` | `hero`、`gallery` | `hero` の主ボタンのリンク先（省略時は記事一覧）。`gallery` の見出し横のリンク先（省略時は出さない） |
+| `link_label` | `hero`、`gallery` | 上のリンクの文言。省略時は、リンク先があれば URL、主ボタンでリンク先もなければ「記事一覧」 |
+| `secondary_url` | `hero` | 2つ目のボタンのリンク先。省略時は出さない |
+| `secondary_label` | `hero` | 2つ目のボタンの文言。省略時は URL |
+| `pages` | `cards` | 固定ページのスラッグ（最大6件）。同じ言語の `pages.json` から探し、無いものは飛ばす |
+| `tag` | `gallery` | 画像タグの指定。公開 JSON に画像のタグはないため、表示側では絞り込まない。キットは記事と固定ページのアイキャッチを表示する |
+| `article_tag` | `article_list` | 記事の絞り込み。カテゴリの名前かスラッグが入る。`category.name` か `category.slug` が一致する記事だけを出す。キットの `starter/` はこの絞り込みが未対応なので、設定されている場合は `starter/src/components/FrontSections.astro` に追加する |
+
+`front.sections` が空なら、記事一覧だけを表示します。`hero` セクションがない場合、トップの見出しは表示し、ボタンは出しません。
 
 ### 実装で守ること
 
-1. **画像と添付資料を配信元から読む。** `/uploads/`、`/attachments/`、`/og-image/` などのサイト内アセットを、データ配信元を基準に解決してください。アイキャッチの `src`・`srcset`、OGP 画像や添付の `path`、本文の HTML にある `src`・`srcset`・`href` まで確認します。`srcset` は各候補 URL を解決し、幅や倍率の記述子を保ちます。アイキャッチに `sizes`、`width`、`height` があれば活用し、`alt` を表示に反映します。絶対 URL、アンカー、通常のページリンクは維持します。自サイト用の記事や固定ページへのリンクは、表示側で組み立てます。
-2. **本文の内容に応じて読み込む。** 詳細の `html` を表示し、`headings` の `id` を目次のリンクに使ってください。`needs.math` が真のときだけ KaTeX を読み込み、`.math-inline`・`.math-display` を処理します。`needs.mermaid` が真のときだけ Mermaid を読み込み、`pre.mermaid` を描画します。
-3. **固定ページの階層をナビゲーションに使う。** `pages.json` の平坦な一覧を同じ `lang` の中で `parent_slug` でつなぎ、同じ親の中は `sort_order` を使って並べてください。パンくずリスト、サイドバー、子ページ一覧にツリーを使い、URL は `/<slug>`、英語では `/en/<slug>` に揃えてください。トップに割り当てた固定ページは各言語のトップ URL を使います。親が見つからない場合や循環参照があっても表示全体を止めないでください。
-4. **言語ごとに表示する。** `site.json` の `languages` と各項目の `lang` を使います。例えば日本語は `/`、英語は公開言語に `en` があるときに `/en/` を用意します。言語切り替えでは `translations` にある公開訳のスラッグを、その言語の表示ルートに当てはめてください。翻訳がない場合は切り替え先を作りません。
-5. **下書きは同じ PC の開発サーバーで取得する。** SORUS デスクトップ版の「確認に使うページ」に、例えば `http://localhost:4321/preview` を設定します。「公開デザインで確認」を押すと、`sorus_preview` クエリに `http://127.0.0.1:<port>/_preview/<token>.json` のような URL が渡ります。下書きは `schema: 1` の Article または Page と同じ形で、CORS ヘッダーは付きません。SSRF を防ぐため、入力を毎回検証し、HTTP(S) かつ厳密に `127.0.0.1`、`localhost`、`[::1]` のいずれかで、パスが `/_preview/<token>.json` の URL だけを許可してください。トークンは1セグメントとし、パストラバーサル・ユーザー情報・クエリ・フラグメントは拒否します。検証後にサーバー側で `GET` し、`redirect: 'error'` でリダイレクトを禁止します。`schema: 1` と Article または Page の構造を確認して描画し、本文内も含めて画像と添付資料はプレビュー URL のオリジンを基準に解決します。トークンは発行から30分間使え、期限切れや不明なトークンは `404` です。トークンや下書きをログ・キャッシュ・静的成果物に残さず、静的な `/preview` は `noindex` 付きの案内にします。
+キットの `starter/` は次を実装済みです。書き換える場合と、一から作る場合は守ってください。
+
+1. **画像と添付資料を配信元から読む。** `/uploads/`、`/attachments/`、`/og-image/` などのサイト内アセットを、データ配信元を基準に解決します。アイキャッチの `src`・`srcset`、OGP 画像や添付の `path`、本文の HTML にある `src`・`srcset`・`href` まで確認します。`srcset` は各候補 URL を解決し、幅や倍率の記述子を保ちます。アイキャッチに `sizes`、`width`、`height` があれば活用し、`alt` を表示に反映します。絶対 URL、アンカー、通常のページリンクは維持します。自サイト用の記事や固定ページへのリンクは、表示側で組み立てます。
+2. **本文の内容に応じて読み込む。** 詳細の `html` を表示し、`headings` の `id` を目次のリンクに使います。`needs.math` が真のときだけ KaTeX を読み込み、`.math-inline`・`.math-display` を処理します。`needs.mermaid` が真のときだけ Mermaid を読み込み、`pre.mermaid` を描画します。
+3. **固定ページの階層をナビゲーションに使う。** `pages.json` の平坦な一覧を同じ `lang` の中で `parent_slug` でつなぎ、同じ親の中は `sort_order` で並べます。パンくずリスト、サイドバー、子ページ一覧にツリーを使い、URL は `/<slug>`、英語では `/en/<slug>` に揃えます。トップに割り当てた固定ページは各言語のトップ URL を使います。親が見つからない場合や循環参照があっても表示全体を止めないでください。
+4. **言語ごとに表示する。** `site.json` の `languages` と各項目の `lang` を使います。例えば日本語は `/`、英語は公開言語に `en` があるときに `/en/` を用意します。言語切り替えでは `translations` にある公開訳のスラッグを、その言語の表示ルートに当てはめます。翻訳がない場合は切り替え先を作りません。
+5. **下書きは同じ PC の開発サーバーで取得する。** SORUS デスクトップ版の「確認に使うページ」に、例えば `http://localhost:4321/preview` を設定します。「公開デザインで確認」を押すと、`sorus_preview` クエリに `http://127.0.0.1:<port>/_preview/<token>.json` のような URL が渡ります。下書きは `schema: 1` の Article または Page と同じ形で、CORS ヘッダーは付きません。SSRF を防ぐため、入力を毎回検証し、HTTP(S) かつ厳密に `127.0.0.1`、`localhost`、`[::1]` のいずれかで、パスが `/_preview/<token>.json` の URL だけを許可します。トークンは1セグメントとし、パストラバーサル・ユーザー情報・クエリ・フラグメントは拒否します。検証後にサーバー側で `GET` し、`redirect: 'error'` でリダイレクトを禁止します。`schema: 1` と Article または Page の構造を確認して描画し、本文内も含めて画像と添付資料はプレビュー URL のオリジンを基準に解決します。トークンは発行から30分間使え、期限切れや不明なトークンは `404` です。トークンや下書きをログ・キャッシュ・静的成果物に残さず、静的な `/preview` は `noindex` 付きの案内にします。
+
+### キットを取得できない場合
+
+利用者の希望する技術（指定がなければ Astro の静的ビルド）で、下の「公開 JSON の5つの入口」と「実装で守ること」に従って作ります。見た目は「出発点の目安」と「良い実例」を基準にします。記事がある状態と、記事0件で写真がない状態のサンプルデータも用意してください。ファイルを作成できないチャットでは、保存先のパスと各ファイルの全文を示します。
 
 ### 公開と接続
 
+- 実データにつなぐときは、`starter/.env` の `SORUS_DATA_URL` に配信元を指定し、`SORUS_USE_FIXTURES=0` にします。公開先でビルドする場合は、同じ値と `SORUS_SAMPLE` を公開先のビルド時の環境変数にも設定します。手順はキットの `README.md` の「本番公開」にあります。
 - ライブ配信の公開 JSON は `GET`・`HEAD`・事前確認用 `OPTIONS` に対応します。`Content-Type: application/json; charset=utf-8`、資格情報なしの `Access-Control-Allow-Origin: *`、`X-Robots-Tag: noindex` が付き、通常の `200` 応答には弱い `ETag` と `Cache-Control: public, s-maxage=3600, stale-while-revalidate=60` が付きます。`If-None-Match` が一致すると本文なしの `304` を返します。静的書き出しの `_headers` はホストの対応に応じて適用され、静的配信のキャッシュ・`ETag`・`OPTIONS` の挙動はホストが決めます。ブラウザから別オリジンの静的 JSON を読む場合は、配信元の CORS を確認してください。
 - SORUS と外部サイトの表示は併用できます。表示を外部サイトに任せる場合は、SORUS の「読者が見るサイト」に外部サイトの HTTP(S) URL を保存します。静的サイトでは次回の書き出し・反映、公開サーバーでは設定の反映で有効になります。SORUS の読者向け HTML などの配信が止まり、JSON と画像・添付資料は利用できます。自作サイトを読者へ案内し、`SORUS_DATA_URL` はデータの配信元を指定してください。 [外部サイトに表示を任せる](https://sorus.app/external-display)
 - 公開後に静的サイトを再ビルドする場合は、公開 IP に解決できる HTTPS の Deploy Hook を用意し、SORUS の「公開したら知らせる URL」に設定します。SORUS は JSON の `POST` で `source: "sorus"`、`event: "site_updated"`（試しに送る場合は `"test"`）、`sent_at`（UTC の RFC 3339）を送り、`2xx` を受信成功とします。静的サイトは内容が変わった反映後、公開サーバーは最後の変更から10秒待って通知します。 [ほかのサイトやアプリで記事を使う](https://sorus.app/guide-publish-headless)
-
-### 成果物と完了前の確認
-
-実行できるコード、接続先の設定例、起動・ビルド・公開の手順を揃えてください。キットを使えるなら `fixtures/sample-site/`、`fixtures/minimal-site/`、`starter/src/lib/sorus-types.ts`、`starter/src/lib/sorus-url.ts`、`starter/src/lib/sorus-tree.ts`、`starter/src/lib/sorus-client.ts`、`starter/src/pages/preview.astro` を利用できます。キットのファイルがない場合は、選んだフレームワークに対応するコードと、記事がある状態・記事0件で写真がない状態のサンプルデータを用意してください。ファイルを作成できないチャットでは、保存先のパスと各ファイルの全文を示してください。
-
-- [ ] サンプルだけで起動・ビルドでき、トップ、一覧、詳細、固定ページを開ける。空の一覧と公開対象外の `404` も扱える。
-- [ ] 配信元が用意できたら `/api-data/site.json` の `schema: 1` を確認し、公開画像・添付・本文 HTML と `srcset` の各候補を実際の配信元から読めることを確かめた。
-- [ ] 目次と添付が機能し、数式と Mermaid は必要なページだけで読み込まれる。固定ページの階層と言語切り替えが正しく、親や翻訳がない場合も表示できる。
-- [ ] デスクトップ版またはループバック上のテスト用サーバーで下書きを描画できる。許可外のホスト、パス、リダイレクトを拒否し、本番の静的ファイルに下書きが残らない。
-- [ ] 公開先を使う場合は、ビルド環境の `SORUS_DATA_URL`、公開成果物、画像の配信を確認した。Deploy Hook を使う場合は試験通知と通常の反映時のビルドを確認した。
-- [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して WCAG AA の 4.5:1 以上を満たす。ホバー時も確認した。
-- [ ] 実ブラウザでデスクトップ（1440px）とモバイル（390px）を開き、Light / Dark と動きの軽減を確認した。長い見出しの1文字行、表示のはみ出し、フォーカスの見失いがあれば修正して再確認した。
-- [ ] 動きを確認した。開幕の演出が最後まで完了する。`:has()` のホバーとキーボードフォーカスで、選んだ1件が際立ち、ほかが沈む。スクロールの入場やパララックスが動く。動きを有効にした状態と `prefers-reduced-motion: reduce` の両方で、`opacity: 0` のまま残る要素がなく、本文と操作が読める。
-- [ ] キットを使った場合は、`starter/` の `npm run audit:design`（ルートの `node tools/visual-audit.mjs` と同じ）と、ルートの `.navigator/verify.sh` が通る。
-
-#### 必須の5項目セルフ批評ゲート
-
-記事5件で写真あり・なしが混在する状態と、記事0件・写真なしの状態を撮影し、実ブラウザで見比べてください。各項目に画面・幅・配色モードと判断根拠を一言添え、問題があれば該当する構図や CSS を直して同じ条件で再確認します。ブラウザを操作できない場合は、再現手順と確認する画面を示し、該当項目を未確認として報告してください。
-
-- [ ] ダークモードが青み・紫みのダークネイビーに水色や紫のリンクを合わせた配色になっていない。
-- [ ] トップのヒーローが枠付き箱と塗りボタン2個の組み合わせになっていない。
-- [ ] 5件や写真あり・なしが混在する記事一覧に、右下の空きマスや写真のない項目の空白枠がない。
-- [ ] カテゴリフィルターや項目内のカテゴリが、枠付きピルや青い下線リンクの羅列になっていない。
-- [ ] 記事0件・写真なしでも、文字・余白・罫線で扉が完成し、次に開ける場所が分かる。
-
-このキットでは `starter/` から `npm run dev`、`npm run build`、`npm run preview`、`npm run check`、`npm test`、`npm run verify:preview` を実行できます。まとめて検証するときはルートから `.navigator/verify.sh` を実行してください。最後に、実行した確認と、配信元や公開先が未定で確認できなかった項目を伝えてください。

@@ -5,9 +5,9 @@
 ## 構成
 
 - `README.md` は利用者の入口と6作例のプレビューギャラリー。`ONE-SHOT.md` はそのまま生成 AI に貼れる指示文。`CSS-CRAFT.md` は純 CSS の動き・光・奥行きの手引き（開幕、スクロール連動、`:has()`、`@property`、View Transitions）。`DESIGN-SYSTEM.md` は空間アーキタイプ、CSS の設計方針、配色トークン、視覚確認の手引き。
-- `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。`SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。`SORUS_FIXTURE_SET=minimal-site` を指定すると、記事0件・表示用の写真なしの `fixtures/minimal-site/` に切り替わる。
+- `fixtures/sample-site/` は `schema: 1` の公開 JSON と画像・添付資料。SORUS なしでの起動・ビルド・検証に使う。開発サーバーは `SORUS_DATA_URL` が未設定か `SORUS_USE_FIXTURES=1` のときに使用する。静的ビルドは `SORUS_DATA_URL` か `SORUS_USE_FIXTURES=1` の指定が必要。`SORUS_FIXTURE_SET=minimal-site` を指定すると、記事0件・表示用の写真なしの `fixtures/minimal-site/` に切り替わる。
 - `starter/src/lib/sorus-types.ts` は公開スキーマの型定義。`starter/src/lib/sorus-url.ts` はアセットとプレビューの URL を扱い、`starter/src/lib/sorus-tree.ts` は固定ページの階層を作り、`starter/src/lib/sorus-client.ts` はデータ取得を受け持つ。
-- `starter/src/lib/sorus-design.ts` は `SORUS_SAMPLE` による作例選択と書体設定を扱う。未設定なら互換設定の `SORUS_DESIGN` を参照し、選択値が空なら `kenchiku` が既定となる。`starter/src/styles/` の共通レイヤー順は `@layer reset, tokens, base, layout, components, design, motion;`。
+- `starter/src/lib/sorus-design.ts` は `SORUS_SAMPLE` による作例選択と書体設定を扱う。未設定か空なら `kenchiku` が既定となる。`starter/src/styles/` の共通レイヤー順は `@layer reset, tokens, base, layout, components, design, motion;`。
 - `samples/<slug>/` は `kenchiku`・`shosai`・`shinbun`・`kuro`・`garou`・`tech-docs` の6作例を持つ。各作例に `sample.json`、`style.css`、`README.md`、実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` がある。作例の `tokens` と `design` は `<html>` の `data-design` でスコープする。
 - `starter/src/pages/preview.astro` はデスクトップ版の下書きプレビュー。公開サイトは Astro の `output: 'static'` を維持する。
 - `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。`tools/visual-audit.mjs` は作例カタログ・配色・CSS レイヤー・モーションガードを検査し、6作例 × 2フィクスチャの全12組をビルドする。
@@ -27,9 +27,9 @@
 
 ## 開発フロー
 
-1. すべての実装・修正・レビューは、難易度・規模を問わず、Orca orchestration でワーカーを監督して行う。ワーカーのモデルは navigate の `models.py` の選定結果を使う。
-2. 着手前に正本と担当範囲を確認する。`.navigator/protected` に列挙されたパスは編集禁止。対象には `.navigator/verify.sh`、`.navigator/protected`、`LICENSE` が含まれる。
-3. ワーカーに担当ファイルと完了条件を伝え、検証結果と残件を受け取る。統合時は担当範囲と差分を照合し、以下の完了条件を確認する。
+1. 着手前に、正本の契約と担当範囲（どのファイルを変えるか）を確認する。
+2. `.navigator/protected` に列挙されたパスは編集しない。対象には `.navigator/verify.sh`、`.navigator/protected`、`LICENSE` が含まれる。
+3. 変更後に差分が担当範囲に収まることを確かめ、下の完了条件のとおり検証する。
 
 ## コマンド
 
@@ -49,7 +49,7 @@
 
 ## 完了条件
 
-- 契約、実装、フィクスチャ、利用者向け手順が一致し、文書のリンクが有効である。作例の配色表の値は `style.css` と一致し、ギャラリーと各作例の README にトップと記事一覧の WebP が表示される。
+- 契約、実装、フィクスチャ、利用者向け手順が一致し、文書のリンクが有効である。配色の値は `style.css` を正本とし、文書には書き写さない。ギャラリーと各作例の README にトップと記事一覧の WebP が表示される。
 - `.navigator/verify.sh` が成功し、フィクスチャでトップ・記事一覧・英語トップ・プレビュー案内の静的ファイルが出力される。ローカル開発サーバーで下書きのタイトル・本文・画像の表示と許可外 URL の拒否を確認できる。
 - スタイルや作例を変更した場合は、ルートから `node tools/visual-audit.mjs` を実行する。Light / Dark とも指定の7配色ペア（`--accent` と `--surface` を含む）が 4.5:1 以上で、個々のルール・キーフレーム・宣言が `@layer` に属し、モーションガードが効き、全12組のビルドで `<html>` の `data-design` が `SORUS_SAMPLE` の選択と一致することを確かめる。
-- 表示に変更がある場合は、`sample-site` と `minimal-site` の両方を実ブラウザで開く。トップ、記事一覧、記事詳細（目次・数式・Mermaid・添付・翻訳）、固定ページ階層、下書きプレビューのうち影響する画面を該当するフィクスチャで確認する。Light / Dark とデスクトップ・モバイルで視覚批評の5項目を適用する。 [視覚批評チェックリスト](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
+- 表示に変更がある場合は、`sample-site` と `minimal-site` の両方を実ブラウザで開く。トップ、記事一覧、記事詳細（目次・数式・Mermaid・添付・翻訳）、固定ページ階層、下書きプレビューのうち影響する画面を該当するフィクスチャで確認する。Light / Dark とデスクトップ・モバイルで、必須の2項目（一覧に空きマス・空白枠がない、記事0件でも扉が成立する）を確かめる。 [視覚批評チェックリスト](DESIGN-SYSTEM.md#自動監査とブラウザでの視覚批評)
