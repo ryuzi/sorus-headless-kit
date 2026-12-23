@@ -303,15 +303,20 @@ async function makeBanner(browser) {
   const samples = [...bannerOrder.filter(slug => SAMPLE_SLUGS.includes(slug)), ...SAMPLE_SLUGS.filter(slug => !bannerOrder.includes(slug))];
   const builds = [];
   const recordings = [];
+  let failure;
   try {
     // Builds share a cache, so they run one by one. Each finished one is recorded while the next is built.
     for (const [i, preset] of samples.entries()) {
+      if (failure) throw failure;
       const dist = mkdtempSync(join(starter, '.audit-'));
       builds.push(dist);
       await build(preset, 'sample-site', dist);
-      recordings.push(recordStrip(browser, preset, i % 2 ? 'dark' : 'light', dist));
+      // A recording can fail while the next build runs, so note it here and stop before starting another.
+      const recording = recordStrip(browser, preset, i % 2 ? 'dark' : 'light', dist);
+      recording.catch(error => { failure ??= new Error(preset + ': ' + error.message); });
+      recordings.push(recording);
     }
-    const loops = await Promise.all(recordings);
+    const loops = await Promise.all(recordings).catch(error => { throw failure ?? error; });
     const images = join(root, 'docs', 'images');
     mkdirSync(images, { recursive: true });
     await Promise.all([
