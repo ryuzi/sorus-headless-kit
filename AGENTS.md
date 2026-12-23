@@ -37,7 +37,7 @@
 
 | コマンド | 実行場所 | 確認する内容 |
 | :--- | :--- | :--- |
-| `npm start <slug>` | リポジトリのルート | 初回の依存関係のインストールと、作例を指定した開発サーバーの起動。名前を省くと `kasumi` |
+| `npm start <slug>` | リポジトリのルート | 初回の依存関係のインストールと、作例を指定した開発サーバーの起動。名前を省くと `starter/.env` の `SORUS_SAMPLE`、なければ `kasumi` |
 | `npm run dev` | `starter/` | `starter/.env` の設定で開発サーバー（既定ポート `4321`）を起動 |
 | `npm run dev:<slug>` | `starter/` | 作例を指定して開発サーバーを起動 |
 | `npm run dev:minimal` | `starter/` | `minimal-site`（記事0件・写真なし）で開発サーバーを起動 |

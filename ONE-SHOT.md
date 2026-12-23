@@ -66,7 +66,7 @@ https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/<スラ�
 2. `samples/<選んだ作例>/` の `sample.json` と `style.css` を、新しい `samples/<スラッグ>/` にコピーします。
 3. コピーした `style.css` にある元のスラッグ（`kasumi` など）を、すべて新しいスラッグに置き換えます。
 4. コピーした `sample.json` の `slug` を新しいスラッグに変え、`name`・`category`・`summary`・`demo` をサイトの内容に書き換えます。
-5. `starter/.env` を次の2行で作ります。すでにある場合は、この2項目だけを書き換えます。
+5. `starter/.env` に次の2行を書きます。すでにある場合は、この2項目を書き換え、`SORUS_FIXTURE_SET` の行があれば消します。残っていると記事0件の見本が開き、`demo` が出ません。
 
 ```dotenv
 SORUS_USE_FIXTURES=1
@@ -107,7 +107,7 @@ node ../tools/visual-audit.mjs --sample <スラッグ>
 続けて、自分で画面を撮り、**画像を1枚ずつ開いて見ます**。明るい画面と暗い画面、広い幅と狭い幅で、トップと記事一覧を撮ります。 [撮影と見直しの手順](docs/css-craft.md#無操作で撮って並べ一枚の絵として見る)
 
 - [ ] 一枚の絵として、主役と奥行きがある。見出しと操作がすぐ目に入る。弱ければ、輪郭、光、質感の順に直して撮り直す。
-- [ ] `npm start` の見本と、`npm start -- --fixture minimal-site` の記事0件の画面で、[画面の確認項目](docs/design-system.md#画面を確かめる) を満たす。
+- [ ] `npm start` の見本と、`npm start -- --fixture minimal-site` の記事0件の画面で、[画面の確認項目](docs/design-system.md#画面を確かめる) を満たす。記事0件の画面は、何も設定していないサイトの確認用なので、`demo` ではなく見本の言葉のままで正しい。
 - [ ] トップ、一覧、記事、固定ページが開く。目次、添付、数式、図、言語の切り替えが動く。
 - [ ] 下書きの表示に手を入れた場合は、`npm run verify:preview` が通る。
 
