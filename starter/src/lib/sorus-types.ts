@@ -52,7 +52,7 @@ export type SiteData = {
     copyright?: string;
     image: Link;
   };
-  languages: (Link & { lang: string; name: string; description?: string })[];
+  languages: (Link & { lang: string; name: string; description?: string; image: Link })[];
   menu: MenuItem[];
   footer_menu: MenuItem[];
   front: {

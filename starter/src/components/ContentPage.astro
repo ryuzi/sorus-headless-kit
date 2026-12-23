@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ContentBody from './ContentBody.astro';
 import PageNavigation from './PageNavigation.astro';
 import { viewTransitionId } from '../lib/sorus-design.ts';
+import { getPageImage } from '../lib/sorus-front-section.ts';
 import { buildCategoryPath, buildPagePath, findPageNodeBySlug, isFrontPage, type PageTreeNode } from '../lib/sorus-tree.ts';
 import { isArticle, type PreviewDocument, type SiteData } from '../lib/sorus-types.ts';
 import { resolveAssetUrl, resolveFeaturedImage } from '../lib/sorus-url.ts';
@@ -22,7 +23,7 @@ const transitionName = article && !draft ? viewTransitionId(`article-${lang}`, s
 const image = resolveFeaturedImage(content.image, assetOrigin);
 const imageTransitionName = article && !draft && image ? viewTransitionId(`article-image-${lang}`, slug) : undefined;
 const category = article?.category;
-const ogImage = seo.image.path ?? seo.image.url;
+const ogImage = getPageImage(site, lang, content);
 const node = tree && findPageNodeBySlug(tree, slug);
 const ancestors = node?.ancestors ?? [];
 const children = node?.children ?? [];

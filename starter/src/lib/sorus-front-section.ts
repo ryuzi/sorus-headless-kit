@@ -1,8 +1,15 @@
-import type { FrontSection, SiteData } from './sorus-types.ts';
+import type { FrontSection, SEO, SiteData } from './sorus-types.ts';
 
 /** The top description: the front page excerpt, then the site description of the language. */
 export function getFrontDescription(site: SiteData, lang: string, front?: { excerpt: string }): string {
   return front?.excerpt || site.languages.find((entry) => entry.lang === lang)?.description || site.site.description;
+}
+
+/** The share image (og:image): the page's own image, then the site image of the language. */
+export function getPageImage(site: SiteData, lang: string, page?: { seo: SEO }): string | undefined {
+  const own = page?.seo.image;
+  const fallback = site.languages.find((entry) => entry.lang === lang)?.image;
+  return own?.path || own?.url || fallback?.path || fallback?.url;
 }
 
 /** Apply the optional English copy while preserving all other section fields. */

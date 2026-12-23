@@ -2,8 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from './ArticleCard.astro';
 import type { SorusClient } from '../lib/sorus-client.ts';
+import { getPageImage } from '../lib/sorus-front-section.ts';
 import { buildArticlePath, buildCategoryPath, getLangPrefix } from '../lib/sorus-tree.ts';
 import type { SiteData } from '../lib/sorus-types.ts';
+import { resolveAssetUrl } from '../lib/sorus-url.ts';
 
 interface Props { client: SorusClient; lang: string; site: SiteData; slug?: string }
 const { client, lang, site, slug } = Astro.props;
@@ -18,8 +20,9 @@ const articles = localized.filter((item) => !active || item.category?.slug === a
 // site.categories also holds linked empty categories. As in SORUS, list only those with articles, and the open one.
 const listed = categories.filter((category) => category === active || localized.some((item) => item.category?.slug === category.slug));
 const assetOrigin = client.getDataOrigin();
+const image = getPageImage(site, lang);
 ---
-<BaseLayout {lang} {site} {title} description={active?.description}>
+<BaseLayout {lang} {site} {title} description={active?.description} image={image && resolveAssetUrl(image, assetOrigin)}>
   <header class="listing-header">
     <h1>{title}</h1>
     {active?.description && <p class="lede">{active.description}</p>}

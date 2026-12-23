@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
 import { getSampleDemo } from '../sorus-design.ts';
-import { getFrontDescription, localizeFrontSection } from '../sorus-front-section.ts';
+import { getFrontDescription, getPageImage, localizeFrontSection } from '../sorus-front-section.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page, SiteData } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
@@ -59,6 +59,9 @@ test('fixture client reads all schema 1 documents with paired details and local 
 
   const [site, articles, pages] = await Promise.all([client.getSite(), client.getArticles(), client.getPages()]);
   assert.deepEqual(site.languages.map(({ lang }) => lang), ['ja', 'en']);
+  for (const { image } of site.languages) {
+    assert.ok(image.path && (await stat(new URL('.' + image.path, fixtures))).size);
+  }
   assert.deepEqual(site.front.sections.map(({ type }) => type), ['hero', 'cards', 'gallery', 'article_list']);
   assert.ok((await client.getPages()).items.some(({ lang, slug }) => lang === 'en' && slug === 'guide-en'));
   assert.ok((await client.getArticles()).items.some(({ lang }) => lang === 'en'));
@@ -151,6 +154,24 @@ test('getFrontDescription falls back from the excerpt to the language and then t
   assert.equal(getFrontDescription(site, 'ja'), 'Site');
   site.languages[1].description = '';
   assert.equal(getFrontDescription(site, 'en'), 'Site');
+});
+
+test('getPageImage falls back from the page image to the image of the language', () => {
+  const site = {
+    site: { image: { path: '/og-image/site-wide.png' } },
+    languages: [
+      { lang: 'ja', name: 'Japanese', image: { path: '/og-image/site.png' } },
+      { lang: 'en', name: 'English', image: { url: 'https://cdn.example.test/en.png' } },
+    ],
+  } as SiteData;
+  const page = (image: object) => ({ seo: { description: '', image } });
+  assert.equal(getPageImage(site, 'en', page({ path: '/uploads/own.png' })), '/uploads/own.png');
+  assert.equal(getPageImage(site, 'en', page({ url: 'https://example.test/own.png' })), 'https://example.test/own.png');
+  assert.equal(getPageImage(site, 'en', page({})), 'https://cdn.example.test/en.png');
+  assert.equal(getPageImage(site, 'en'), 'https://cdn.example.test/en.png');
+  assert.equal(getPageImage(site, 'ja'), '/og-image/site.png');
+  site.languages[0].image = {};
+  assert.equal(getPageImage(site, 'ja'), undefined);
 });
 
 test('fixture client reads a Japanese-only minimal site with no articles', async (t) => {
@@ -268,18 +289,24 @@ test('getSite identifies missing and invalid fields in site.json', async (t) => 
     message: 'SORUS /api-data/site.json has missing or invalid fields: menu, footer_menu, front.',
   });
 
-  site = {
-    schema: 1,
-    site: { name: 'Example', description: '', image: {} },
-    languages: [{ lang: 'ja', name: 'Example', description: 123 }],
-    menu: [],
-    footer_menu: [],
-    front: { pages: [], sections: [] },
-    categories: [],
-  };
-  await assert.rejects(client.getSite(), {
-    message: 'SORUS /api-data/site.json has missing or invalid fields: languages.',
-  });
+  for (const language of [
+    { lang: 'ja', name: 'Example', description: 123, image: {} },
+    { lang: 'ja', name: 'Example' },
+    { lang: 'ja', name: 'Example', image: { path: 123 } },
+  ]) {
+    site = {
+      schema: 1,
+      site: { name: 'Example', description: '', image: {} },
+      languages: [language],
+      menu: [],
+      footer_menu: [],
+      front: { pages: [], sections: [] },
+      categories: [],
+    };
+    await assert.rejects(client.getSite(), {
+      message: 'SORUS /api-data/site.json has missing or invalid fields: languages.',
+    });
+  }
 });
 
 test('public assets resolve against both a subpath and a site root', () => {

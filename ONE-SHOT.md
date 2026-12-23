@@ -133,7 +133,7 @@ node ../tools/visual-audit.mjs --sample <スラッグ>
 
 | URL | 主なフィールド |
 | :--- | :--- |
-| `/api-data/site.json` | `site`（`name`、`description`、任意の `base_url`・`copyright`、OGP 用の `image`）、`languages`（各言語の `lang`・`name`・リンクと、任意の `description`＝その言語のサイト説明）、`menu`、`footer_menu`、`front.pages`、`front.sections`、`categories`、任意の `updated_at` |
+| `/api-data/site.json` | `site`（`name`、`description`、任意の `base_url`・`copyright`、OGP 用の `image`）、`languages`（各言語の `lang`・`name`・リンク・`image`＝その言語のサイト全体の OGP 画像と、任意の `description`＝その言語のサイト説明）、`menu`、`footer_menu`、`front.pages`、`front.sections`、`categories`、任意の `updated_at` |
 | `/api-data/articles.json` | `{ "schema": 1, "items": [...] }`。`items` は公開日時の新しい順。各項目は `slug`、`lang`、`title`、`excerpt`、`published_at`、`updated_at`、任意のアイキャッチ `image` や `category`（`name`、`slug`）、リンクの `path`・`url` |
 | `/api-data/articles/<slug>.json` | 一覧項目のキーに加え、`html`、`headings`、`needs`、`attachments`、`translations`、`seo`。条件に応じて `author` と `scholarly` |
 | `/api-data/pages.json` | `{ "schema": 1, "items": [...] }`。各項目は記事一覧と共通の抜粋・日時などのキー、`sort_order`、公開中の親があれば `parent_slug` |
@@ -174,7 +174,7 @@ node ../tools/visual-audit.mjs --sample <スラッグ>
 1. **画像と添付資料を配信元から読む。** `/uploads/`、`/attachments/`、`/og-image/` などのサイト内アセットを、データ配信元を基準に解決します。アイキャッチの `src`・`srcset`、OGP 画像や添付の `path`、本文の HTML にある `src`・`srcset`・`href` まで確認します。`srcset` は各候補 URL を解決し、幅や倍率の記述子を保ちます。アイキャッチに `sizes`、`width`、`height` があれば活用し、`alt` を表示に反映します。絶対 URL、アンカー、通常のページリンクは維持します。自サイト用の記事や固定ページへのリンクは、表示側で組み立てます。
 2. **本文の内容に応じて読み込む。** 詳細の `html` を表示し、`headings` の `id` を目次のリンクに使います。`needs.math` が真のときだけ KaTeX を読み込み、`.math-inline`・`.math-display` を処理します。`needs.mermaid` が真のときだけ Mermaid を読み込み、`pre.mermaid` を描画します。
 3. **固定ページの階層をナビゲーションに使う。** `pages.json` の平坦な一覧を同じ `lang` の中で `parent_slug` でつなぎ、同じ親の中は `sort_order` で並べます。パンくずリスト、サイドバー、子ページ一覧にツリーを使い、URL は `/<slug>`、英語では `/en/<slug>` に揃えます。トップに割り当てた固定ページは各言語のトップ URL を使います。親が見つからない場合や循環参照があっても表示全体を止めないでください。
-4. **言語ごとに表示する。** `site.json` の `languages` と各項目の `lang` を使います。例えば日本語は `/`、英語は公開言語に `en` があるときに `/en/` を用意します。言語切り替えでは `translations` にある公開訳のスラッグを、その言語の表示ルートに当てはめます。翻訳がない場合は切り替え先を作りません。トップの説明は、その言語のトップ用固定ページの `excerpt`、`languages` の `description`、`site.description` の順で、最初に値があるものを使います（メタ説明は、固定ページに `seo.description` があればそれを優先します）。
+4. **言語ごとに表示する。** `site.json` の `languages` と各項目の `lang` を使います。例えば日本語は `/`、英語は公開言語に `en` があるときに `/en/` を用意します。言語切り替えでは `translations` にある公開訳のスラッグを、その言語の表示ルートに当てはめます。翻訳がない場合は切り替え先を作りません。トップの説明は、その言語のトップ用固定ページの `excerpt`、`languages` の `description`、`site.description` の順で、最初に値があるものを使います（メタ説明は、固定ページに `seo.description` があればそれを優先します）。`og:image` は、そのページの `seo.image`、その言語の `languages` の `image` の順で、最初に値があるものを使います。一覧やカテゴリのように `seo` がないページは、その言語の `image` です。
 5. **下書きは同じ PC の開発サーバーで取得する。** SORUS デスクトップ版の「確認に使うページ」に、例えば `http://localhost:4321/preview` を設定します。「公開デザインで確認」を押すと、`sorus_preview` クエリに `http://127.0.0.1:<port>/_preview/<token>.json` のような URL が渡ります。下書きは `schema: 1` の Article または Page と同じ形で、CORS ヘッダーは付きません。SSRF を防ぐため、入力を毎回検証し、HTTP(S) かつ厳密に `127.0.0.1`、`localhost`、`[::1]` のいずれかで、パスが `/_preview/<token>.json` の URL だけを許可します。トークンは1セグメントとし、パストラバーサル・ユーザー情報・クエリ・フラグメントは拒否します。検証後にサーバー側で `GET` し、`redirect: 'error'` でリダイレクトを禁止します。`schema: 1` と Article または Page の構造を確認して描画し、本文内も含めて画像と添付資料はプレビュー URL のオリジンを基準に解決します。トークンは発行から30分間使え、期限切れや不明なトークンは `404` です。トークンや下書きをログ・キャッシュ・静的成果物に残さず、静的な `/preview` は `noindex` 付きの案内にします。
 
 ### キットを取得できない場合

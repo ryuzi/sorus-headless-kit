@@ -12,7 +12,8 @@ import { promisify } from 'node:util';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const fixtures = new URL('../../../../fixtures/sample-site/', import.meta.url);
 
-// Publish a variant of the sample site: empty categories, no excerpt in Japanese and no front page in English.
+// Publish a variant of the sample site: empty categories, no excerpt in Japanese, no front page in English,
+// and a different share image for each language.
 const overrides: Record<string, (data: any) => void> = {
   '/api-data/site.json': (site) => {
     const add = (lang: string, slug: string, name: string) => site.categories.push({
@@ -22,16 +23,20 @@ const overrides: Record<string, (data: any) => void> = {
     // Japanese articles use this slug, but no English article does.
     add('en', 'design', 'Design');
     site.menu.push({ lang: 'ja', label: 'Coming soon', path: '/categories/soon' });
-    for (const language of site.languages) language.description = `Description for ${language.lang}`;
+    for (const language of site.languages) {
+      language.description = `Description for ${language.lang}`;
+      language.image = { path: language.lang === 'en' ? '/en/og-image/site.png' : '/og-image/site-ja.png' };
+    }
     site.front.pages = site.front.pages.filter((page: any) => page.lang !== 'en');
   },
   '/api-data/pages/home.json': (page) => {
     page.excerpt = '';
     page.seo.description = 'Home SEO description';
+    page.seo.image = {};
   },
 };
 
-test('builds category navigation and the front descriptions from the published site data', async (t) => {
+test('builds category navigation, front descriptions and share images from the published site data', async (t) => {
   const server = createServer((request, response) => {
     const path = request.url!;
     readFile(new URL('.' + path, fixtures), 'utf8').then((body) => {
@@ -42,6 +47,7 @@ test('builds category navigation and the front descriptions from the published s
   });
   await once(server.listen(0, '127.0.0.1'), 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
   await mkdir(join(root, 'node_modules/.cache'), { recursive: true });
   const outDir = await mkdtemp(join(root, 'node_modules/.cache/site-data-'));
@@ -51,7 +57,7 @@ test('builds category navigation and the front descriptions from the published s
     cwd: root,
     env: {
       ...process.env,
-      SORUS_DATA_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+      SORUS_DATA_URL: origin,
       SORUS_USE_FIXTURES: '',
       SORUS_SAMPLE: 'kasumi',
       ASTRO_TELEMETRY_DISABLED: '1',
@@ -82,4 +88,21 @@ test('builds category navigation and the front descriptions from the published s
   const englishHome = await page('en');
   assert.equal(lede(englishHome), 'Description for en');
   assert.equal(meta(englishHome), 'Description for en');
+
+  // The page's own image, then the image of its language.
+  const ogImage = async (path: string) =>
+    (await page(path)).match(/<meta property="og:image" content="([^"]*)"/)?.[1];
+  for (const [path, image] of [
+    ['', '/og-image/site-ja.png'],
+    ['en', '/en/og-image/site.png'],
+    ['articles', '/og-image/site-ja.png'],
+    ['en/articles', '/en/og-image/site.png'],
+    ['categories/design', '/og-image/site-ja.png'],
+    ['en/categories/field-notes', '/en/og-image/site.png'],
+    ['articles/local-first-writing-ritual', '/og-image/site-ja.png'],
+    ['articles/headless-workflow', '/uploads/pages-to-light-1200.webp'],
+    ['guide', '/og-image/site.png'],
+  ]) {
+    assert.equal(await ogImage(path), origin + image, path || 'home');
+  }
 });
