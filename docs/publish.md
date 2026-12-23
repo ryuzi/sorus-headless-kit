@@ -36,7 +36,7 @@ SORUS_USE_FIXTURES=0
 SORUS_SAMPLE=kasumi
 ```
 
-`starter` フォルダーで `npm run dev` を実行します。画面の右下に「data.example.com の記事」のように置き場の名前が出て、自分の記事と画像が見えれば成功です。同じ PC で動く SORUS にもつなげます。
+キットのフォルダーで `npm start` を実行します。画面の右下に「data.example.com の記事」のように置き場の名前が出て、自分の記事と画像が見えれば成功です。同じ PC で動く SORUS にもつなげます。
 
 ## 3. 読者向けサイトを公開する
 
@@ -98,7 +98,7 @@ Workers Builds では、次の内容で `starter/wrangler.jsonc` を作ってコ
 
 ## 下書きを確かめる
 
-1. SORUS のデスクトップ版と同じ PC で、`starter` フォルダーの `npm run dev` を実行します。
+1. SORUS のデスクトップ版と同じ PC で、キットのフォルダーの `npm start` を実行します。
 2. 「確認に使うページ」に `http://localhost:4321/preview` を保存します。ターミナルに別の番号が出たら、その番号に合わせます。
 3. 記事か固定ページの編集画面で「公開デザインで確認」を押します。
 

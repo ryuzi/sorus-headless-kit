@@ -43,12 +43,12 @@ AI に次の文と [ONE-SHOT.md](ONE-SHOT.md) だけを渡したら、人の手�
 <td width="50%" valign="top">「祖母から継いだ小さな和菓子屋のサイトです。店の裏の庭の紅葉が毎年とてもきれいです。見た人がはっとするような美しいサイトにしてください。何もしなくても静かに動いているのがいいです。あとはおまかせします。」</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/images/try-cafe.webp" alt="できた喫茶店のサイト。大きな見出しの横の窓に、夕日の沈む海と灯台が見える"><br><b>約12分</b> · Codex（GPT-6.2 Sol）</td>
-<td valign="top"><img src="docs/images/try-garden.webp" alt="できた和菓子屋のサイト。画面いっぱいの紅葉の庭に、灯籠と池、和菓子と抹茶が描かれている"><br><b>約16分</b> · Claude Sonnet</td>
+<td valign="top" nowrap><img src="docs/images/try-cafe.webp" alt="できた喫茶店のサイト。大きな見出しの横の窓に、夕日の沈む海と灯台が見える"><br><b>約12分</b> · Codex（GPT-6.2 Sol）</td>
+<td valign="top" nowrap><img src="docs/images/try-garden.webp" alt="できた和菓子屋のサイト。画面いっぱいの紅葉の庭に、灯籠と池、和菓子と抹茶が描かれている"><br><b>約16分</b> · Claude Sonnet</td>
 </tr>
 </table>
 
-時間はキットを取得した状態から測ったもので、AI と PC で変わります。できばえも毎回同じではありません。右の見出しは、キットの当時の見本文です。作例の夕凪と紅葉は、この2つにあとから手を入れたものです。
+途中の質問には、AI が自分で答えを決めました。時間はキットを取得した状態から測ったもので、AI と PC で変わります。できばえも毎回同じではありません。右の見出しは、キットの当時の見本文です。作例の夕凪と紅葉は、この2つにあとから手を入れたものです。
 
 ### AI に頼む
 
@@ -63,25 +63,27 @@ https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/ONE-SHOT.md
 何もしなくても静かに動いているのがいいです。あとはおまかせします。
 ```
 
+できたサイトは、キットのフォルダーで `npm start` を実行すると、いつでも開けます。
+
 ## 作例
 
 画像を押すと、見どころと変え方が開きます。
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="samples/kasumi/README.md"><img src="samples/kasumi/preview-front.webp" alt="霞のトップ。霧の流れる山あいの湖"></a><br><b>霞</b><br>アート・エッセイ<br><code>npm start kasumi</code></td>
-<td width="33%" valign="top"><a href="samples/yunagi/README.md"><img src="samples/yunagi/preview-front.webp" alt="夕凪のトップ。窓の向こうの夕暮れの海"></a><br><b>夕凪</b><br>喫茶店・小さなお店<br><code>npm start yunagi</code></td>
-<td width="33%" valign="top"><a href="samples/momiji/README.md"><img src="samples/momiji/preview-front.webp" alt="紅葉のトップ。縁側から眺める秋の庭"></a><br><b>紅葉</b><br>和菓子屋・季節のたより<br><code>npm start momiji</code></td>
+<td width="33%" valign="top" nowrap><a href="samples/kasumi/README.md"><img src="samples/kasumi/preview-front.webp" alt="霞のトップ。霧の流れる山あいの湖"></a><br><b>霞</b><br>アート・エッセイ・スタジオ<br><code>npm start kasumi</code></td>
+<td width="33%" valign="top" nowrap><a href="samples/yunagi/README.md"><img src="samples/yunagi/preview-front.webp" alt="夕凪のトップ。窓の向こうの夕暮れの海"></a><br><b>夕凪</b><br>喫茶店・小さなお店<br><code>npm start yunagi</code></td>
+<td width="33%" valign="top" nowrap><a href="samples/momiji/README.md"><img src="samples/momiji/preview-front.webp" alt="紅葉のトップ。縁側から眺める秋の庭"></a><br><b>紅葉</b><br>和菓子屋・季節のたより<br><code>npm start momiji</code></td>
 </tr>
 <tr>
-<td valign="top"><a href="samples/shosai/README.md"><img src="samples/shosai/preview-front.webp" alt="書斎のトップ。窓辺の机に開いた本と灯り"></a><br><b>書斎</b><br>文芸・出版<br><code>npm start shosai</code></td>
-<td valign="top"><a href="samples/shinbun/README.md"><img src="samples/shinbun/preview-front.webp" alt="新聞のトップ。紙面が流れる夜明けの大通り"></a><br><b>新聞</b><br>メディア・ニュース<br><code>npm start shinbun</code></td>
-<td valign="top"><a href="samples/kenchiku/README.md"><img src="samples/kenchiku/preview-front.webp" alt="建築索引のトップ。コンクリートの壁と浮かぶ階段"></a><br><b>建築索引</b><br>建築・ブログ・個人サイト<br><code>npm start kenchiku</code></td>
+<td valign="top" nowrap><a href="samples/shosai/README.md"><img src="samples/shosai/preview-front.webp" alt="書斎のトップ。窓辺の机に開いた本と灯り"></a><br><b>書斎</b><br>文芸・出版<br><code>npm start shosai</code></td>
+<td valign="top" nowrap><a href="samples/shinbun/README.md"><img src="samples/shinbun/preview-front.webp" alt="新聞のトップ。紙面が流れる夜明けの大通り"></a><br><b>新聞</b><br>メディア・ニュース<br><code>npm start shinbun</code></td>
+<td valign="top" nowrap><a href="samples/kenchiku/README.md"><img src="samples/kenchiku/preview-front.webp" alt="建築索引のトップ。コンクリートの壁と浮かぶ階段"></a><br><b>建築索引</b><br>建築・ブログ・個人サイト<br><code>npm start kenchiku</code></td>
 </tr>
 <tr>
-<td valign="top"><a href="samples/garou/README.md"><img src="samples/garou/preview-front.webp" alt="白壁画廊のトップ。天窓の光が差す展示室"></a><br><b>白壁画廊</b><br>写真・作品集<br><code>npm start garou</code></td>
-<td valign="top"><a href="samples/kuro/README.md"><img src="samples/kuro/preview-front.webp" alt="黒曜のトップ。緑の光が流れる黒曜石"></a><br><b>黒曜</b><br>スタジオ・ポートフォリオ<br><code>npm start kuro</code></td>
-<td valign="top"><a href="samples/tech-docs/README.md"><img src="samples/tech-docs/preview-front.webp" alt="技術書のトップ。動き続ける時計の分解図"></a><br><b>技術書</b><br>技術文書・ハンドブック<br><code>npm start tech-docs</code></td>
+<td valign="top" nowrap><a href="samples/garou/README.md"><img src="samples/garou/preview-front.webp" alt="白壁画廊のトップ。天窓の光が差す展示室"></a><br><b>白壁画廊</b><br>写真・作品集<br><code>npm start garou</code></td>
+<td valign="top" nowrap><a href="samples/kuro/README.md"><img src="samples/kuro/preview-front.webp" alt="黒曜のトップ。緑の光が流れる黒曜石"></a><br><b>黒曜</b><br>スタジオ・ポートフォリオ<br><code>npm start kuro</code></td>
+<td valign="top" nowrap><a href="samples/tech-docs/README.md"><img src="samples/tech-docs/preview-front.webp" alt="技術書のトップ。動き続ける時計の分解図"></a><br><b>技術書</b><br>技術文書・ハンドブック<br><code>npm start tech-docs</code></td>
 </tr>
 </table>
 

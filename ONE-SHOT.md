@@ -18,9 +18,8 @@
 
 ```sh
 git clone https://github.com/ryuzi/sorus-headless-kit.git
-cd sorus-headless-kit/starter
-npm ci
-npm run dev
+cd sorus-headless-kit
+npm start
 ```
 
 [http://localhost:4321/](http://localhost:4321/) に見本のサイトが出れば成功です。SORUS はまだ要りません。Windows の PowerShell で `npm` が止まる場合は、`npm.cmd` と書きます。
@@ -51,7 +50,7 @@ npm run dev
 | `kuro` | 翡翠色の光が流れる黒曜石 | 先頭の写真を全幅で見せ、後続を2列にする | スタジオ・ポートフォリオ |
 | `tech-docs` | 動き続ける時計の分解図 | 番号、分類、見出し、日付を行でそろえた索引 | 技術文書・ハンドブック |
 
-実際の画面は `npm run dev:<スラッグ>` で開けます。利用者には、次の URL の画像を見せます。記事一覧は `preview-list.webp` です。
+実際の画面は `npm start <スラッグ>` で開けます。利用者には、次の URL の画像を見せます。記事一覧は `preview-list.webp` です。
 
 ```text
 https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/<スラッグ>/preview-front.webp
@@ -76,7 +75,7 @@ SORUS_SAMPLE=my-site
 
 `demo` は、SORUS につなぐ前の画面に出る言葉です。`name` が店名、`title` が扉の見出し、`lede` が紹介文で、日本語（`ja`）と英語（`en`）の両方に書きます。**`fixtures/` は書き換えません。** つないだあとは、SORUS に登録した内容に変わります。
 
-`starter/` で `npm run dev` を実行し、元の作例と同じ絵に自分の `demo` の言葉が出たら、複製を書き換えていきます。この `.env` は、確認が終わるまで変えません。
+`npm start` を実行し、元の作例と同じ絵に自分の `demo` の言葉が出たら、複製を書き換えていきます。この `.env` は、確認が終わるまで変えません。
 
 ### 絵を描く
 
@@ -108,11 +107,11 @@ node ../tools/visual-audit.mjs --sample <スラッグ>
 続けて、自分で画面を撮り、**画像を1枚ずつ開いて見ます**。明るい画面と暗い画面、広い幅と狭い幅で、トップと記事一覧を撮ります。 [撮影と見直しの手順](docs/css-craft.md#無操作で撮って並べ一枚の絵として見る)
 
 - [ ] 一枚の絵として、主役と奥行きがある。見出しと操作がすぐ目に入る。弱ければ、輪郭、光、質感の順に直して撮り直す。
-- [ ] `npm run dev` の見本と、`npm run dev:minimal` の記事0件の画面で、[画面の確認項目](docs/design-system.md#画面を確かめる) を満たす。
+- [ ] `npm start` の見本と、`npm start -- --fixture minimal-site` の記事0件の画面で、[画面の確認項目](docs/design-system.md#画面を確かめる) を満たす。
 - [ ] トップ、一覧、記事、固定ページが開く。目次、添付、数式、図、言語の切り替えが動く。
 - [ ] 下書きの表示に手を入れた場合は、`npm run verify:preview` が通る。
 
-仕上がった画面を利用者に見せ、確かめたことと、まだ確かめていないことを伝えます。ブラウザを操作できない場合は、見てほしい画面を示し、未確認と伝えます。
+仕上がった画面を利用者に見せ、`npm start` でいつでも開けること、確かめたこと、まだ確かめていないことを伝えます。ブラウザを操作できない場合は、見てほしい画面を示し、未確認と伝えます。
 
 ## 6. 自分の記事につなぐ
 
