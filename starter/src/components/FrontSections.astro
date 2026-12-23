@@ -5,6 +5,7 @@ import { getDesignMeta, getDesignPreset, hasMatchingLeadingHeading } from '../li
 import { buildArticlePath, buildPagePath, filterArticlesByTag, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
 import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
 import { resolveFeaturedImage } from '../lib/sorus-url.ts';
+import { localizeFrontSection } from '../lib/sorus-front-section.ts';
 
 interface Props {
   site: SiteData;
@@ -19,13 +20,14 @@ const japanese = lang === 'ja';
 const articlesLabel = japanese ? '記事一覧' : 'Articles';
 const articleIndex = `${getLangPrefix(lang)}/articles`;
 const language = site.languages.find((entry) => entry.lang === lang);
-const hero = site.front.sections.find((section) => section.type === 'hero');
+const localizedSections = site.front.sections.map((section) => localizeFrontSection(section, lang));
+const hero = localizedSections.find((section) => section.type === 'hero');
 const title = front?.title ?? language?.name ?? site.site.name;
 const lede = front?.excerpt || site.site.description;
 const showTitle = !front || !hasMatchingLeadingHeading(front.html, title);
 const revealSections = getDesignMeta(getDesignPreset()).sectionReveal;
 const sections: FrontSection[] = site.front.sections.length
-  ? site.front.sections
+  ? localizedSections
   : [{ type: 'article_list' }];
 const articlesBySection = sections.map((section) => section.type === 'article_list'
   ? filterArticlesByTag(articles, section.article_tag).slice(0, section.limit || 6)
@@ -49,8 +51,8 @@ const galleryImages = [...new Map(
     {lede && <p class="lede">{lede}</p>}
     {hero && (
       <div class="hero-actions">
-        <a class="button" href={hero.link_url || articleIndex} rel={externalRel(hero.link_url || articleIndex)}>{hero.link_label || (hero.link_url ? hero.link_url : articlesLabel)}</a>
-        {hero.secondary_url && <a class="button secondary" href={hero.secondary_url} rel={externalRel(hero.secondary_url)}>{hero.secondary_label || hero.secondary_url}</a>}
+        <a class="button" href={hero.link_url || articleIndex} rel={externalRel(hero.link_url || articleIndex)}>{hero.link_label || articlesLabel}</a>
+        {hero.secondary_url && <a class="button secondary" href={hero.secondary_url} rel={externalRel(hero.secondary_url)}>{hero.secondary_label}</a>}
       </div>
     )}
   </div>
@@ -79,7 +81,7 @@ const galleryImages = [...new Map(
       <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <div class="section-heading">
           <h2>{section.title || (japanese ? 'ギャラリー' : 'Gallery')}</h2>
-          {section.link_url && <a href={section.link_url} rel={externalRel(section.link_url)}>{section.link_label || section.link_url}</a>}
+          {section.link_url && <a href={section.link_url} rel={externalRel(section.link_url)}>{section.link_label}</a>}
         </div>
         <div class:list={['gallery', { 'gallery-masonry': section.layout === 'masonry' }]}>
           {images.map((image) => (

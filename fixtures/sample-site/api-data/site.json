@@ -108,8 +108,12 @@
         "type": "hero",
         "link_url": "/guide",
         "link_label": "このサイトについて",
+        "link_url_en": "/en/guide-en",
+        "link_label_en": "About this site",
         "secondary_url": "/articles",
-        "secondary_label": "記事一覧"
+        "secondary_label": "記事一覧",
+        "secondary_url_en": "/en/articles",
+        "secondary_label_en": "Articles"
       },
       {
         "type": "cards",
@@ -125,12 +129,14 @@
         "tag": "starter",
         "limit": 4,
         "title": "サンプル画像",
+        "title_en": "Sample images",
         "layout": "justified"
       },
       {
         "type": "article_list",
         "limit": 6,
-        "title": "最新の記事"
+        "title": "最新の記事",
+        "title_en": "Recent articles"
       }
     ]
   },

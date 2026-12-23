@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
 import { getSampleDemo } from '../sorus-design.ts';
+import { localizeFrontSection } from '../sorus-front-section.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
@@ -59,6 +60,10 @@ test('fixture client reads all schema 1 documents with paired details and local 
   const [site, articles, pages] = await Promise.all([client.getSite(), client.getArticles(), client.getPages()]);
   assert.deepEqual(site.languages.map(({ lang }) => lang), ['ja', 'en']);
   assert.deepEqual(site.front.sections.map(({ type }) => type), ['hero', 'cards', 'gallery', 'article_list']);
+  assert.ok((await client.getPages()).items.some(({ lang, slug }) => lang === 'en' && slug === 'guide-en'));
+  assert.ok((await client.getArticles()).items.some(({ lang }) => lang === 'en'));
+  assert.ok(site.front.sections.some(({ link_url_en }) => link_url_en === '/en/guide-en'));
+  assert.ok(site.front.sections.some(({ secondary_url_en }) => secondary_url_en === '/en/articles'));
   assert.ok(pages.items.some((item) => item.lang === 'ja' && item.parent_slug === 'guide'));
   assert.ok(pages.items.some((item) => item.lang === 'en' && item.parent_slug === 'guide-en'));
   assert.ok(articles.items.every((item, index) => index === 0 ||
@@ -99,6 +104,40 @@ test('fixture client reads all schema 1 documents with paired details and local 
     for (const path of paths) if (path) assert.ok((await stat(new URL('.' + path, fixtures))).size);
   }
   await assert.rejects(client.getPage('../site'), /one URL segment/);
+});
+
+test('localizeFrontSection applies optional English fields and leaves other languages unchanged', () => {
+  const section = {
+    type: 'hero' as const,
+    title: '日本語見出し', title_en: 'English heading',
+    link_url: '/guide', link_url_en: '/en/guide-en',
+    link_label: '案内', link_label_en: 'About this site',
+    secondary_url: '/articles', secondary_url_en: '/en/articles',
+    secondary_label: '記事', secondary_label_en: 'Articles',
+  };
+  assert.deepEqual(localizeFrontSection(section, 'en'), {
+    ...section, title: 'English heading', link_url: '/en/guide-en', link_label: 'About this site',
+    secondary_url: '/en/articles', secondary_label: 'Articles',
+  });
+  const withoutEnglish = { type: 'hero' as const, title: 'Japanese', link_url: '/guide', link_label: '案内' };
+  assert.deepEqual(localizeFrontSection(withoutEnglish, 'en'), withoutEnglish);
+  const emptyEnglish = { ...withoutEnglish, title_en: '', link_url_en: '', link_label_en: '' };
+  assert.deepEqual(localizeFrontSection(emptyEnglish, 'en'), emptyEnglish);
+  assert.deepEqual(localizeFrontSection(section, 'ja'), section);
+  const external = { ...section, link_url_en: 'https://example.com/en' };
+  assert.equal(localizeFrontSection(external, 'en').link_url, 'https://example.com/en');
+});
+
+test('localizeFrontSection supplies localized labels only for links with empty labels', () => {
+  const hero = { type: 'hero' as const, link_url: '/guide', secondary_url: '/details' };
+  assert.equal(localizeFrontSection(hero, 'ja').link_label, '詳しく見る');
+  assert.equal(localizeFrontSection(hero, 'ja').secondary_label, '詳細を見る');
+  assert.equal(localizeFrontSection(hero, 'en').link_label, 'Learn more');
+  assert.equal(localizeFrontSection(hero, 'en').secondary_label, 'View details');
+  assert.equal(localizeFrontSection({ type: 'gallery', link_url: '/gallery' }, 'ja').link_label, 'すべて見る');
+  assert.equal(localizeFrontSection({ type: 'gallery', link_url: '/gallery' }, 'en').link_label, 'View all');
+  assert.equal(localizeFrontSection({ type: 'hero' }, 'en').link_label, undefined);
+  assert.equal(localizeFrontSection({ type: 'hero', link_url: '/guide', link_label: 'Existing' }, 'en').link_label, 'Existing');
 });
 
 test('fixture client reads a Japanese-only minimal site with no articles', async (t) => {

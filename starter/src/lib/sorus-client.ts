@@ -113,8 +113,9 @@ function readSiteData(data: JsonObject): SiteData {
     front: isObject(front) &&
       isObjectList(front.pages, (entry) => hasStrings(entry, 'lang', 'slug')) &&
       isObjectList(front.sections, (entry) => hasStrings(entry, 'type') &&
-        optionalStrings(entry, 'tag', 'title', 'layout', 'link_url', 'link_label',
-          'secondary_url', 'secondary_label', 'article_tag') &&
+        optionalStrings(entry, 'tag', 'title', 'title_en', 'layout', 'link_url', 'link_label',
+          'link_url_en', 'link_label_en', 'secondary_url', 'secondary_label',
+          'secondary_url_en', 'secondary_label_en', 'article_tag') &&
         (!('limit' in entry) || Number.isInteger(entry.limit)) &&
         (!('pages' in entry) || (Array.isArray(entry.pages) &&
           entry.pages.every((slug: unknown) => typeof slug === 'string')))),
