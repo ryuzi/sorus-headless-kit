@@ -36,7 +36,7 @@ SORUS_USE_FIXTURES=0
 SORUS_SAMPLE=kasumi
 ```
 
-`starter` フォルダーで `npm run dev` を実行します。画面の右下に置き場の URL が出て、自分の記事と画像が見えれば成功です。同じ PC で動く SORUS にもつなげます。
+`starter` フォルダーで `npm run dev` を実行します。画面の右下に「data.example.com の記事」のように置き場の名前が出て、自分の記事と画像が見えれば成功です。同じ PC で動く SORUS にもつなげます。
 
 ## 3. 読者向けサイトを公開する
 
