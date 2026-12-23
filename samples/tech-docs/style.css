@@ -6,43 +6,319 @@
 
 @layer tokens {
   [data-design='tech-docs'] {
-    --canvas: oklch(.984 .003 230);
-    --surface: oklch(.962 .005 230);
-    --surface-elevated: oklch(.997 .002 230);
-    --tint: oklch(.932 .014 195);
-    --text: oklch(.175 .012 240);
-    --muted: oklch(.44 .016 235);
-    --line: oklch(.845 .01 230);
-    --accent: oklch(.405 .095 195);
-    --accent-hover: oklch(.32 .085 195);
-    --on-accent: oklch(.99 .003 230);
+    --canvas: oklch(.972 .006 220);
+    --surface: oklch(.95 .01 220);
+    --surface-elevated: oklch(.992 .003 220);
+    --tint: oklch(.92 .022 205);
+    --text: oklch(.2 .03 240);
+    --muted: oklch(.42 .03 235);
+    --line: oklch(.83 .018 222);
+    --accent: oklch(.405 .085 205);
+    --accent-hover: oklch(.32 .075 210);
+    --on-accent: oklch(.99 .003 220);
     --font-display: 'Inter', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
     --font-body: 'Inter', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-mono: 'JetBrains Mono', 'Noto Sans JP', 'Hiragino Sans', monospace;
     --radius: .25rem;
     --width: 72rem;
     --measure: 44rem;
+
+    /* 昼: ink on drafting paper, by a window */
+    --paper: oklch(.983 .007 210);
+    --lamp: oklch(.995 .01 95);
+    --stain: oklch(.55 .03 230);
+    --grid: oklch(.62 .06 225 / .3);
+    --ink: oklch(.3 .07 230);
+    --part: oklch(.965 .014 212);
+    --part-low: oklch(.91 .03 215);
+    --wall: oklch(.6 .065 222); /* the cut side of a plate or gear */
+    --shade: oklch(.4 .05 230 / .26);
+    --signal: oklch(.63 .21 38);
+    --signal-heart: oklch(.72 .2 48);
+    --pencil: .34; /* construction lines */
+    --beam: oklch(.995 .03 92 / .34); /* window light crossing the sheet */
+    --calm: 68%; /* clean sheet behind the text */
   }
 
   @media (prefers-color-scheme: dark) {
     [data-design='tech-docs'] {
-      --canvas: oklch(.146 .008 240);
-      --surface: oklch(.186 .01 240);
-      --surface-elevated: oklch(.228 .012 240);
-      --tint: oklch(.23 .022 195);
-      --text: oklch(.935 .007 230);
-      --muted: oklch(.695 .014 235);
-      --line: oklch(.315 .012 240);
-      --accent: oklch(.775 .105 192);
-      --accent-hover: oklch(.86 .085 192);
-      --on-accent: oklch(.146 .008 240);
+      --canvas: oklch(.205 .052 252);
+      --surface: oklch(.245 .058 252);
+      --surface-elevated: oklch(.275 .062 251);
+      --tint: oklch(.33 .07 232);
+      --text: oklch(.965 .012 220);
+      --muted: oklch(.815 .035 232);
+      --line: oklch(.42 .07 248);
+      --accent: oklch(.86 .1 200);
+      --accent-hover: oklch(.93 .065 200);
+      --on-accent: oklch(.2 .052 252);
+
+      /* 夜: the same sheet as a blueprint, white lines and an amber lamp */
+      --paper: oklch(.36 .105 250);
+      --lamp: oklch(.47 .12 246);
+      --stain: oklch(.9 .04 235);
+      --grid: oklch(.85 .06 230 / .16);
+      --ink: oklch(.965 .022 215);
+      --part: oklch(.4 .11 249);
+      --part-low: oklch(.33 .1 251);
+      --wall: oklch(.62 .11 240);
+      --shade: oklch(.16 .06 255 / .5);
+      --signal: oklch(.82 .16 75);
+      --signal-heart: oklch(.96 .08 95);
+      --pencil: .4;
+      --beam: oklch(.82 .09 225 / .13);
+      --calm: 48%;
     }
+  }
+
+  /*
+   * 部品: every part is drawn flat, from above, as a pair of masks: the cut shape and its engraved lines.
+   * One tooth is drawn once and repeated by doubling, so a wheel of 96 teeth stays short.
+   * sheet and wires are the drawing around the parts, on a 1000 x 1000 canvas.
+   */
+  [data-design='tech-docs'] {
+    --dial: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='j0'><circle cx='63.5' r='2'/></g><g id='j1'><use href='%23j0'/><use href='%23j0' transform='rotate(90)'/></g><g id='j2'><use href='%23j1'/><use href='%23j1' transform='rotate(180)'/></g></defs><mask id='m'><path fill='white' d='M-105-105h210v210h-210z'/><circle r='57'/><use href='%23j2'/></mask><g mask='url(%23m)'><circle r='100'/></g></svg>");
+    --dial-lines: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='m0'><path d='M84 0H92'/></g><g id='m1'><use href='%23m0'/><use href='%23m0' transform='rotate(6)'/></g><g id='m2'><use href='%23m1'/><use href='%23m1' transform='rotate(12)'/></g><g id='m3'><use href='%23m2'/><use href='%23m2' transform='rotate(24)'/><use href='%23m2' transform='rotate(48)'/></g><g id='m4'><use href='%23m3'/><use href='%23m3' transform='rotate(72)'/><use href='%23m3' transform='rotate(144)'/><use href='%23m3' transform='rotate(216)'/><use href='%23m3' transform='rotate(288)'/></g></defs><defs><g id='q0'><path d='M88.6 0H92'/></g><g id='q1'><use href='%23q0'/><use href='%23q0' transform='rotate(1.2)'/></g><g id='q2'><use href='%23q1'/><use href='%23q1' transform='rotate(2.4)'/></g><g id='q3'><use href='%23q2'/><use href='%23q2' transform='rotate(4.8)'/><use href='%23q2' transform='rotate(9.6)'/></g><g id='q4'><use href='%23q3'/><use href='%23q3' transform='rotate(14.4)'/><use href='%23q3' transform='rotate(28.8)'/><use href='%23q3' transform='rotate(43.2)'/><use href='%23q3' transform='rotate(57.6)'/></g><g id='q5'><use href='%23q4'/><use href='%23q4' transform='rotate(72)'/><use href='%23q4' transform='rotate(144)'/><use href='%23q4' transform='rotate(216)'/><use href='%23q4' transform='rotate(288)'/></g></defs><defs><g id='h0'><path d='M71-1.3H82V1.3H71z'/></g><g id='h1'><use href='%23h0'/><use href='%23h0' transform='rotate(30)'/></g><g id='h2'><use href='%23h1'/><use href='%23h1' transform='rotate(60)'/></g><g id='h3'><use href='%23h2'/><use href='%23h2' transform='rotate(120)'/><use href='%23h2' transform='rotate(240)'/></g></defs><defs><g id='j0'><circle cx='63.5' r='2'/></g><g id='j1'><use href='%23j0'/><use href='%23j0' transform='rotate(90)'/></g><g id='j2'><use href='%23j1'/><use href='%23j1' transform='rotate(180)'/></g></defs><g fill='none' stroke='white' stroke-width='.7'><circle r='100'/><circle r='57'/><use href='%23m4'/><use href='%23j2'/><g stroke-width='.4'><use href='%23q5'/><circle r='97.6'/><circle r='92'/><circle r='84'/><circle r='68'/><circle r='59.4'/></g></g><g fill='white'><use href='%23h3'/></g></svg>");
+    --hand: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><path d='M-24-1.1L-20-3.4L-8-2.2A8.4 8.4 0 0 1 7.6-3.4L56-1.3L58-3.6L80 0L58 3.6L56 1.3L7.6 3.4A8.4 8.4 0 0 1-8 2.2L-20 3.4L-24 1.1z'/></svg>");
+    --wheel: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M0 0L88.3 -7.2L88.9 -4.2L100 -2L100 2L88.9 4.2L88.3 7.2z'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(9)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(18)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(36)'/></g><g id='a4'><use href='%23a3'/><use href='%23a3' transform='rotate(72)'/><use href='%23a3' transform='rotate(144)'/><use href='%23a3' transform='rotate(216)'/><use href='%23a3' transform='rotate(288)'/></g></defs><defs><g id='b0'><path d='M22.1 9.3Q23.1 6.5 26.1 7.1L62.8 4.5Q65.8 4.7 65.6 7.7A66 66 0 0 1 27.5 60Q24.8 61.2 23.7 58.4L14.8 22.6Q13.3 20 15.7 18.1A24 24 0 0 0 22.1 9.3z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(72)'/><use href='%23b0' transform='rotate(144)'/><use href='%23b0' transform='rotate(216)'/><use href='%23b0' transform='rotate(288)'/></g></defs><mask id='m'><path fill='white' d='M-105-105h210v210h-210z'/><use href='%23b1'/><circle r='8'/></mask><g mask='url(%23m)'><use href='%23a4'/><circle r='88.7'/></g></svg>");
+    --wheel-lines: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M88.7 -7L88.9 -4.2L100 -2L100 2L88.9 4.2L88.7 7'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(9)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(18)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(36)'/></g><g id='a4'><use href='%23a3'/><use href='%23a3' transform='rotate(72)'/><use href='%23a3' transform='rotate(144)'/><use href='%23a3' transform='rotate(216)'/><use href='%23a3' transform='rotate(288)'/></g></defs><defs><g id='b0'><path d='M22.1 9.3Q23.1 6.5 26.1 7.1L62.8 4.5Q65.8 4.7 65.6 7.7A66 66 0 0 1 27.5 60Q24.8 61.2 23.7 58.4L14.8 22.6Q13.3 20 15.7 18.1A24 24 0 0 0 22.1 9.3z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(72)'/><use href='%23b0' transform='rotate(144)'/><use href='%23b0' transform='rotate(216)'/><use href='%23b0' transform='rotate(288)'/></g></defs><g fill='none' stroke='white' stroke-width='1.35'><use href='%23a4'/><use href='%23b1'/><circle r='8'/><g stroke-width='.8'><circle r='83'/><circle r='81'/><circle r='70'/><circle r='20'/><circle r='13'/></g></g></svg>");
+    --small: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M0 0L84 -9.8L84.8 -5.7L100 -2.9L100 2.9L84.8 5.7L84 9.8z'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(12.857000000000001)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(25.714000000000002)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(51.428999999999995)'/><use href='%23a2' transform='rotate(102.85700000000001)'/><use href='%23a2' transform='rotate(154.286)'/><use href='%23a2' transform='rotate(205.71400000000003)'/><use href='%23a2' transform='rotate(257.143)'/><use href='%23a2' transform='rotate(308.57099999999997)'/></g></defs><defs><g id='b0'><path d='M25.8 10.8Q26.8 8 29.8 8.6L56.7 5.5Q59.7 5.8 59.4 8.7A60 60 0 0 1 -22.1 55.8Q-24.9 54.6 -23.6 51.9L-7.4 30.1Q-6.5 27.2 -3.5 27.8A28 28 0 0 0 25.8 10.8z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(120)'/><use href='%23b0' transform='rotate(240)'/></g></defs><mask id='m'><path fill='white' d='M-105-105h210v210h-210z'/><use href='%23b1'/><circle r='10'/></mask><g mask='url(%23m)'><use href='%23a3'/><circle r='84.7'/></g></svg>");
+    --small-lines: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M84.5 -9.5L84.8 -5.7L100 -2.9L100 2.9L84.8 5.7L84.5 9.5'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(12.857000000000001)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(25.714000000000002)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(51.428999999999995)'/><use href='%23a2' transform='rotate(102.85700000000001)'/><use href='%23a2' transform='rotate(154.286)'/><use href='%23a2' transform='rotate(205.71400000000003)'/><use href='%23a2' transform='rotate(257.143)'/><use href='%23a2' transform='rotate(308.57099999999997)'/></g></defs><defs><g id='b0'><path d='M25.8 10.8Q26.8 8 29.8 8.6L56.7 5.5Q59.7 5.8 59.4 8.7A60 60 0 0 1 -22.1 55.8Q-24.9 54.6 -23.6 51.9L-7.4 30.1Q-6.5 27.2 -3.5 27.8A28 28 0 0 0 25.8 10.8z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(120)'/><use href='%23b0' transform='rotate(240)'/></g></defs><g fill='none' stroke='white' stroke-width='1.8'><use href='%23a3'/><use href='%23b1'/><circle r='10'/><g stroke-width='1.1'><circle r='78'/><circle r='75'/><circle r='64'/><circle r='23'/><circle r='15'/></g></g></svg>");
+    --great: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M0 0L94.9 -3.2L95.4 -1.9L100 -.9L100 .9L95.4 1.9L94.9 3.2z'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(3.75)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(7.5)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(15)'/></g><g id='a4'><use href='%23a3'/><use href='%23a3' transform='rotate(30)'/></g><g id='a5'><use href='%23a4'/><use href='%23a4' transform='rotate(60)'/></g><g id='a6'><use href='%23a5'/><use href='%23a5' transform='rotate(120)'/><use href='%23a5' transform='rotate(240)'/></g></defs><defs><g id='b0'><path d='M18.7 7.1Q19.6 4.2 22.5 4.7L73.9 2.9Q76.9 3 76.8 6A77 77 0 0 1 43.6 63.5Q41.1 65.1 39.5 62.6L15.3 17.2Q13.4 14.8 15.5 12.7A20 20 0 0 0 18.7 7.1z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(60)'/></g><g id='b2'><use href='%23b1'/><use href='%23b1' transform='rotate(120)'/><use href='%23b1' transform='rotate(240)'/></g></defs><defs><g id='c0'><circle cx='13.8' r='1.5'/></g><g id='c1'><use href='%23c0'/><use href='%23c0' transform='rotate(60)'/></g><g id='c2'><use href='%23c1'/><use href='%23c1' transform='rotate(120)'/><use href='%23c1' transform='rotate(240)'/></g></defs><mask id='m'><path fill='white' d='M-105-105h210v210h-210z'/><use href='%23b2'/><circle r='6'/><use href='%23c2'/></mask><g mask='url(%23m)'><use href='%23a6'/><circle r='95.1'/></g></svg>");
+    --great-lines: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M95.3 -3.1L95.4 -1.9L100 -.9L100 .9L95.4 1.9L95.3 3.1'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(3.75)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(7.5)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(15)'/></g><g id='a4'><use href='%23a3'/><use href='%23a3' transform='rotate(30)'/></g><g id='a5'><use href='%23a4'/><use href='%23a4' transform='rotate(60)'/></g><g id='a6'><use href='%23a5'/><use href='%23a5' transform='rotate(120)'/><use href='%23a5' transform='rotate(240)'/></g></defs><defs><g id='b0'><path d='M18.7 7.1Q19.6 4.2 22.5 4.7L73.9 2.9Q76.9 3 76.8 6A77 77 0 0 1 43.6 63.5Q41.1 65.1 39.5 62.6L15.3 17.2Q13.4 14.8 15.5 12.7A20 20 0 0 0 18.7 7.1z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(60)'/></g><g id='b2'><use href='%23b1'/><use href='%23b1' transform='rotate(120)'/><use href='%23b1' transform='rotate(240)'/></g></defs><defs><g id='c0'><circle cx='13.8' r='1.5'/></g><g id='c1'><use href='%23c0'/><use href='%23c0' transform='rotate(60)'/></g><g id='c2'><use href='%23c1'/><use href='%23c1' transform='rotate(120)'/><use href='%23c1' transform='rotate(240)'/></g></defs><defs><g id='d0'><path d='M82 0L85 0'/></g><g id='d1'><use href='%23d0'/><use href='%23d0' transform='rotate(2)'/></g><g id='d2'><use href='%23d1'/><use href='%23d1' transform='rotate(4)'/></g><g id='d3'><use href='%23d2'/><use href='%23d2' transform='rotate(8)'/><use href='%23d2' transform='rotate(16)'/></g><g id='d4'><use href='%23d3'/><use href='%23d3' transform='rotate(24)'/><use href='%23d3' transform='rotate(48)'/></g><g id='d5'><use href='%23d4'/><use href='%23d4' transform='rotate(72)'/><use href='%23d4' transform='rotate(144)'/><use href='%23d4' transform='rotate(216)'/><use href='%23d4' transform='rotate(288)'/></g></defs><g fill='none' stroke='white' stroke-width='0.62'><use href='%23a6'/><use href='%23b2'/><circle r='6'/><g stroke-width='.4'><use href='%23c2'/><use href='%23d5'/><circle r='92'/><circle r='90.6'/><circle r='80'/><circle r='17.5'/><circle r='10.5'/><circle r='9'/></g></g></svg>");
+    --pinion: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M0 0L72.1 -14.9L73.5 -8.7L99.9 -5.1L99.9 5.1L73.5 8.7L72.1 14.9z'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(22.5)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(45)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(90)'/></g><g id='a4'><use href='%23a3'/><use href='%23a3' transform='rotate(180)'/></g></defs><defs><g id='b0'><path d='M31.9 11.9Q32.8 9 35.8 9.5L48.6 6.1Q51.6 6.5 51.1 9.4A52 52 0 0 1 -17.4 49Q-20.2 47.9 -19 45.2L-9.6 35.7Q-8.6 32.9 -5.7 33.5A34 34 0 0 0 31.9 11.9z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(120)'/><use href='%23b0' transform='rotate(240)'/></g></defs><mask id='m'><path fill='white' d='M-105-105h210v210h-210z'/><use href='%23b1'/><circle r='14'/></mask><g mask='url(%23m)'><use href='%23a4'/><circle r='73.7'/></g></svg>");
+    --pinion-lines: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='a0'><path d='M72.6 -14.4L73.5 -8.7L99.9 -5.1L99.9 5.1L73.5 8.7L72.6 14.4'/></g><g id='a1'><use href='%23a0'/><use href='%23a0' transform='rotate(22.5)'/></g><g id='a2'><use href='%23a1'/><use href='%23a1' transform='rotate(45)'/></g><g id='a3'><use href='%23a2'/><use href='%23a2' transform='rotate(90)'/></g><g id='a4'><use href='%23a3'/><use href='%23a3' transform='rotate(180)'/></g></defs><defs><g id='b0'><path d='M31.9 11.9Q32.8 9 35.8 9.5L48.6 6.1Q51.6 6.5 51.1 9.4A52 52 0 0 1 -17.4 49Q-20.2 47.9 -19 45.2L-9.6 35.7Q-8.6 32.9 -5.7 33.5A34 34 0 0 0 31.9 11.9z'/></g><g id='b1'><use href='%23b0'/><use href='%23b0' transform='rotate(120)'/><use href='%23b0' transform='rotate(240)'/></g></defs><g fill='none' stroke='white' stroke-width='2.6'><use href='%23a4'/><use href='%23b1'/><circle r='14'/><g stroke-width='1.6'><circle r='66'/><circle r='28'/><circle r='20'/></g></g></svg>");
+    --balance: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='s0'><path d='M97.5-2.6h4.6v5.2h-4.6z'/></g><g id='s1'><use href='%23s0'/><use href='%23s0' transform='rotate(25.714000000000002)'/></g><g id='s2'><use href='%23s1'/><use href='%23s1' transform='rotate(51.428999999999995)'/><use href='%23s1' transform='rotate(102.85700000000001)'/><use href='%23s1' transform='rotate(154.286)'/><use href='%23s1' transform='rotate(205.71400000000003)'/><use href='%23s1' transform='rotate(257.143)'/><use href='%23s1' transform='rotate(308.57099999999997)'/></g></defs><defs><g id='o0'><path d='M14.6 8.7Q16.2 5 20.1 6L79.9 3.4Q83.9 3.6 83.7 7.6A84 84 0 0 1 -83.7 7.6Q-83.9 3.6 -79.9 3.4L-20.1 6Q-16.2 5 -14.6 8.7A17 17 0 0 0 14.6 8.7z'/></g><g id='o1'><use href='%23o0'/><use href='%23o0' transform='rotate(180)'/></g></defs><mask id='m'><path fill='white' d='M-105-105h210v210h-210z'/><use href='%23o1'/><circle r='4'/></mask><g mask='url(%23m)'><use href='%23s2'/><circle r='97'/></g></svg>");
+    --balance-lines: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='s0'><path d='M97.5-2.6h4.6v5.2h-4.6z'/></g><g id='s1'><use href='%23s0'/><use href='%23s0' transform='rotate(25.714000000000002)'/></g><g id='s2'><use href='%23s1'/><use href='%23s1' transform='rotate(51.428999999999995)'/><use href='%23s1' transform='rotate(102.85700000000001)'/><use href='%23s1' transform='rotate(154.286)'/><use href='%23s1' transform='rotate(205.71400000000003)'/><use href='%23s1' transform='rotate(257.143)'/><use href='%23s1' transform='rotate(308.57099999999997)'/></g></defs><defs><g id='o0'><path d='M14.6 8.7Q16.2 5 20.1 6L79.9 3.4Q83.9 3.6 83.7 7.6A84 84 0 0 1 -83.7 7.6Q-83.9 3.6 -79.9 3.4L-20.1 6Q-16.2 5 -14.6 8.7A17 17 0 0 0 14.6 8.7z'/></g><g id='o1'><use href='%23o0'/><use href='%23o0' transform='rotate(180)'/></g></defs><g fill='none' stroke='white' stroke-width='1.2'><use href='%23s2'/><use href='%23o1'/><circle r='97'/><circle r='4'/><g stroke-width='.7'><circle r='94.6'/><circle r='87'/><circle r='13'/><circle r='8'/></g></g></svg>");
+    --spring: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'><path fill='none' stroke='white' stroke-width='.85' d='M9 0A9.9 9.9 0 0 1 -10.8 0A11.6 11.6 0 0 1 12.5 0A13.4 13.4 0 0 1 -14.3 0A15.1 15.1 0 0 1 16 0A16.9 16.9 0 0 1 -17.8 0A18.6 18.6 0 0 1 19.5 0A20.4 20.4 0 0 1 -21.3 0A22.1 22.1 0 0 1 23 0A23.9 23.9 0 0 1 -24.8 0A25.6 25.6 0 0 1 26.5 0A27.4 27.4 0 0 1 -28.3 0A29.1 29.1 0 0 1 30 0A30.9 30.9 0 0 1 -31.8 0A32.6 32.6 0 0 1 33.5 0A34.4 34.4 0 0 1 -35.3 0A36.1 36.1 0 0 1 37 0A37.9 37.9 0 0 1 -38.8 0A39.6 39.6 0 0 1 40.5 0A41.4 41.4 0 0 1 -42.3 0l6 9'/></svg>");
+    --plate: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><mask id='m'><path fill='white' d='M-105-105h210v210h-210z'/><path d='M-52-34A62 62 0 0 1 8-61.5L5-40A41 41 0 0 0-32-26zM58 22A62 62 0 0 1 12 61L8 41A41 41 0 0 0 38 15z'/><circle cx='58.7' cy='58.7' r='3'/><circle cx='-58.7' cy='58.7' r='3'/><circle cx='-58.7' cy='-58.7' r='3'/><circle cx='58.7' cy='-58.7' r='3'/><circle cx='-41' cy='22' r='3.3'/><circle cx='30' cy='-34' r='2.7'/><circle cx='-16' cy='46' r='1.8'/><circle r='5'/></mask><g mask='url(%23m)'><circle r='100'/></g></svg>");
+    --plate-lines: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-105 -105 210 210'><defs><g id='g0'><path d='M91 0H95'/></g><g id='g1'><use href='%23g0'/><use href='%23g0' transform='rotate(5)'/></g><g id='g2'><use href='%23g1'/><use href='%23g1' transform='rotate(10)'/></g><g id='g3'><use href='%23g2'/><use href='%23g2' transform='rotate(20)'/></g><g id='g4'><use href='%23g3'/><use href='%23g3' transform='rotate(40)'/><use href='%23g3' transform='rotate(80)'/></g><g id='g5'><use href='%23g4'/><use href='%23g4' transform='rotate(120)'/><use href='%23g4' transform='rotate(240)'/></g></defs><defs><g id='k0'><path d='M93 0H95'/></g><g id='k1'><use href='%23k0'/><use href='%23k0' transform='rotate(1)'/></g><g id='k2'><use href='%23k1'/><use href='%23k1' transform='rotate(2)'/></g><g id='k3'><use href='%23k2'/><use href='%23k2' transform='rotate(4)'/></g><g id='k4'><use href='%23k3'/><use href='%23k3' transform='rotate(8)'/><use href='%23k3' transform='rotate(16)'/></g><g id='k5'><use href='%23k4'/><use href='%23k4' transform='rotate(24)'/><use href='%23k4' transform='rotate(48)'/></g><g id='k6'><use href='%23k5'/><use href='%23k5' transform='rotate(72)'/><use href='%23k5' transform='rotate(144)'/><use href='%23k5' transform='rotate(216)'/><use href='%23k5' transform='rotate(288)'/></g></defs><clipPath id='c'><circle r='74'/></clipPath><g fill='none' stroke='white' stroke-width='.6'><circle r='100'/><circle r='77'/><path d='M-52-34A62 62 0 0 1 8-61.5L5-40A41 41 0 0 0-32-26zM58 22A62 62 0 0 1 12 61L8 41A41 41 0 0 0 38 15z'/><circle r='5'/><circle r='12'/><circle cx='-41' cy='22' r='11'/><circle cx='-41' cy='22' r='3.3'/><circle cx='30' cy='-34' r='9'/><circle cx='30' cy='-34' r='2.7'/><circle cx='-16' cy='46' r='6'/><circle cx='-16' cy='46' r='1.8'/><circle cx='58.7' cy='58.7' r='3'/><circle cx='58.7' cy='58.7' r='5.4'/><circle cx='-58.7' cy='58.7' r='3'/><circle cx='-58.7' cy='58.7' r='5.4'/><circle cx='-58.7' cy='-58.7' r='3'/><circle cx='-58.7' cy='-58.7' r='5.4'/><circle cx='58.7' cy='-58.7' r='3'/><circle cx='58.7' cy='-58.7' r='5.4'/><g stroke-width='.34'><use href='%23g5'/><use href='%23k6'/><circle r='97.8'/><circle r='90'/><circle r='74'/><circle r='14'/><circle r='26'/><circle cx='-41' cy='22' r='7.9'/><circle cx='30' cy='-34' r='6.5'/><circle cx='-16' cy='46' r='4.3'/><path stroke-opacity='.55' clip-path='url(%23c)' d='M-100 80L-60-80M-90.6 80L-50.6-80M-81.2 80L-41.2-80M-71.8 80L-31.799999999999997-80M-62.4 80L-22.4-80M-53 80L-13-80M-43.599999999999994 80L-3.5999999999999943-80M-34.2 80L5.799999999999997-80M-24.799999999999997 80L15.200000000000003-80M-15.399999999999991 80L24.60000000000001-80M-6 80L34-80M3.4000000000000057 80L43.400000000000006-80M12.800000000000011 80L52.80000000000001-80M22.200000000000003 80L62.2-80M31.599999999999994 80L71.6-80M41 80L81-80M50.400000000000006 80L90.4-80M59.80000000000001 80L99.80000000000001-80M69.20000000000002 80L109.20000000000002-80M78.6 80L118.6-80M88 80L128-80'/></g></g></svg>");
+    --sheet-back: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'><g fill='none' stroke='white'><g stroke-width='.8' stroke-opacity='.5'><circle cx='500' cy='500' r='470'/><path d='M-200 475H1200M168 168L832 832M832 168L168 832'/></g><g stroke-dasharray='26 6 4 6'><ellipse cx='500' cy='475' rx='452' ry='180.8'/><path d='M271 738V120M729 738V120'/></g><path d='M958 135V830M948 135H968M948 298H968M948 475H968M948 665H968M948 830H968M958 135l-4 14h8zM958 830l-4-14h8z'/></g></svg>");
+    --sheet-front: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'><g fill='none' stroke='white' stroke-width='1.5'><circle cx='808' cy='44' r='20'/><path d='M791.8 55.7L736 96'/><circle cx='736' cy='96' r='3' fill='white'/><circle cx='846' cy='196' r='20'/><path d='M832.6 210.9L792 256'/><circle cx='792' cy='256' r='3' fill='white'/><circle cx='850' cy='366' r='20'/><path d='M835 379.2L800 410'/><circle cx='800' cy='410' r='3' fill='white'/><circle cx='232' cy='648' r='20'/><path d='M251.4 652.8L313 668'/><circle cx='313' cy='668' r='3' fill='white'/><circle cx='846' cy='700' r='20'/><path d='M830.6 712.7L800 738'/><circle cx='800' cy='738' r='3' fill='white'/><path stroke-dasharray='22 6 4 6' d='M500-60V190M500 380V470M500 748V826M271 922V772M729 922V772'/><g stroke-width='1.2'><path d='M260 728v7a11 4.4 0 0 0 22 0v-7M266 739v30a5 2 0 0 0 10 0v-30M266 746l10 4M266 753l10 4M266 760l10 4'/><ellipse cx='271' cy='728' rx='11' ry='4.4'/><path d='M264 729.6l14-3.2'/><path d='M718 728v7a11 4.4 0 0 0 22 0v-7M724 739v30a5 2 0 0 0 10 0v-30M724 746l10 4M724 753l10 4M724 760l10 4'/><ellipse cx='729' cy='728' rx='11' ry='4.4'/><path d='M722 729.6l14-3.2'/></g></g><g fill='white' font-family='ui-monospace,Consolas,monospace' font-size='22' text-anchor='middle'><text x='808' y='51.5'>1</text><text x='846' y='203.5'>2</text><text x='850' y='373.5'>3</text><text x='232' y='655.5'>4</text><text x='846' y='707.5'>5</text></g></svg>");
+    --wires: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'><g fill='none' stroke='white' stroke-width='2.8'><g id='w'><path d='M766 153.9A270 108 0 0 1 234.1 153.9'/><path d='M651.7 145.8A154 61.6 0 0 1 348.3 145.8'/><path d='M577.6 326.2A160 64 0 0 1 262.4 326.2'/><path d='M790.3 288.8A112 44.8 0 0 1 569.7 288.8'/><path d='M845.7 499.6A351 140.4 0 0 1 154.3 499.6'/><path d='M685.2 678.2A188 75.2 0 0 1 314.8 678.2'/><path d='M884.1 857.3A390 156 0 0 1 115.9 857.3'/><path d='M795.5 851A300 120 0 0 1 204.5 851'/><path d='M500-60V190M500 380V470M500 748V826'/><path d='M791.8 55.7L736 96'/><path d='M832.6 210.9L792 256'/><path d='M835 379.2L800 410'/><path d='M251.4 652.8L313 668'/><path d='M830.6 712.7L800 738'/></g><g stroke-opacity='.22'><use href='%23w' stroke-width='11'/></g></g></svg>");
+    --fibre: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0086 .0129' numOctaves='7' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.4 0 0 0 -.9'/></filter><rect width='700' height='700' filter='url(%23f)'/></svg>");
   }
 }
 
 @layer design {
-  [data-design='tech-docs'] main { padding-block-start: clamp(1.5rem, 4vi, 3.25rem); }
+  /* Every page is a full-bleed grid: text in the middle column, the drawing across all three. */
+  [data-design='tech-docs'] main {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(var(--width), 100% - clamp(2rem, 8vi, 8rem)) minmax(0, 1fr);
+    align-content: start;
+    inline-size: 100%;
+    padding-block-start: clamp(1.5rem, 4vi, 3.25rem);
+  }
 
+  [data-design='tech-docs'] main > * { grid-column: 2; min-inline-size: 0; }
+  [data-design='tech-docs'] main > .hero { grid-column: 1 / -1; }
+  [data-design='tech-docs'] main:has(> .hero) { padding-block-start: 0; }
+
+  /*
+   * --- 図面 ---
+   * An exploded view of a clock movement. .scene holds sixteen empty <i> layers, painted back to front:
+   * 1 paper, 2 grid and folds, 3 construction lines, 4 plate, 5 balance, 6 hairspring, 7 great wheel, 8 pinion,
+   * 9 and 10 wheel pair, 11 dial, 12 hand, 13 numbers and centre line, 14 signal, 15 window light. 16 is free.
+   * --stage is the side of the square it is drawn in; --x, --y and --d place a part as fractions of it.
+   */
+  [data-design='tech-docs'] .hero {
+    --header: 3.9rem;
+    --gutter: max(clamp(1rem, 4vi, 4rem), (100% - var(--width)) / 2);
+    --copy: 34rem;
+    --tilt: .4; /* 1 looks straight down, 0 from the side. The sheet is drawn for .4 */
+    --stage: clamp(36rem, min(56.5vi, 101svh - var(--header)), 64rem);
+    --left: calc(100% - var(--gutter) * .6 - var(--stage) * .95);
+    --top: calc(49% - var(--stage) * .5);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    align-items: start;
+    min-block-size: clamp(38rem, 100svh - var(--header), 68rem);
+    padding-inline: var(--gutter);
+    padding-block: clamp(2.4rem, 10svh, 7rem) 6rem;
+  }
+
+  [data-design='tech-docs'] .scene,
+  [data-design='tech-docs'] .scene::before,
+  [data-design='tech-docs'] .scene::after {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  [data-design='tech-docs'] .scene {
+    z-index: -1;
+    background: radial-gradient(ellipse 70% 80% at 70% 42%, var(--lamp), var(--paper) 55%, var(--canvas));
+  }
+
+  /* The plan view: the great wheel seen from straight above, in pencil */
+  [data-design='tech-docs'] .scene::before {
+    inset: 46% auto auto calc(var(--gutter) - 13rem);
+    inline-size: 42rem;
+    aspect-ratio: 1;
+    background: var(--ink);
+    mask: var(--great-lines) 0 0 / 100% 100%;
+    opacity: calc(var(--pencil) * .5);
+    content: '';
+  }
+
+  /* The sheet melts into the page below. */
+  [data-design='tech-docs'] .scene::after {
+    background: linear-gradient(to top, var(--canvas), transparent 9%);
+    content: '';
+  }
+
+  [data-design='tech-docs'] .scene > i,
+  [data-design='tech-docs'] .scene > i::before,
+  [data-design='tech-docs'] .scene > i::after {
+    position: absolute;
+    display: block;
+  }
+
+  [data-design='tech-docs'] .scene > i {
+    --x: .5;
+    --y: .5;
+    --d: 1;
+    inset-block-start: calc(var(--top) + var(--stage) * (var(--y) - var(--d) / 2));
+    inset-inline-start: calc(var(--left) + var(--stage) * (var(--x) - var(--d) / 2));
+    inline-size: calc(var(--stage) * var(--d));
+    aspect-ratio: 1;
+  }
+
+  [data-design='tech-docs'] .scene > i::before,
+  [data-design='tech-docs'] .scene > i::after { inset: 0; }
+
+  [data-design='tech-docs'] .scene > i:is(:nth-child(1), :nth-child(2), :nth-child(15)) {
+    inset: 0;
+    inline-size: auto;
+    aspect-ratio: auto;
+  }
+
+  /* 1: stains and fibre in the paper */
+  [data-design='tech-docs'] .scene > i:nth-child(1) { background: var(--stain); mask: var(--fibre); opacity: .05; }
+
+  /* 2: a grid of 12 and 60, and the folds of a sheet that has been carried around */
+  [data-design='tech-docs'] .scene > i:nth-child(2) {
+    background:
+      repeating-linear-gradient(var(--grid) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(color-mix(in oklab, var(--grid) 45%, transparent) 0 1px, transparent 1px 12px),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--grid) 45%, transparent) 0 1px, transparent 1px 12px);
+  }
+
+  [data-design='tech-docs'] .scene > i:nth-child(2)::before {
+    inset-inline: 34% 32%;
+    border-inline: 1px solid color-mix(in oklab, var(--lamp) 80%, transparent);
+    box-shadow: 1.4rem 0 2.6rem -1.2rem var(--shade), -1.4rem 0 2.6rem -1.2rem var(--shade);
+    opacity: .55;
+    content: '';
+  }
+
+  [data-design='tech-docs'] .scene > i:nth-child(2)::after {
+    inset-block: 57% auto;
+    block-size: 3rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--lamp) 80%, transparent);
+    background: linear-gradient(var(--shade), transparent);
+    opacity: .3;
+    content: '';
+  }
+
+  [data-design='tech-docs'] .scene > i:nth-child(3) { background: var(--ink); mask: var(--sheet-back) 0 0 / 100% 100%; opacity: var(--pencil); }
+
+  /*
+   * 4-12: the parts. ::before is the cut shape and ::after its lines; both turn, then --tilt lays them down.
+   * The stacked shadows pull each outline straight down, which gives the part its thickness.
+   */
+  [data-design='tech-docs'] .scene > i:nth-child(n + 4):nth-child(-n + 11) {
+    filter:
+      drop-shadow(0 1px 0 var(--wall))
+      drop-shadow(0 2px 0 var(--wall))
+      drop-shadow(0 var(--thick, 2px) 0 var(--wall))
+      drop-shadow(0 1px 0 var(--ink))
+      drop-shadow(0 1.6rem .8rem var(--shade));
+  }
+
+  [data-design='tech-docs'] .scene > i:nth-child(n + 4):nth-child(-n + 12)::before {
+    background: var(--fill, var(--part));
+    mask: var(--shape) 0 0 / 100% 100%;
+    transform: scaleY(var(--tilt)) rotate(var(--turn, 0deg));
+    content: '';
+  }
+
+  [data-design='tech-docs'] .scene > i:nth-child(n + 4):nth-child(-n + 11):not(:nth-child(6))::after {
+    background: var(--ink);
+    mask: var(--lines) 0 0 / 100% 100%;
+    transform: scaleY(var(--tilt)) rotate(var(--turn, 0deg));
+    content: '';
+  }
+
+  [data-design='tech-docs'] .scene > i:nth-child(4) { --y: .83; --d: .819; --thick: 9px; --shape: var(--plate); --lines: var(--plate-lines); --fill: linear-gradient(150deg, var(--part) 20%, var(--part-low)); }
+  [data-design='tech-docs'] .scene > i:nth-child(5) { --y: .665; --d: .399; --thick: 5px; --shape: var(--balance); --lines: var(--balance-lines); --turn: 24deg; }
+  [data-design='tech-docs'] .scene > i:nth-child(6) { --y: .628; --d: .21; --thick: 1px; --shape: var(--spring); --fill: var(--signal); --wall: transparent; --ink: transparent; }
+  [data-design='tech-docs'] .scene > i:nth-child(7) { --y: .475; --d: .756; --thick: 5px; --shape: var(--great); --lines: var(--great-lines); }
+  [data-design='tech-docs'] .scene > i:nth-child(8) { --x: .841; --y: .566; --d: .1414; --shape: var(--pinion); --lines: var(--pinion-lines); }
+  [data-design='tech-docs'] .scene > i:nth-child(9) { --x: .42; --y: .315; --d: .357; --shape: var(--wheel); --lines: var(--wheel-lines); }
+  [data-design='tech-docs'] .scene > i:nth-child(10) { --x: .68; --y: .281; --d: .2554; --shape: var(--small); --lines: var(--small-lines); --turn: 1.286deg; }
+  [data-design='tech-docs'] .scene > i:nth-child(11) { --y: .135; --d: .567; --thick: 4px; --shape: var(--dial); --lines: var(--dial-lines); --fill: linear-gradient(130deg, var(--part) 30%, var(--part-low)); }
+  [data-design='tech-docs'] .scene > i:nth-child(12) { --y: .121; --d: .567; --shape: var(--hand); --fill: var(--signal); --turn: -56deg; filter: drop-shadow(0 8px 2px var(--shade)); }
+
+  [data-design='tech-docs'] .scene > i:nth-child(13) { background: var(--ink); mask: var(--sheet-front) 0 0 / 100% 100%; }
+
+  /* 14: the signal. One band of light sinks through the drawing, and only the wires show it. */
+  [data-design='tech-docs'] .scene > i:nth-child(14) { mask: var(--wires) 0 0 / 100% 100%; }
+
+  [data-design='tech-docs'] .scene > i:nth-child(14)::before,
+  [data-design='tech-docs'] .scene > i:nth-child(14)::after {
+    background: radial-gradient(ellipse 70% 10%, var(--signal-heart), var(--signal) 45%, transparent);
+    content: '';
+  }
+
+  [data-design='tech-docs'] .scene > i:nth-child(14)::before { transform: translateY(42%); }
+  [data-design='tech-docs'] .scene > i:nth-child(14)::after { transform: translateY(-22%); }
+
+  /* 15: light from a window, across the paper and the parts alike */
+  [data-design='tech-docs'] .scene > i:nth-child(15)::before {
+    inset: -10% -30%;
+    background:
+      linear-gradient(112deg, transparent 38%, var(--beam) 42% 47%, transparent 49.5%),
+      linear-gradient(112deg, transparent 50.5%, var(--beam) 53% 61%, transparent 66%);
+    opacity: .7;
+    content: '';
+  }
+
+  /* On narrow screens the text sits above, and the drawing fills the sheet below it. */
+  @media (max-width: 62rem) {
+    [data-design='tech-docs'] .hero {
+      --stage: clamp(31rem, 56svh, 46rem);
+      --left: calc(45% - var(--stage) * .5);
+      --top: calc(100% - var(--stage) * 1.07);
+      align-content: start;
+      padding-block: clamp(1.6rem, 4svh, 3.5rem) calc(var(--stage) * 1.1);
+    }
+
+    [data-design='tech-docs'] .scene::before { inset: 12% -17rem auto auto; inline-size: 34rem; }
+  }
+
+  @media (max-width: 34rem) {
+    [data-design='tech-docs'] .hero { --header: 5.9rem; }
+  }
+
+  /* A cover photo is taped onto the sheet under the text, clear of the drawing. */
+  [data-design='tech-docs'] .hero-with-image { grid-template-columns: minmax(0, 1fr); align-content: start; }
+
+  [data-design='tech-docs'] .hero > img {
+    justify-self: start;
+    inline-size: clamp(13rem, 27vi, 25rem);
+    border: .5rem solid var(--surface-elevated);
+    outline: 1px solid var(--line);
+    box-shadow: 0 1rem 2rem -.8rem var(--shade);
+    transform: rotate(-1.4deg);
+  }
+
+  /* --- 文字 --- */
   [data-design='tech-docs'] .site-header {
     border-block-start: 2px solid var(--accent);
     border-block-end: 1px solid var(--line);
@@ -57,12 +333,6 @@
 
   [data-design='tech-docs'] .site-brand { font-size: .95rem; }
 
-  [data-design='tech-docs'] .hero {
-    min-block-size: auto;
-    border-block-end: 1px solid var(--line);
-    padding-block: clamp(2rem, 5vi, 3.75rem);
-  }
-
   [data-design='tech-docs'] :is(.hero, .document-header, .listing-header) h1 {
     font-size: clamp(1.9rem, 1.35rem + 2.35vi, 3.5rem);
     font-weight: 600;
@@ -70,8 +340,26 @@
     line-height: 1.15;
   }
 
+  [data-design='tech-docs'] .hero-copy {
+    position: relative;
+    max-inline-size: min(100%, var(--copy));
+  }
+
+  /* The text carries its own patch of clean sheet: it grows with the lines. */
+  [data-design='tech-docs'] .hero-copy::before {
+    position: absolute;
+    z-index: -1;
+    inset: -3.5rem -2.5rem -2.5rem -4rem;
+    border-radius: 6rem;
+    background: color-mix(in oklab, var(--canvas) var(--calm), transparent);
+    filter: blur(3rem);
+    content: '';
+    pointer-events: none;
+  }
+
   [data-design='tech-docs'] .hero .lede {
-    max-inline-size: min(100%, 62ch);
+    max-inline-size: min(100%, 32em);
+    color: color-mix(in oklab, var(--text) 55%, var(--muted));
     font-size: .94rem;
     overflow-wrap: anywhere;
   }
@@ -86,7 +374,7 @@
     color: var(--on-accent);
   }
 
-  [data-design='tech-docs'] .button.secondary { background: transparent; color: var(--accent); }
+  [data-design='tech-docs'] .button.secondary { background: var(--surface); color: var(--accent); }
   [data-design='tech-docs'] .button:hover { background: var(--accent-hover); color: var(--on-accent); }
   [data-design='tech-docs'] .button.secondary:hover { background: var(--surface); color: var(--accent-hover); }
 
@@ -317,29 +605,77 @@
 
   [data-design='tech-docs'] .prose tbody tr:nth-child(even) { background: var(--surface); }
 
+  /* --- 余韻: the top of every other page is the edge of the same sheet, and the page ends on its grid --- */
+  [data-design='tech-docs'] main:not(:has(> .hero))::before,
+  [data-design='tech-docs'] .site-footer::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    block-size: clamp(9rem, 20vi, 15rem);
+    background:
+      repeating-linear-gradient(var(--grid) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(color-mix(in oklab, var(--grid) 45%, transparent) 0 1px, transparent 1px 12px),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--grid) 45%, transparent) 0 1px, transparent 1px 12px);
+    mask: linear-gradient(black, transparent);
+    content: '';
+    pointer-events: none;
+  }
+
+  [data-design='tech-docs'] .site-footer { position: relative; isolation: isolate; overflow: clip; }
+  [data-design='tech-docs'] .site-footer::before { inset: 0; block-size: auto; mask: linear-gradient(transparent, black); }
+
+
   @media (prefers-reduced-motion: no-preference) {
-    [data-design='tech-docs'] .hero h1 {
-      animation: docs-hero-enter 460ms var(--ease-expo) backwards;
+    /*
+     * Opening: the movement starts assembled and comes apart, plate first and dial last.
+     * The text is there from the start and never waits.
+     */
+    [data-design='tech-docs'] .scene { animation: docs-appear .7s ease-out 60ms backwards; }
+
+    [data-design='tech-docs'] .scene > i:nth-child(n + 4):nth-child(-n + 12) {
+      animation: docs-explode 2.1s var(--ease-expo) calc(.5s + (var(--i) - 4) * 50ms) backwards;
     }
 
-    [data-design='tech-docs'] .hero .lede {
-      animation: docs-hero-enter 460ms var(--ease-expo) 90ms backwards;
-    }
+    [data-design='tech-docs'] .scene > i:is(:nth-child(13), :nth-child(14)) { animation: docs-appear 1.1s ease-out 1.7s backwards; }
 
-    [data-design='tech-docs'] .hero-actions:not(:focus-within) {
-      animation: docs-hero-enter 460ms var(--ease-expo) 160ms backwards;
-    }
+    /* The movement runs. Meshed wheels keep the ratio of their teeth: 96 to 16, and 40 to 28. */
+    [data-design='tech-docs'] .scene > i:nth-child(5)::before,
+    [data-design='tech-docs'] .scene > i:nth-child(5)::after { animation: docs-swing 2.6s ease-in-out infinite alternate; }
+    [data-design='tech-docs'] .scene > i:nth-child(6)::before { animation: docs-coil 2.6s ease-in-out infinite alternate; }
 
-    @keyframes docs-hero-enter {
-      from {
-        opacity: 0;
-        transform: translateY(.55rem);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
+    [data-design='tech-docs'] .scene > i:is(:nth-child(7), :nth-child(8), :nth-child(9), :nth-child(10))::before,
+    [data-design='tech-docs'] .scene > i:is(:nth-child(7), :nth-child(8), :nth-child(9), :nth-child(10))::after,
+    [data-design='tech-docs'] .scene > i:nth-child(12)::before { animation: docs-turn var(--lap) linear infinite var(--way, normal); }
+
+    [data-design='tech-docs'] .scene > i:nth-child(7) { --lap: 144s; }
+    [data-design='tech-docs'] .scene > i:nth-child(8) { --lap: 24s; --way: reverse; }
+    [data-design='tech-docs'] .scene > i:nth-child(9) { --lap: 60s; --way: reverse; }
+    [data-design='tech-docs'] .scene > i:nth-child(10) { --lap: 42s; }
+    [data-design='tech-docs'] .scene > i:nth-child(12) { --lap: 60s; }
+
+    [data-design='tech-docs'] .scene > i:nth-child(14)::before { animation: docs-signal 10s linear -4s infinite; }
+    [data-design='tech-docs'] .scene > i:nth-child(14)::after { animation: docs-signal 10s linear -9s infinite; }
+    [data-design='tech-docs'] .scene > i:nth-child(15)::before { animation: docs-daylight 28s ease-in-out -9s infinite alternate; }
+    [data-design='tech-docs'] .scene::before { animation: docs-plan 144s linear infinite; }
+
+    @keyframes docs-appear { from { opacity: 0; } }
+    @keyframes docs-explode { from { transform: translateY(calc(var(--stage) * (.52 - var(--y)) * .72)); } }
+    @keyframes docs-turn {
+      from { transform: scaleY(var(--tilt)) rotate(var(--turn, 0deg)); }
+      to { transform: scaleY(var(--tilt)) rotate(calc(var(--turn, 0deg) + 360deg)); }
     }
+    @keyframes docs-swing {
+      from { transform: scaleY(var(--tilt)) rotate(-46deg); }
+      to { transform: scaleY(var(--tilt)) rotate(94deg); }
+    }
+    @keyframes docs-coil {
+      from { transform: scaleY(var(--tilt)) scale(.9) rotate(-26deg); }
+      to { transform: scaleY(var(--tilt)) scale(1.08) rotate(26deg); }
+    }
+    @keyframes docs-signal { from { transform: translateY(-62%); } to { transform: translateY(62%); } }
+    @keyframes docs-daylight { from { transform: translateX(-16%); } to { transform: translateX(15%); } }
+    @keyframes docs-plan { to { transform: rotate(360deg); } }
 
     [data-design='tech-docs'] .card { transition: background-color 180ms ease, border-color 180ms ease; }
 
