@@ -66,7 +66,7 @@ https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/<スラ�
 2. `samples/<選んだ作例>/` の `sample.json` と `style.css` を、新しい `samples/<スラッグ>/` にコピーします。
 3. コピーした `style.css` にある元のスラッグ（`kasumi` など）を、すべて新しいスラッグに置き換えます。
 4. コピーした `sample.json` の `slug` を新しいスラッグに変え、`name`・`category`・`summary`・`demo` をサイトの内容に書き換えます。
-5. `starter/.env` に次の2行を書きます。すでにある場合は、この2項目を書き換え、`SORUS_FIXTURE_SET` の行があれば消します。残っていると記事0件の見本が開き、`demo` が出ません。
+5. `starter/.env` に次の2行を書きます。すでにある場合は、この2項目を書き換え、`SORUS_FIXTURE_SET` の行があれば消します。`minimal-site` のまま残っていると、記事0件の見本が開き、`demo` が出ません。
 
 ```dotenv
 SORUS_USE_FIXTURES=1
