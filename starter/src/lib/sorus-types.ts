@@ -25,11 +25,16 @@ export type FrontSection = {
   tag?: string;
   limit?: number;
   title?: string;
+  title_en?: string;
   layout?: string;
   link_url?: string;
   link_label?: string;
+  link_url_en?: string;
+  link_label_en?: string;
   secondary_url?: string;
   secondary_label?: string;
+  secondary_url_en?: string;
+  secondary_label_en?: string;
   article_tag?: string;
 };
 

@@ -148,12 +148,17 @@ node ../tools/visual-audit.mjs --sample <スラッグ>
 | :--- | :--- | :--- |
 | `type` | すべて | `hero`、`cards`、`gallery`、`article_list` のいずれか |
 | `title` | `cards`、`gallery`、`article_list` | セクションの見出し。省略時は表示側の既定の見出し |
+| `title_en` | `title` を持つセクション | 英語の見出し。`lang` が `en` のとき優先し、無ければ `title` を使う |
 | `limit` | `gallery`、`article_list` | 表示する件数。省略か `0` なら6件 |
 | `layout` | `gallery` | 並べ方。`justified`（既定）、`masonry`、`cards` |
 | `link_url` | `hero`、`gallery` | `hero` の主ボタンのリンク先（省略時は記事一覧）。`gallery` の見出し横のリンク先（省略時は出さない） |
-| `link_label` | `hero`、`gallery` | 上のリンクの文言。省略時は、リンク先があれば URL、主ボタンでリンク先もなければ「記事一覧」 |
+| `link_url_en` | `hero`、`gallery` | 英語のリンク先。`lang` が `en` のとき優先し、無ければ `link_url` を使う |
+| `link_label` | `hero`、`gallery` | 上のリンクの文言。省略時は、リンク先がある主ボタンは「詳しく見る」、ギャラリーは「すべて見る」。主ボタンにリンク先もなければ「記事一覧」 |
+| `link_label_en` | `hero`、`gallery` | 英語のリンク文言。`lang` が `en` のとき優先し、無ければ `link_label` を使う。省略時は、リンク先がある主ボタンは「Learn more」、ギャラリーは「View all」。主ボタンにリンク先もなければ「Articles」 |
 | `secondary_url` | `hero` | 2つ目のボタンのリンク先。省略時は出さない |
-| `secondary_label` | `hero` | 2つ目のボタンの文言。省略時は URL |
+| `secondary_url_en` | `hero` | 英語の2つ目のリンク先。`lang` が `en` のとき優先し、無ければ `secondary_url` を使う |
+| `secondary_label` | `hero` | 2つ目のボタンの文言。省略時は「詳細を見る」 |
+| `secondary_label_en` | `hero` | 英語の2つ目の文言。`lang` が `en` のとき優先し、無ければ `secondary_label` を使う。省略時は「View details」 |
 | `pages` | `cards` | 固定ページのスラッグ（最大6件）。同じ言語の `pages.json` から探し、無いものは飛ばす |
 | `tag` | `gallery` | 画像タグの指定。公開 JSON に画像のタグはないため、表示側では絞り込まない。キットは記事と固定ページのアイキャッチを表示する |
 | `article_tag` | `article_list` | `starter/` は、前後の空白を除いた設定値と `category.name` または `category.slug` が完全に一致する記事だけを表示する。未設定または空なら絞り込まない |
