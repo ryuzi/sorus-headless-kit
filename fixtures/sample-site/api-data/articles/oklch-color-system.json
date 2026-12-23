@@ -6,10 +6,12 @@
   "excerpt": "色の役割をライトとダークでそろえ、OKLCH の軸と color-mix() を使って配色の調整箇所を絞ります。",
   "path": "/articles/oklch-color-system",
   "image": {
-    "src": "/uploads/oklch-palette.png",
-    "width": 960,
-    "height": 540,
-    "alt": "明るい面と暗い面に、青、青緑、朱色の色見本を並べた配色図"
+    "src": "/uploads/colored-glass-800.webp",
+    "srcset": "/uploads/colored-glass-400.webp 400w, /uploads/colored-glass-800.webp 800w, /uploads/colored-glass-1200.webp 1200w",
+    "sizes": "(max-width: 1200px) 100vw, 1200px",
+    "width": 1200,
+    "height": 675,
+    "alt": "方眼紙に立てた7枚の色ガラスを日差しが通り抜け、赤から紫までの色の影が重なって混ざる様子"
   },
   "published_at": "2026-12-19T09:00:00Z",
   "updated_at": "2026-12-19T09:00:00Z",
@@ -40,7 +42,7 @@
   "seo": {
     "description": "色の役割をライトとダークでそろえ、OKLCH の軸と color-mix() を使って配色の調整箇所を絞ります。",
     "image": {
-      "path": "/uploads/oklch-palette.png"
+      "path": "/uploads/colored-glass-1200.webp"
     }
   }
 }

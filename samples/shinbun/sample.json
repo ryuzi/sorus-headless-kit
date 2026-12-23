@@ -2,10 +2,21 @@
   "slug": "shinbun",
   "name": "新聞 (Shinbun)",
   "category": "メディア・ニュース",
-  "summary": "新聞紙色にバーガンディの罫線を引き、先頭記事と続報を非対称の列で組むブロードシート",
+  "summary": "夜明けの大通りを、刷りたての紙面が流れてくる。網点と版画の質感で描く朝刊の街",
   "fontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Zen+Old+Mincho:wght@500;700&display=swap",
   "capture": {
-    "scheme": "light",
-    "focus": ".section-heading + .card-grid"
+    "scheme": "light"
+  },
+  "demo": {
+    "ja": {
+      "name": "新聞",
+      "title": "今日を読み、あすを考える。",
+      "lede": "暮らしのそばで起きたことを、背景とともに届けます。"
+    },
+    "en": {
+      "name": "Shinbun",
+      "title": "Today in context",
+      "lede": "The stories closest to home, with the details that put them in perspective."
+    }
   }
 }

@@ -2,10 +2,22 @@
   "slug": "kuro",
   "name": "黒曜 (Kuro)",
   "category": "スタジオ・ポートフォリオ",
-  "summary": "黒曜石の色と鮮やかな翡翠を使い、スクロールに合わせて作品を見せる東京のスタジオ風",
+  "summary": "黒曜石の割れた断面を、翡翠色の光がゆっくり流れる。艶のある石の扉から作品へつなぐスタジオ風",
   "fontsUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap",
   "capture": {
     "scheme": "dark",
-    "focus": ".section-heading + .card-grid"
+    "width": 1280
+  },
+  "demo": {
+    "ja": {
+      "name": "黒",
+      "title": "闇に、輪郭を置く。",
+      "lede": "暗がりに浮かぶ形を集めた、制作と観察の記録。"
+    },
+    "en": {
+      "name": "Kuro",
+      "title": "From shadow",
+      "lede": "Studio notes on the shapes that come into view after dark."
+    }
   }
 }

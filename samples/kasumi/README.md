@@ -2,7 +2,19 @@
 
 山あいの湖を霧が流れる、アート・エッセイ・スタジオ向けの作例です。扉は枠のない一枚の風景で、画面の端から端まで広がります。明色では霞の向こうに朝日が、暗色では同じ湖に満月が昇ります。題名と紹介文は、光の反対側にある静かな空に置きます。
 
-![霧が流れ、水面の光が揺れるトップの様子（6秒の繰り返し）](preview-motion.webp)
+| トップ | 記事一覧 |
+| :--- | :--- |
+| <picture><source media="(prefers-reduced-motion: no-preference)" srcset="preview-motion.webp"><img src="preview-front.webp" width="480" alt="霞のトップ"></picture> | <img src="preview-list.webp" width="480" alt="霞の記事一覧"> |
+
+**向いているサイト**　アート・エッセイ・スタジオ
+
+キットのフォルダーで、次のコマンドを実行すると開きます。
+
+```sh
+npm start kasumi
+```
+
+記事がないときの画面は、`npm start kasumi -- --fixture minimal-site` で見られます。
 
 ## 風景の動き
 
@@ -33,15 +45,3 @@
 | 山や木の形 | `--far`、`--second`、`--forest`、`--headland`、`--cedars` のパス |
 
 色を変えたら、文字が読みやすいままかを明色と暗色で確かめます。
-
-## 起動する
-
-依存関係をインストールした `starter/` で `npm run dev:kasumi` を実行します。 [トップ](http://localhost:4321/)・[記事一覧](http://localhost:4321/articles/)
-
-記事・写真なしの扉を確認するには、同じディレクトリで `npm run dev:kasumi -- --fixture minimal-site` を実行します。
-
-## プレビュー
-
-| トップ | 記事一覧 |
-| :--- | :--- |
-| ![トップ](preview-front.webp) | ![記事一覧](preview-list.webp) |

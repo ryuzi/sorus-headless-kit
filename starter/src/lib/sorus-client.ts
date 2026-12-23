@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getDesignPreset, getSampleDemo, type SampleDemo } from './sorus-design.ts';
 import { assertSchema1, isArticle } from './sorus-types.ts';
 import type { Article, ArticleItem, List, Page, PageItem, PreviewDocument, SiteData } from './sorus-types.ts';
 import { validatePreviewUrl } from './sorus-url.ts';
@@ -27,6 +28,7 @@ export function assertBuildDataSource(dataUrl?: string, useFixtures?: string): v
 export type SorusClientOptions = {
   dataUrl?: string;
   useFixtures?: boolean;
+  demo?: boolean;
 };
 
 export type PreviewResult =
@@ -168,6 +170,45 @@ function readPreviewDocument(data: unknown): PreviewDocument {
   return data as PreviewDocument;
 }
 
+function applySampleDemo(data: JsonObject, [, file, detail]: string[], demo: SampleDemo): JsonObject {
+  const withLocalizedCopy = <T extends { lang: string }>(item: T, fields: (copy: SampleDemo['ja']) => object) => {
+    const copy = item.lang === 'ja' || item.lang === 'en' ? demo[item.lang] : undefined;
+    return copy ? { ...item, ...fields(copy) } : item;
+  };
+  function frontCopy<T extends { lang: string; path?: string }>(item: T) {
+    return item.path === '/' || item.path === '/en/'
+      ? withLocalizedCopy(item, ({ title, lede }) => ({ title, excerpt: lede }))
+      : item;
+  }
+
+  if (file === 'site.json') {
+    const site = readSiteData(data);
+    return {
+      ...site,
+      site: { ...site.site, name: demo.ja.name, description: demo.ja.lede },
+      languages: site.languages.map(language => withLocalizedCopy(language, ({ name }) => ({ name }))),
+    };
+  }
+  if (file === 'pages.json') {
+    const pages = data as List<PageItem>;
+    return { ...pages, items: pages.items.map(frontCopy) };
+  }
+  if (file === 'pages' && detail) {
+    const page = data as Page;
+    const front = frontCopy(page);
+    if (front === page) return data;
+    return {
+      ...front,
+      seo: { ...page.seo, description: front.excerpt },
+      translations: page.translations.map(translation => {
+        const { title } = frontCopy(translation);
+        return { ...translation, title };
+      }),
+    };
+  }
+  return data;
+}
+
 export function createSorusClient(options: SorusClientOptions = {}): SorusClient {
   const env = import.meta.env;
   const dataUrl = (options.dataUrl ?? process.env.SORUS_DATA_URL ?? env?.SORUS_DATA_URL ?? '').trim();
@@ -200,6 +241,10 @@ export function createSorusClient(options: SorusClientOptions = {}): SorusClient
         : __SORUS_FIXTURE_DIR__;
       data = JSON.parse(await readFile(join(dir, ...segments), 'utf8'));
       assertSchema1(data, label);
+      if (options.demo !== false && basename(dir) === 'sample-site') {
+        const demo = getSampleDemo(getDesignPreset());
+        if (demo) data = applySampleDemo(data as JsonObject, segments, demo);
+      }
     }
     return data as T;
   }

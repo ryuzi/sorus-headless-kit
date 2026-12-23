@@ -1,0 +1,573 @@
+@layer tokens {
+  [data-design='yunagi'] {
+    --canvas: oklch(97% .014 78);
+    --surface: oklch(94% .022 76);
+    --surface-elevated: oklch(99% .007 76);
+    --tint: oklch(91% .032 72);
+    --text: oklch(27% .033 51);
+    --muted: oklch(43% .035 54);
+    --line: oklch(82% .037 70);
+    --accent: oklch(43% .101 40);
+    --accent-hover: oklch(34% .09 39);
+    --on-accent: oklch(98% .013 70);
+    --font-display: 'Cormorant Garamond', 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    --font-body: 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --width: 72rem;
+    --measure: 43rem;
+    --radius: .4rem;
+
+    --sky-top: oklch(47% .076 334);
+    --sky-mid: oklch(66% .113 19);
+    --sky-low: oklch(84% .12 64);
+    --sun: oklch(96% .066 81);
+    --glow: oklch(86% .15 62);
+    --cloud-lit: oklch(84% .073 38);
+    --cloud-shade: oklch(38% .08 325);
+    --water-top: oklch(55% .043 267);
+    --water-low: oklch(29% .047 252);
+    --wave-light: oklch(74% .045 279);
+    --headland: oklch(39% .053 306);
+    --headland-low: oklch(28% .04 285);
+    --rock: oklch(21% .033 258);
+    --rock-lit: oklch(35% .042 275);
+    --tower-lit: oklch(78% .052 61);
+    --tower-shade: oklch(42% .05 32);
+    --lantern-light: oklch(97% .078 83);
+
+    /* Seamless cloud and water masks. */
+    --billow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='320'><linearGradient id='g' x2='0' y2='1'><stop stop-color='white' stop-opacity='0'/><stop offset='.5' stop-color='white'/><stop offset='.68' stop-color='white'/><stop offset='1' stop-color='white' stop-opacity='0'/></linearGradient><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0036 .0095' numOctaves='6' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='n'/><feComposite in='SourceGraphic' in2='n' operator='arithmetic' k2='1.5' k3='2.6' k4='-1.9'/></filter><rect width='1400' height='320' fill='url(%23g)' filter='url(%23f)'/></svg>");
+    --wisp: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='320'><linearGradient id='g' x2='0' y2='1'><stop stop-color='white' stop-opacity='0'/><stop offset='.55' stop-color='white'/><stop offset='1' stop-color='white' stop-opacity='0'/></linearGradient><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.005 .024' numOctaves='5' seed='21' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='n'/><feComposite in='SourceGraphic' in2='n' operator='arithmetic' k2='1.2' k3='4' k4='-2.5'/></filter><rect width='1400' height='320' fill='url(%23g)' filter='url(%23f)'/></svg>");
+    --streaks: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='240'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0111 .17' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8 0 0 0 -4.3'/></filter><rect width='900' height='240' filter='url(%23f)'/></svg>");
+    --ripple: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='240'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0089 .11' numOctaves='3' seed='14' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3.6 0 0 0 -1.2'/></filter><rect width='900' height='240' filter='url(%23f)'/></svg>");
+    --stone-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='250'><filter id='f' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.024 .031' numOctaves='4' seed='7'/><feDiffuseLighting surfaceScale='8' lighting-color='white'><feDistantLight azimuth='225' elevation='32'/></feDiffuseLighting></filter><rect width='500' height='250' filter='url(%23f)'/></svg>");
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='yunagi'] {
+      --canvas: oklch(21% .025 269);
+      --surface: oklch(25% .03 271);
+      --surface-elevated: oklch(29% .033 272);
+      --tint: oklch(31% .04 272);
+      --text: oklch(93% .023 65);
+      --muted: oklch(79% .027 57);
+      --line: oklch(40% .034 279);
+      --accent: oklch(80% .095 54);
+      --accent-hover: oklch(89% .075 64);
+      --on-accent: oklch(24% .037 44);
+
+      --sky-top: oklch(29% .07 277);
+      --sky-mid: oklch(48% .10 330);
+      --sky-low: oklch(70% .14 33);
+      --sun: oklch(90% .115 67);
+      --glow: oklch(77% .147 51);
+      --cloud-lit: oklch(68% .084 336);
+      --cloud-shade: oklch(25% .062 278);
+      --water-top: oklch(44% .064 293);
+      --water-low: oklch(20% .052 261);
+      --wave-light: oklch(67% .072 301);
+      --headland: oklch(33% .071 301);
+      --headland-low: oklch(23% .052 274);
+      --rock: oklch(15% .032 260);
+      --rock-lit: oklch(26% .05 280);
+      --tower-lit: oklch(68% .044 39);
+      --tower-shade: oklch(34% .055 310);
+    }
+  }
+}
+
+@layer design {
+  [data-design='yunagi'] :is(h1, h2, h3, .site-brand) { font-weight: 600; }
+
+  [data-design='yunagi'] .site-header { background: var(--canvas); }
+
+  [data-design='yunagi'] .header-row {
+    min-block-size: 4.7rem;
+    padding-block: .75rem;
+  }
+
+  [data-design='yunagi'] .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .7rem;
+    font-size: 1.27rem;
+    letter-spacing: .045em;
+  }
+
+  [data-design='yunagi'] .site-brand::before {
+    flex: none;
+    inline-size: 2rem;
+    block-size: 1.7rem;
+    color: var(--accent);
+    background:
+      radial-gradient(circle at 50% 95%, currentColor 40%, transparent 43%) center .08rem / 100% .75rem no-repeat,
+      linear-gradient(currentColor 0 0) center .88rem / 100% 1px no-repeat,
+      linear-gradient(currentColor 0 0) center 1.12rem / 73% 1px no-repeat,
+      linear-gradient(currentColor 0 0) center 1.35rem / 43% 1px no-repeat;
+    content: '';
+  }
+
+  [data-design='yunagi'] main:has(> .hero) {
+    padding-block-start: clamp(1.75rem, 5.5vi, 4.8rem);
+  }
+
+  [data-design='yunagi'] .hero {
+    grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+    min-block-size: auto;
+    gap: clamp(1.5rem, 4vi, 3.5rem);
+    padding: 0;
+  }
+
+  [data-design='yunagi'] .hero-copy > h1 {
+    max-inline-size: 13ch;
+    font-size: clamp(3.3rem, 2.05rem + 3.9vi, 6.25rem);
+    line-height: .99;
+    letter-spacing: -.035em;
+  }
+
+  [data-design='yunagi'] .hero-copy > h1:lang(ja) {
+    max-inline-size: 7.55em;
+    font-size: clamp(2.5rem, 1.63rem + 2.95vi, 4.2rem);
+    line-height: 1.31;
+    letter-spacing: .008em;
+    hanging-punctuation: allow-end;
+    overflow-wrap: normal;
+  }
+
+  [data-design='yunagi'] .hero-copy::before {
+    display: block;
+    inline-size: 2.8rem;
+    margin-block-end: clamp(1rem, 2.9vi, 2rem);
+    border-block-start: 1px solid var(--accent);
+    content: '';
+  }
+
+  [data-design='yunagi'] .hero .lede {
+    max-inline-size: 24em;
+    margin-block-start: 1rem;
+    line-height: 1.85;
+    font-size: clamp(.98rem, .94rem + .35vi, 1.16rem);
+  }
+
+  [data-design='yunagi'] :is(.hero .lede, .card-content > p):lang(ja) { word-break: auto-phrase; }
+
+  [data-design='yunagi'] .hero-actions { margin-block-start: clamp(1.3rem, 3vi, 2rem); }
+
+  [data-design='yunagi'] .hero .button {
+    display: inline-flex;
+    min-block-size: 2.85rem;
+    align-items: center;
+    gap: 1.3rem;
+    border-color: var(--accent);
+    border-radius: 99rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding-inline: 1.15rem;
+    font-size: .88rem;
+  }
+
+  [data-design='yunagi'] .hero .button::after {
+    flex: none;
+    inline-size: 1rem;
+    block-size: .68rem;
+    background: currentColor;
+    clip-path: polygon(0 45%, 82% 45%, 57% 7%, 64% 0, 100% 50%, 64% 100%, 57% 93%, 82% 55%, 0 55%);
+    content: '';
+  }
+
+  [data-design='yunagi'] .hero .button.secondary { background: var(--canvas); color: var(--accent); }
+
+  [data-design='yunagi'] .hero .button:is(:hover, :focus-visible) {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  [data-design='yunagi'] .hero > :is(.scene, img) {
+    grid-area: 1 / 2;
+    inline-size: 100%;
+    aspect-ratio: 1.19;
+    border-radius: 46% 46% var(--radius) var(--radius) / 22% 22% var(--radius) var(--radius);
+  }
+
+  [data-design='yunagi'] .hero > img { object-fit: cover; }
+
+  [data-design='yunagi'] .hero .hero-copy { grid-area: 1 / 1; }
+  [data-design='yunagi'] .hero-with-image > .scene { display: none; }
+
+  /* Sky, open water and two headlands are cut to the same horizon. */
+  [data-design='yunagi'] .scene {
+    --horizon: 54%;
+    --sun-x: 59%;
+    --sun-y: 48.5%;
+    display: block;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 48% 29% at var(--sun-x) var(--horizon),
+        var(--glow), color-mix(in oklab, var(--glow) 55%, transparent) 44%, transparent 100%),
+      linear-gradient(180deg, var(--sky-top), var(--sky-mid) 34%, var(--sky-low) var(--horizon));
+    box-shadow: 0 .9rem 2.5rem color-mix(in oklab, var(--text) 10%, transparent);
+  }
+
+  [data-design='yunagi'] .scene > i,
+  [data-design='yunagi'] .scene::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  [data-design='yunagi'] .scene::after {
+    background: radial-gradient(ellipse at 58% 40%, transparent 47%, oklch(13% .035 272 / .31));
+    box-shadow: inset 0 0 0 1px oklch(100% 0 0 / .15);
+    border-radius: inherit;
+    content: '';
+  }
+
+  /* The upper decks catch warm light below their shaded tops. */
+  [data-design='yunagi'] .scene > i:nth-child(1) {
+    inset: 2% -12% 46%;
+    background: linear-gradient(var(--cloud-shade) 10%, var(--cloud-lit) 67%, var(--cloud-shade));
+    opacity: .69;
+    mask: var(--billow) 30% 50% / 71% 117% repeat-x, linear-gradient(transparent, black 24% 72%, transparent);
+    mask-composite: intersect;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(2) {
+    inset: var(--sun-y) auto auto var(--sun-x);
+    z-index: 1;
+    inline-size: 12.5%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(var(--sun) 35%, color-mix(in oklab, var(--sun) 58%, var(--glow)));
+    box-shadow: 0 0 1rem color-mix(in oklab, var(--sun) 50%, transparent),
+      0 0 4rem color-mix(in oklab, var(--glow) 80%, transparent);
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(3) {
+    inset: 16% -10% 51%;
+    background: linear-gradient(var(--cloud-shade), var(--cloud-lit) 67%, var(--glow));
+    opacity: .64;
+    mask: var(--wisp) 30% 50% / 64% 105% repeat-x, linear-gradient(transparent, black 20% 70%, transparent);
+    mask-composite: intersect;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(4) {
+    inset: 48% -8% 44%;
+    z-index: 1;
+    background: linear-gradient(var(--sky-mid), var(--cloud-lit) 24%, var(--glow) 68%, var(--sky-low));
+    opacity: .86;
+    mask: var(--wisp) 66% 45% / 90% 136% repeat-x, linear-gradient(transparent, black 29% 70%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* Water hides the foot of the sun. Broken highlights get coarser toward the shore. */
+  [data-design='yunagi'] .scene > i:nth-child(n + 5),
+  [data-design='yunagi'] .scene::after {
+    z-index: 1;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(5) {
+    inset-block-start: var(--horizon);
+    background:
+      radial-gradient(ellipse 51% 56% at var(--sun-x) 0%, color-mix(in oklab, var(--sky-low) 72%, transparent), transparent),
+      linear-gradient(var(--water-top), var(--water-low));
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(6) {
+    inset: var(--horizon) -8% 29%;
+    background: linear-gradient(transparent, var(--wave-light) 17%, var(--wave-light) 56%, transparent);
+    mask: var(--ripple) 28% 10% / 78% 88% repeat-x, linear-gradient(black 0%, black 55%, transparent 88%);
+    mask-composite: intersect;
+    opacity: .63;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(7) {
+    inset: 63% -12% -15%;
+    background: linear-gradient(transparent, var(--wave-light) 52%, var(--water-top));
+    mask: var(--ripple) 37% 15% / 119% 116% repeat-x, linear-gradient(transparent, black 38%);
+    mask-composite: intersect;
+    opacity: .56;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(8) {
+    inset: var(--horizon) 0 0;
+    background: radial-gradient(ellipse 23% 77% at var(--sun-x) -4%, var(--glow) 5%, transparent 100%);
+    opacity: .64;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(9) {
+    inset: var(--horizon) -10% -6%;
+    background: radial-gradient(ellipse 23% 85% at 58% -5%, var(--sun) 2%, var(--glow) 38%, transparent 100%);
+    mask: var(--streaks) 20% 14% / 80% 120% repeat-x;
+    opacity: .9;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(10) {
+    inset: var(--horizon) -12% 23%;
+    background: radial-gradient(ellipse 31% 82% at 57% 0%, var(--sun) 2%, var(--glow) 33%, transparent);
+    mask: var(--streaks) 68% 73% / 66% 88% repeat-x;
+    opacity: .76;
+  }
+
+  /* A far point on the left, then the nearer cape and its lighthouse on the right. */
+  [data-design='yunagi'] .scene > i:nth-child(11) {
+    inset: 44% 72% 43% 0;
+    background: linear-gradient(var(--headland), var(--headland-low));
+    clip-path: polygon(0 0, 5% 5%, 10% 11%, 15% 12%, 21% 26%, 29% 30%, 37% 40%,
+      44% 44%, 48% 42%, 53% 50%, 62% 53%, 70% 61%, 78% 60%, 84% 68%, 88% 71%,
+      92% 73%, 97% 77%, 100% 80%, 91% 85%, 74% 88%, 55% 94%, 31% 99%, 0 100%);
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(12) {
+    inset: 38% 0 35% 67%;
+    background:
+      linear-gradient(172deg, var(--rock-lit), transparent 59%),
+      linear-gradient(180deg, var(--headland), var(--headland-low));
+    clip-path: polygon(0 73%, 5% 70%, 8% 65%, 15% 64%, 19% 56%, 24% 54%, 27% 50%,
+      32% 51%, 37% 47%, 40% 47%, 43% 38%, 49% 38%, 53% 35%, 58% 28%, 65% 30%, 68% 21%,
+      73% 19%, 80% 11%, 85% 11%, 91% 5%, 96% 5%, 100% 0, 100% 100%, 81% 95%, 73% 91%,
+      64% 91%, 56% 86%, 38% 83%, 31% 79%, 21% 81%, 9% 77%);
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(13) {
+    inset: 39.8% auto auto 78.1%;
+    inline-size: 3.1%;
+    block-size: 12%;
+    transform: translateX(-50%);
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(13)::before,
+  [data-design='yunagi'] .scene > i:nth-child(13)::after {
+    position: absolute;
+    inset-inline: 0;
+    content: '';
+  }
+
+  /* The lantern gallery sits on its stone tower, with a single lit pane. */
+  [data-design='yunagi'] .scene > i:nth-child(13)::before {
+    inset-block: 32% 0;
+    background:
+      linear-gradient(var(--headland-low) 0 10%, transparent 10%),
+      linear-gradient(90deg, var(--tower-lit), var(--tower-shade) 78%);
+    clip-path: polygon(0 0, 100% 0, 91% 15%, 77% 15%, 95% 100%, 5% 100%, 23% 15%, 9% 15%);
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(13)::after {
+    inset-block: 0 66%;
+    background:
+      linear-gradient(90deg, transparent 62%, var(--tower-shade) 62%) 50% 100% / 45% 54% no-repeat,
+      linear-gradient(var(--lantern-light), var(--glow)) 50% 100% / 45% 54% no-repeat,
+      linear-gradient(var(--rock), var(--headland-low));
+    clip-path: polygon(47% 0, 53% 0, 55% 9%, 100% 39%, 90% 48%, 79% 48%,
+      79% 100%, 21% 100%, 21% 48%, 10% 48%, 0 39%, 45% 9%);
+  }
+
+  [data-design='yunagi'] .scene > i:is(:nth-child(11), :nth-child(12), :nth-child(15), :nth-child(16))::before {
+    position: absolute;
+    inset: 0;
+    background: var(--stone-image) center / 15rem auto;
+    mix-blend-mode: soft-light;
+    opacity: .34;
+    content: '';
+  }
+
+  /* Nearshore foam and shelves of dark rock. */
+  [data-design='yunagi'] .scene > i:nth-child(14) {
+    inset: 74% -8% -6% 27%;
+    background: radial-gradient(ellipse at 70% 97%, transparent 60%, var(--wave-light) 66%, transparent 80%);
+    mask: var(--ripple) 50% 50% / 100% 110% repeat-x, radial-gradient(ellipse at 75% 85%, black 20%, transparent 69%);
+    mask-composite: intersect;
+    opacity: .65;
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(15) {
+    inset: 76% 0 0 39%;
+    background:
+      linear-gradient(169deg, transparent 23%, var(--rock-lit) 24%, var(--rock) 58%),
+      linear-gradient(13deg, var(--rock), var(--rock-lit));
+    clip-path: polygon(0 100%, 7% 87%, 10% 87%, 13% 83%, 17% 82%, 21% 70%, 25% 68%,
+      27% 62%, 34% 61%, 40% 50%, 43% 49%, 46% 41%, 50% 38%, 56% 48%, 60% 43%, 64% 30%,
+      70% 27%, 73% 19%, 78% 23%, 83% 13%, 89% 14%, 92% 7%, 96% 11%, 100% 0, 100% 100%);
+  }
+
+  [data-design='yunagi'] .scene > i:nth-child(16) {
+    inset: 79% 0 0 63%;
+    background: linear-gradient(150deg, var(--rock-lit), var(--rock) 49%);
+    clip-path: polygon(0 100%, 9% 92%, 18% 76%, 27% 70%, 28% 59%, 39% 59%, 43% 48%,
+      51% 44%, 57% 28%, 62% 36%, 69% 27%, 73% 27%, 78% 17%, 88% 17%, 93% 1%, 100% 0, 100% 100%);
+  }
+
+  [data-design='yunagi'] .front-body {
+    max-inline-size: none;
+    margin-block-start: clamp(2.75rem, 6vi, 5rem);
+    border-block: 1px solid var(--line);
+    padding: clamp(1.6rem, 4vi, 3.25rem) 0;
+  }
+
+  [data-design='yunagi'] .front-body .prose > h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vi, 2.4rem);
+  }
+
+  [data-design='yunagi'] .front-body .prose > p { color: var(--muted); }
+
+  [data-design='yunagi'] .listing-header {
+    position: relative;
+    isolation: isolate;
+    margin-block-end: 0;
+    padding-block: clamp(1.3rem, 3vi, 2.5rem) 1.45rem;
+  }
+
+  /* A small sunset mark carries the cover's palette into the index. */
+  [data-design='yunagi'] .listing-header::before {
+    position: absolute;
+    inset: 0 0 auto auto;
+    inline-size: clamp(5rem, 17vi, 13rem);
+    aspect-ratio: 2.05;
+    border-radius: 50% 50% var(--radius) var(--radius) / 33% 33% var(--radius) var(--radius);
+    background:
+      radial-gradient(circle closest-side, var(--sun) 93%, transparent 100%) 62% 27% / 19% 49% no-repeat,
+      repeating-linear-gradient(0deg, transparent 0 5px, oklch(90% .05 65 / .21) 6px 7px) bottom / 100% 45% no-repeat,
+      linear-gradient(var(--sky-top), var(--sky-low) 54%, var(--water-top) 55%, var(--water-low));
+    content: '';
+  }
+
+  [data-design='yunagi'] .listing-header > :is(h1, .lede) {
+    max-inline-size: calc(100% - clamp(5.6rem, 19vi, 14rem));
+  }
+
+  [data-design='yunagi'] .listing-header > h1 {
+    font-size: clamp(2.4rem, 1.75rem + 2.7vi, 4.5rem);
+  }
+
+  [data-design='yunagi'] .category-nav { gap: .45rem; margin-block-start: 1.4rem; }
+
+  [data-design='yunagi'] .category-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.4rem;
+    border: 1px solid var(--line);
+    border-radius: 99rem;
+    padding: .3rem .78rem;
+  }
+
+  [data-design='yunagi'] .category-nav a[aria-current='page'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  [data-design='yunagi'] .category-nav a:not([aria-current='page']):is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  [data-design='yunagi'] .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-block-end: 1px solid var(--line);
+  }
+
+  [data-design='yunagi'] .card {
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 1rem;
+    align-items: center;
+    padding-block: clamp(1.2rem, 2.6vi, 2rem);
+  }
+
+  [data-design='yunagi'] .card > img {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+  }
+
+  [data-design='yunagi'] .card-grid .card > .card-content {
+    grid-area: auto;
+    grid-template-rows: auto auto auto auto;
+    gap: .35rem;
+    padding: 0;
+  }
+
+  [data-design='yunagi'] .card-content > :is(.category-link, .card-title, p) { margin: 0; }
+
+  [data-design='yunagi'] .card-title { font-size: clamp(1.22rem, 1.1rem + .72vi, 1.8rem); }
+  [data-design='yunagi'] .card-content > p { max-inline-size: 55ch; }
+  [data-design='yunagi'] .card-content > time { font-size: .79rem; font-variant-numeric: tabular-nums; }
+
+  @container cards (min-width: 35rem) {
+    [data-design='yunagi'] .card--with-image {
+      grid-template-columns: minmax(0, 1fr) minmax(10rem, 26%);
+      column-gap: 2rem;
+    }
+
+    [data-design='yunagi'] .card--with-image > img { grid-area: 1 / 2; }
+    [data-design='yunagi'] .card-grid .card--with-image > .card-content { grid-area: 1 / 1; }
+  }
+
+  @media (max-width: 43rem) {
+    [data-design='yunagi'] .hero { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    [data-design='yunagi'] .hero > :is(.scene, img) { grid-area: 2 / 1; aspect-ratio: 1.14; }
+    [data-design='yunagi'] .hero .lede { margin-block-start: .6rem; }
+  }
+
+  @media (max-width: 34rem) {
+    [data-design='yunagi'] .header-row { gap: .15rem; padding-block: .5rem; }
+    [data-design='yunagi'] .header-nav :is(a, summary) { min-block-size: 2rem; font-size: .84rem; }
+    [data-design='yunagi'] .header-nav .language-link { padding-inline-start: .65rem; }
+    [data-design='yunagi'] .category-nav a { padding-inline: .59rem; }
+  }
+}
+
+@layer motion {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='yunagi'] .scene > i:nth-child(1) {
+      animation: yunagi-drift 59s ease-in-out infinite alternate;
+    }
+
+    [data-design='yunagi'] .scene > i:nth-child(3) {
+      animation: yunagi-drift 37s ease-in-out -14s infinite alternate-reverse;
+    }
+
+    [data-design='yunagi'] .scene > i:nth-child(4) {
+      animation: yunagi-drift 47s ease-in-out -12s infinite alternate;
+    }
+
+    [data-design='yunagi'] .scene > i:nth-child(6) {
+      animation: yunagi-tide 23s ease-in-out -6s infinite alternate;
+    }
+
+    [data-design='yunagi'] .scene > i:nth-child(7) {
+      animation: yunagi-tide 16s ease-in-out -5s infinite alternate-reverse;
+    }
+
+    [data-design='yunagi'] .scene > i:nth-child(9) {
+      animation: yunagi-glimmer 9s ease-in-out -2s infinite alternate;
+    }
+
+    [data-design='yunagi'] .scene > i:nth-child(10) {
+      animation: yunagi-glimmer 13s ease-in-out -6s infinite alternate-reverse;
+    }
+
+    [data-design='yunagi'] .scene > i:nth-child(14) {
+      animation: yunagi-tide 12s ease-in-out -3s infinite alternate;
+    }
+
+    @keyframes yunagi-drift {
+      from { transform: translateX(-6%); }
+      to { transform: translateX(6%); }
+    }
+
+    @keyframes yunagi-tide {
+      from { transform: translate(-5%, -1%); }
+      to { transform: translate(5%, 1.5%); }
+    }
+
+    @keyframes yunagi-glimmer {
+      from { transform: scaleX(.84); opacity: .54; }
+      to { transform: scaleX(1.11); opacity: .93; }
+    }
+  }
+}

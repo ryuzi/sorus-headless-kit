@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
+import { getSampleDemo } from '../sorus-design.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
 import type { Article, Page } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
@@ -79,7 +80,7 @@ test('fixture client reads all schema 1 documents with paired details and local 
   assert.deepEqual(featured.needs, { math: true, mermaid: true });
   assert.ok(featured.scholarly?.doi);
   assert.ok(featured.html.includes(String.raw`<span class="math-inline">\(E=mc^2\)</span>`));
-  assert.ok(featured.html.includes('<pre class="mermaid">flowchart LR\n  A[SORUS] --&gt; B["/api-data/*.json"]\n  B --&gt; C[Astro Starter]\n</pre>'));
+  assert.ok(featured.html.includes('<pre class="mermaid">flowchart LR\n  A[SORUS] --&gt; B["/api-data/*.json"]\n  B --&gt; C[Webサイト]\n</pre>'));
 
   for (const detail of details) {
     for (const { id } of detail.headings) assert.ok(detail.html.includes('id="' + id + '"'));
@@ -105,6 +106,7 @@ test('fixture client reads a Japanese-only minimal site with no articles', async
   const client = createSorusClient({ useFixtures: true });
   const [site, articles, pages] = await Promise.all([client.getSite(), client.getArticles(), client.getPages()]);
   assert.equal(site.schema, 1);
+  assert.deepEqual(site, JSON.parse(await readFile(new URL('../minimal-site/api-data/site.json', fixtures), 'utf8')));
   assert.deepEqual(site.languages.map(({ lang }) => lang), ['ja']);
   assert.deepEqual(articles, { schema: 1, items: [] });
   assert.equal(pages.schema, 1);
@@ -119,6 +121,51 @@ test('fixture client reads a Japanese-only minimal site with no articles', async
   const minimalFixtures = new URL('../minimal-site/', fixtures);
   const image = await stat(new URL('.' + imagePath, minimalFixtures));
   assert.ok(image.isFile() && image.size > 0);
+});
+
+test('demo localizes sample-site copy and preserves the published and preview documents', async (t) => {
+  useFixtureSet(t, 'sample-site');
+  t.mock.method(globalThis, 'fetch', async (input: URL) => {
+    const file = input.pathname.startsWith('/_preview/') ? '/api-data/pages/home.json' : input.pathname;
+    return new Response(await readFile(new URL('.' + file, fixtures), 'utf8'));
+  });
+  const previousSample = process.env.SORUS_SAMPLE;
+  process.env.SORUS_SAMPLE = 'momiji';
+  t.after(() => {
+    if (previousSample === undefined) delete process.env.SORUS_SAMPLE;
+    else process.env.SORUS_SAMPLE = previousSample;
+  });
+
+  const demo = getSampleDemo('momiji')!;
+  const local = createSorusClient({ useFixtures: true });
+  const raw = createSorusClient({ useFixtures: true, demo: false });
+  const publicSite = createSorusClient({ dataUrl: 'https://data.example.test', useFixtures: false });
+  const localSite = await local.getSite();
+  assert.equal(localSite.site.name, demo.ja.name);
+  assert.deepEqual(localSite.languages.map(({ name }) => name), [demo.ja.name, demo.en.name]);
+  assert.deepEqual(await publicSite.getSite(), await raw.getSite());
+
+  const pages = await local.getPages();
+  const rawPages = await raw.getPages();
+  for (const [lang, otherLang, slug, otherSlug] of [
+    ['ja', 'en', 'home', 'home-en'], ['en', 'ja', 'home-en', 'home'],
+  ] as const) {
+    const page = await local.getPage(slug);
+    const original = await raw.getPage(slug);
+    assert.equal(page.title, demo[lang].title);
+    assert.equal(page.excerpt, demo[lang].lede);
+    assert.equal(page.seo.description, demo[lang].lede);
+    assert.equal(page.html, original.html);
+    assert.ok(page.translations.some(peer => peer.slug === otherSlug && peer.title === demo[otherLang].title));
+    assert.equal(pages.items.find(item => item.slug === slug)?.title, page.title);
+    assert.equal(pages.items.find(item => item.slug === slug)?.excerpt, page.excerpt);
+    assert.deepEqual(await publicSite.getPage(slug), original);
+  }
+  assert.deepEqual(await publicSite.getPages(), rawPages);
+  assert.deepEqual(await local.getPage('guide'), await raw.getPage('guide'));
+  assert.deepEqual(await local.fetchPreview('http://localhost/_preview/draft.json'), {
+    kind: 'page', data: await raw.getPage('home'), assetOrigin: 'http://localhost',
+  });
 });
 
 test('HTTP client uses the five endpoints, encodes slugs, and requests JSON', async (t) => {

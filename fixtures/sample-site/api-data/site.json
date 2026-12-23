@@ -2,7 +2,7 @@
   "schema": 1,
   "site": {
     "name": "SORUS Headless サンプル",
-    "description": "SORUS の公開データから Astro の静的サイトを組み立てるサンプルです。",
+    "description": "SORUS の公開データでつくった、記事と固定ページの見本サイトです。",
     "copyright": "© 2026 SORUS Headless Sample",
     "image": {
       "path": "/og-image/site.png"
@@ -31,11 +31,11 @@
       "label": "ガイド",
       "children": [
         {
-          "label": "導入ガイド",
+          "label": "このサイトについて",
           "path": "/guide"
         },
         {
-          "label": "はじめ方",
+          "label": "記事が届くまで",
           "path": "/getting-started"
         }
       ]
@@ -55,11 +55,11 @@
       "label": "Guide",
       "children": [
         {
-          "label": "Setup guide",
+          "label": "About this site",
           "path": "/en/guide-en"
         },
         {
-          "label": "Getting started",
+          "label": "How articles get here",
           "path": "/en/getting-started-en"
         }
       ]
@@ -107,7 +107,7 @@
       {
         "type": "hero",
         "link_url": "/guide",
-        "link_label": "導入ガイド",
+        "link_label": "このサイトについて",
         "secondary_url": "/articles",
         "secondary_label": "記事一覧"
       },

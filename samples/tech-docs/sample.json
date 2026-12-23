@@ -2,10 +2,23 @@
   "slug": "tech-docs",
   "name": "技術書 (Tech Docs)",
   "category": "技術文書・ハンドブック",
-  "summary": "ティールを目印に、固定ページ階層と目次、コードを読みやすく組む設計ハンドブック",
+  "summary": "時計の分解図が青焼きの上で動き続ける扉と、階層・目次・コードを読みやすく組んだ設計ハンドブック",
   "fontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap",
+  "sectionReveal": false,
   "capture": {
     "scheme": "dark",
-    "focus": ".card-grid"
+    "width": 1280
+  },
+  "demo": {
+    "ja": {
+      "name": "技術文書",
+      "title": "迷わず動く、手順書を。",
+      "lede": "最初の一歩から調べものまで。必要な手順を、必要な順番で。"
+    },
+    "en": {
+      "name": "Technical notes",
+      "title": "The next step, clearly",
+      "lede": "Get started, find an example, or look up a detail when you need it."
+    }
   }
 }

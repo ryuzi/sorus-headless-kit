@@ -5,7 +5,7 @@ import ContentPage from '../components/ContentPage.astro';
 import { createSorusClient, type PreviewResult } from '../lib/sorus-client.ts';
 import { validatePreviewUrl } from '../lib/sorus-url.ts';
 
-const client = createSorusClient();
+const client = createSorusClient({ demo: false });
 const site = await client.getSite().catch((error) => {
   if (!import.meta.env.DEV) throw error;
   console.error(error.message);

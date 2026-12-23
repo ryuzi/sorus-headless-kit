@@ -2,21 +2,15 @@
   "schema": 1,
   "slug": "getting-started",
   "lang": "ja",
-  "title": "はじめ方",
-  "excerpt": "サイト情報と一覧を読み、スラッグから各詳細を取得します。",
+  "title": "記事が届くまで",
+  "excerpt": "SORUS で書いた記事が、このサイトに並ぶまでの流れです。",
   "path": "/getting-started",
   "published_at": "2026-12-16T09:00:00Z",
   "updated_at": "2026-12-16T09:00:00Z",
   "parent_slug": "guide",
   "sort_order": 20,
-  "html": "<h2 id=\"overview\">はじめ方</h2>\n<p>サイト情報と一覧を読み、スラッグから各詳細を取得します。</p>\n",
-  "headings": [
-    {
-      "level": 2,
-      "text": "はじめ方",
-      "id": "overview"
-    }
-  ],
+  "html": "<p>SORUS で書いた記事が、このサイトに並ぶまでの流れです。</p>\n<ol>\n  <li>SORUS で記事を書き、写真を添える。</li>\n  <li>読み返して、公開する。</li>\n  <li>このサイトが新しい記事を受け取り、一覧のいちばん上に並べる。</li>\n</ol>\n",
+  "headings": [],
   "needs": {
     "math": false,
     "mermaid": false
@@ -26,14 +20,14 @@
     {
       "lang": "en",
       "slug": "getting-started-en",
-      "title": "Getting started",
+      "title": "How articles get here",
       "path": "/en/getting-started-en"
     }
   ],
   "seo": {
-    "description": "サイト情報と一覧を読み、スラッグから各詳細を取得します。",
+    "description": "SORUS で書いた記事が、このサイトに並ぶまでの流れです。",
     "image": {
-      "path": "/og-image/getting-started.png"
+      "path": "/og-image/site.png"
     }
   }
 }

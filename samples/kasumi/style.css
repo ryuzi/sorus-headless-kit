@@ -122,6 +122,7 @@
     --header: 4.6rem;
     --gutter: max(clamp(1rem, 4vi, 4rem), (100% - var(--width)) / 2);
     --copy: 36rem;
+    --lane: 52vi; /* where the picture starts: the words end before it */
     --rise: clamp(15rem, 30vi, 34rem);
     --shore: clamp(9rem, 24svh, 18rem);
     --stage: max(100%, 62rem);
@@ -377,7 +378,7 @@
   [data-design='kasumi'] :is(.site-brand, h1, h2, h3) { font-weight: 500; }
   [data-design='kasumi'] .site-brand { font-size: 1.4rem; }
 
-  [data-design='kasumi'] .hero-copy { max-inline-size: min(100%, var(--copy)); }
+  [data-design='kasumi'] .hero-copy { max-inline-size: min(100%, var(--copy), var(--lane) - var(--gutter)); }
 
   [data-design='kasumi'] .hero h1 {
     font-size: clamp(2.5rem, 1.5rem + 3.4vi, 5rem);
@@ -387,7 +388,7 @@
   [data-design='kasumi'] .hero .lede {
     position: relative;
     inline-size: fit-content;
-    max-inline-size: 30em;
+    max-inline-size: 28em;
     margin-block-start: clamp(.9rem, 1.6vi, 1.4rem);
   }
 
@@ -426,6 +427,7 @@
   /* On narrow screens the text sits above the light, and the sky grows to make room. */
   @media (max-width: 62rem) {
     [data-design='kasumi'] .hero {
+      --lane: 100vi; /* the picture sits below */
       --calm: 0%;
       align-content: start;
       padding-block: clamp(1.6rem, 4svh, 4rem) calc(var(--light-y) + var(--size) * .5 + 1.5rem);

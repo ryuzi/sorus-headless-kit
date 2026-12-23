@@ -1,0 +1,24 @@
+{
+  "slug": "yunagi",
+  "name": "夕凪 (Yunagi)",
+  "category": "喫茶店・小さなお店",
+  "summary": "窓の向こうの夕暮れ。岬の灯台をかすめて雲が流れ、海に夕日が揺れる。",
+  "fontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap",
+  "sectionReveal": false,
+  "capture": {
+    "scheme": "light",
+    "motion": true
+  },
+  "demo": {
+    "ja": {
+      "name": "夕凪",
+      "title": "海が暮れる、その前に。",
+      "lede": "珈琲を一杯。岬の灯がともるまで、窓辺でひと休み。"
+    },
+    "en": {
+      "name": "Yunagi",
+      "title": "Before the sea goes dark",
+      "lede": "A cup of coffee by the window, as the lighthouse comes on."
+    }
+  }
+}
