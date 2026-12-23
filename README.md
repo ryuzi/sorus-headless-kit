@@ -1,11 +1,11 @@
 # SORUS ヘッドレス制作キット
 
-<a href="#作例"><picture>
+<p><a href="#作例"><picture>
   <source media="(max-width: 600px) and (prefers-reduced-motion: no-preference)" srcset="docs/images/banner-narrow-motion.webp">
   <source media="(max-width: 600px)" srcset="docs/images/banner-narrow.webp">
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/images/banner-motion.webp">
   <img src="docs/images/banner.webp" width="100%" alt="作例のトップページを短冊のように並べた帯。どの画面の絵も、開いたまま静かに動き続ける">
-</picture></a>
+</picture></a></p>
 
 開くと絵が静かに動き出すサイトを、作例を選んで作れるキットです。記事は [SORUS](https://sorus.app/) で書き、見た目は自由に決められます。
 
