@@ -5,7 +5,7 @@ import { getDesignMeta, getDesignPreset, hasMatchingLeadingHeading } from '../li
 import { buildArticlePath, buildPagePath, filterArticlesByTag, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
 import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
 import { resolveFeaturedImage } from '../lib/sorus-url.ts';
-import { localizeFrontSection } from '../lib/sorus-front-section.ts';
+import { getFrontDescription, localizeFrontSection } from '../lib/sorus-front-section.ts';
 
 interface Props {
   site: SiteData;
@@ -23,8 +23,7 @@ const language = site.languages.find((entry) => entry.lang === lang);
 const localizedSections = site.front.sections.map((section) => localizeFrontSection(section, lang));
 const hero = localizedSections.find((section) => section.type === 'hero');
 const title = front?.title ?? language?.name ?? site.site.name;
-// SORUS puts the site description for this language in the front page seo.description.
-const lede = front?.excerpt || front?.seo.description || site.site.description;
+const lede = getFrontDescription(site, lang, front);
 const showTitle = !front || !hasMatchingLeadingHeading(front.html, title);
 const revealSections = getDesignMeta(getDesignPreset()).sectionReveal;
 const sections: FrontSection[] = site.front.sections.length

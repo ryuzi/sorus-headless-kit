@@ -107,7 +107,7 @@ function readSiteData(data: JsonObject): SiteData {
   const valid = {
     site: isObject(site) && hasStrings(site, 'name', 'description') &&
       optionalStrings(site, 'base_url', 'copyright') && isLink(site.image),
-    languages: isObjectList(languages, (entry) => isLink(entry) && hasStrings(entry, 'lang', 'name')),
+    languages: isObjectList(languages, (entry) => isLink(entry) && hasStrings(entry, 'lang', 'name') && optionalStrings(entry, 'description')),
     menu: isMenu(menu),
     footer_menu: isMenu(footer_menu),
     front: isObject(front) &&
@@ -187,7 +187,7 @@ function applySampleDemo(data: JsonObject, [, file, detail]: string[], demo: Sam
     return {
       ...site,
       site: { ...site.site, name: demo.ja.name, description: demo.ja.lede },
-      languages: site.languages.map(language => withLocalizedCopy(language, ({ name }) => ({ name }))),
+      languages: site.languages.map(language => withLocalizedCopy(language, ({ name, lede }) => ({ name, description: lede }))),
     };
   }
   if (file === 'pages.json') {

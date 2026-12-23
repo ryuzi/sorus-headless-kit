@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FrontSections from './FrontSections.astro';
 import type { SorusClient } from '../lib/sorus-client.ts';
+import { getFrontDescription } from '../lib/sorus-front-section.ts';
 import type { SiteData } from '../lib/sorus-types.ts';
 import { resolveAssetUrl } from '../lib/sorus-url.ts';
 
@@ -17,7 +18,7 @@ const [front, { items: pageItems }, { items: articleItems }] = await Promise.all
 const pages = pageItems.filter((page) => page.lang === lang);
 const articles = articleItems.filter((article) => article.lang === lang);
 const title = front?.title ?? site.languages.find((entry) => entry.lang === lang)?.name ?? site.site.name;
-const description = front?.seo.description || site.site.description;
+const description = front?.seo.description || getFrontDescription(site, lang, front);
 const image = front?.seo.image.path ?? front?.seo.image.url ?? site.site.image.path ?? site.site.image.url;
 ---
 <BaseLayout {lang} {site} {title} {description} image={image && resolveAssetUrl(image, assetOrigin)}>

@@ -12,7 +12,7 @@ import { promisify } from 'node:util';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const fixtures = new URL('../../../../fixtures/sample-site/', import.meta.url);
 
-// The sample site has no empty category and its front pages have excerpts, so publish a variant of it.
+// Publish a variant of the sample site: empty categories, no excerpt in Japanese and no front page in English.
 const overrides: Record<string, (data: any) => void> = {
   '/api-data/site.json': (site) => {
     const add = (lang: string, slug: string, name: string) => site.categories.push({
@@ -22,12 +22,16 @@ const overrides: Record<string, (data: any) => void> = {
     // Japanese articles use this slug, but no English article does.
     add('en', 'design', 'Design');
     site.menu.push({ lang: 'ja', label: 'Coming soon', path: '/categories/soon' });
+    for (const language of site.languages) language.description = `Description for ${language.lang}`;
+    site.front.pages = site.front.pages.filter((page: any) => page.lang !== 'en');
   },
-  '/api-data/pages/home.json': (page) => { page.excerpt = ''; },
-  '/api-data/pages/home-en.json': (page) => { page.excerpt = ''; },
+  '/api-data/pages/home.json': (page) => {
+    page.excerpt = '';
+    page.seo.description = 'Home SEO description';
+  },
 };
 
-test('builds category navigation and the front lede from the published site data', async (t) => {
+test('builds category navigation and the front descriptions from the published site data', async (t) => {
   const server = createServer((request, response) => {
     const path = request.url!;
     readFile(new URL('.' + path, fixtures), 'utf8').then((body) => {
@@ -70,9 +74,12 @@ test('builds category navigation and the front lede from the published site data
   assert.deepEqual(nav(empty), ['/articles', ...japanese, '/categories/soon *']);
   assert.deepEqual(nav(await page('categories/design')), ['/articles', japanese[0], `${japanese[1]} *`, japanese[2]]);
 
-  const description = async (file: string) =>
-    JSON.parse(await readFile(new URL(`api-data/${file}`, fixtures), 'utf8'));
   const lede = (html: string) => html.match(/<div class="hero-copy"[\s\S]*?<p class="lede"[^>]*>([^<]*)<\/p>/)?.[1];
-  assert.equal(lede(await page('')), (await description('site.json')).site.description);
-  assert.equal(lede(await page('en')), (await description('pages/home-en.json')).seo.description);
+  const meta = (html: string) => html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+  const japaneseHome = await page('');
+  assert.equal(lede(japaneseHome), 'Description for ja');
+  assert.equal(meta(japaneseHome), 'Home SEO description');
+  const englishHome = await page('en');
+  assert.equal(lede(englishHome), 'Description for en');
+  assert.equal(meta(englishHome), 'Description for en');
 });

@@ -1,4 +1,9 @@
-import type { FrontSection } from './sorus-types.ts';
+import type { FrontSection, SiteData } from './sorus-types.ts';
+
+/** The top description: the front page excerpt, then the site description of the language. */
+export function getFrontDescription(site: SiteData, lang: string, front?: { excerpt: string }): string {
+  return front?.excerpt || site.languages.find((entry) => entry.lang === lang)?.description || site.site.description;
+}
 
 /** Apply the optional English copy while preserving all other section fields. */
 export function localizeFrontSection(section: FrontSection, lang: string): FrontSection {

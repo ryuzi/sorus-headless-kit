@@ -12,11 +12,13 @@
     {
       "lang": "ja",
       "name": "SORUS Headless サンプル",
+      "description": "SORUS の公開データでつくった、記事と固定ページの見本サイトです。",
       "path": "/"
     },
     {
       "lang": "en",
       "name": "SORUS Headless Sample",
+      "description": "A bilingual sample site with articles and pages built from SORUS public data.",
       "path": "/en/"
     }
   ],
