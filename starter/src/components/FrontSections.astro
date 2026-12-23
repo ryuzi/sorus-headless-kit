@@ -23,7 +23,8 @@ const language = site.languages.find((entry) => entry.lang === lang);
 const localizedSections = site.front.sections.map((section) => localizeFrontSection(section, lang));
 const hero = localizedSections.find((section) => section.type === 'hero');
 const title = front?.title ?? language?.name ?? site.site.name;
-const lede = front?.excerpt || site.site.description;
+// SORUS puts the site description for this language in the front page seo.description.
+const lede = front?.excerpt || front?.seo.description || site.site.description;
 const showTitle = !front || !hasMatchingLeadingHeading(front.html, title);
 const revealSections = getDesignMeta(getDesignPreset()).sectionReveal;
 const sections: FrontSection[] = site.front.sections.length
