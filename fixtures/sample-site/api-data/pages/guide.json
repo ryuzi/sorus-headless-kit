@@ -32,7 +32,7 @@
   "seo": {
     "description": "公開データを取得して、記事と固定ページを表示する手順を紹介します。",
     "image": {
-      "path": "/og-image/guide.png"
+      "path": "/og-image/site.png"
     }
   }
 }

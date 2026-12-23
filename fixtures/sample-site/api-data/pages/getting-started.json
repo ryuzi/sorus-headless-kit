@@ -33,7 +33,7 @@
   "seo": {
     "description": "サイト情報と一覧を読み、スラッグから各詳細を取得します。",
     "image": {
-      "path": "/og-image/getting-started.png"
+      "path": "/og-image/site.png"
     }
   }
 }

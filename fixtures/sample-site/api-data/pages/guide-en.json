@@ -32,7 +32,7 @@
   "seo": {
     "description": "Fetch public data and render articles and pages from it.",
     "image": {
-      "path": "/og-image/guide-en.png"
+      "path": "/og-image/site.png"
     }
   }
 }

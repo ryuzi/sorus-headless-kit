@@ -33,7 +33,7 @@
   "seo": {
     "description": "Read the site and list endpoints, then fetch each detail by slug.",
     "image": {
-      "path": "/og-image/getting-started-en.png"
+      "path": "/og-image/site.png"
     }
   }
 }
