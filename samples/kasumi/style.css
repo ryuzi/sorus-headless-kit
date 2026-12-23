@@ -519,8 +519,7 @@
     line-height: 1.16;
   }
 
-  /* 42.55rem is the list width on a 768px screen, where the root font is about 16.6px. */
-  @container cards (min-width: 42.55rem) {
+  @container cards (min-width: 42rem) {
     [data-design='kasumi'] .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     [data-design='kasumi'] .front-section .card-grid > .card:last-child:nth-child(odd),

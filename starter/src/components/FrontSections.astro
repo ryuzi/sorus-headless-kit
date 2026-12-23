@@ -80,7 +80,7 @@ const galleryImages = [...new Map(
     return images.length > 0 && (
       <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <div class="section-heading">
-          <h2>{section.title || (japanese ? 'ギャラリー' : 'Gallery')}</h2>
+          <h2>{section.title || (japanese ? 'フォトギャラリー' : 'Photo Gallery')}</h2>
           {section.link_url && <a href={section.link_url} rel={externalRel(section.link_url)}>{section.link_label}</a>}
         </div>
         <div class:list={['gallery', { 'gallery-masonry': section.layout === 'masonry' }]}>
@@ -99,7 +99,7 @@ const galleryImages = [...new Map(
     return (
       <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <div class="section-heading">
-          <h2>{section.title || (japanese ? '最新の記事' : 'Latest Articles')}</h2>
+          <h2>{section.title || (japanese ? '新着記事' : 'Latest Articles')}</h2>
           <a href={articleIndex}>{articlesLabel}</a>
         </div>
         <div class="card-grid">
