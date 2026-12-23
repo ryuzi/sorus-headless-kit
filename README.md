@@ -43,7 +43,7 @@ AI に次の文と [ONE-SHOT.md](ONE-SHOT.md) だけを渡したら、人の手�
 <td width="50%" valign="top">「祖母から継いだ小さな和菓子屋のサイトです。店の裏の庭の紅葉が毎年とてもきれいです。見た人がはっとするような美しいサイトにしてください。何もしなくても静かに動いているのがいいです。あとはおまかせします。」</td>
 </tr>
 <tr>
-<td valign="top" nowrap><img src="docs/images/try-flower.webp" alt="できた花屋のサイト。見出し「花束を、帰り道に。」の横に、紙で包んだ色とりどりの花束が描かれている"><br><b>約18分</b> · Codex（GPT-6.2 Sol）</td>
+<td valign="top" nowrap><img src="docs/images/try-flower.webp" alt="できた花屋のサイト。見出し「季節を、束ねて。」の横に、店先で紙に包まれた色とりどりの花束が描かれている"><br><b>約47分</b> · Claude Sonnet</td>
 <td valign="top" nowrap><img src="docs/images/try-garden.webp" alt="できた和菓子屋のサイト。画面いっぱいの紅葉の庭に、灯籠と池、和菓子と抹茶が描かれている"><br><b>約16分</b> · Claude Sonnet</td>
 </tr>
 </table>
