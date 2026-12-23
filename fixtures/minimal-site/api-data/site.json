@@ -7,7 +7,7 @@
     "image": { "path": "/og-image/site.png" }
   },
   "languages": [
-    { "lang": "ja", "name": "余白の資料室", "path": "/" }
+    { "lang": "ja", "name": "余白の資料室", "path": "/", "image": { "path": "/og-image/site.png" } }
   ],
   "menu": [
     { "lang": "ja", "label": "資料室について", "path": "/" },

@@ -107,7 +107,8 @@ function readSiteData(data: JsonObject): SiteData {
   const valid = {
     site: isObject(site) && hasStrings(site, 'name', 'description') &&
       optionalStrings(site, 'base_url', 'copyright') && isLink(site.image),
-    languages: isObjectList(languages, (entry) => isLink(entry) && hasStrings(entry, 'lang', 'name') && optionalStrings(entry, 'description')),
+    languages: isObjectList(languages, (entry) => isLink(entry) && hasStrings(entry, 'lang', 'name') &&
+      optionalStrings(entry, 'description') && isLink(entry.image)),
     menu: isMenu(menu),
     footer_menu: isMenu(footer_menu),
     front: isObject(front) &&

@@ -17,7 +17,10 @@ const hits = [];
 const site = {
   schema: 1,
   site: { name: 'Preview Test Site', description: '', copyright: 'Preview Test Copyright', image: {} },
-  languages: [{ lang: 'ja', name: 'Preview Test Site', path: '/' }, { lang: 'en', name: 'Preview Test Site', path: '/en/' }],
+  languages: [
+    { lang: 'ja', name: 'Preview Test Site', path: '/', image: {} },
+    { lang: 'en', name: 'Preview Test Site', path: '/en/', image: {} },
+  ],
   menu: [{ label: 'Preview Test Menu', path: '/guide' }],
   footer_menu: [{ label: 'Preview Test Footer', path: '/about' }],
   front: { pages: [], sections: [] },

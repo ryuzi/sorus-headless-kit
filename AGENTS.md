@@ -18,7 +18,7 @@
 
 - `/api-data/site.json`、`/api-data/articles.json`、`/api-data/articles/<slug>.json`、`/api-data/pages.json`、`/api-data/pages/<slug>.json` の5つを扱う。詳細のスラッグは1セグメントとしてエンコードする。最上位の `schema !== 1` は明示エラーにする。空の一覧や省略可能なフィールドも契約どおりに扱う。
 - 配信元を基準に `/uploads/`、`/attachments/`、`/og-image/` などのアセットを解決する。アイキャッチの `src`・`srcset`、添付の `path`、本文 HTML の `src`・`srcset`・`href` が対象。`srcset` は候補ごとに URL を解決して記述子を保つ。絶対 URL、ページ内アンカー、通常のページリンクはそのまま扱う。自サイトの記事・固定ページへのリンクは表示側のルートで組み立てる。
-- `site.json` の `languages` と項目の `lang` で言語を切り替え、翻訳リンクは `translations` に従う。固定ページは `/<slug>`、英語は `/en/<slug>` とし、トップに割り当てたページは各言語のトップ URL を使う。言語ごとに `parent_slug` と `sort_order` で作ったツリーは、パンくずリスト、サイドバー、子ページ一覧に使う。親が見つからない場合や循環参照があっても処理を止めない。
+- `site.json` の `languages` と項目の `lang` で言語を切り替え、翻訳リンクは `translations` に従う。`og:image` はページの `seo.image`、次にその言語の `languages` の `image` を使う。固定ページは `/<slug>`、英語は `/en/<slug>` とし、トップに割り当てたページは各言語のトップ URL を使う。言語ごとに `parent_slug` と `sort_order` で作ったツリーは、パンくずリスト、サイドバー、子ページ一覧に使う。親が見つからない場合や循環参照があっても処理を止めない。
 - 本文の `needs.math` が真のときだけ KaTeX を、`needs.mermaid` が真のときだけ Mermaid を読み込む。目次は `headings`、添付リンクは `attachments` を使う。
 
 ## 下書きプレビューの取得先を制限する
