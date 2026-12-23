@@ -63,7 +63,7 @@ https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/<スラ�
 作例は手本として残し、複製したほうを書き換えます。
 
 1. サイトのスラッグを決めます。英小文字で始め、英小文字・数字・ハイフンだけを使います（例 `my-site`）。
-2. `samples/<選んだ作例>/` の `sample.json` と `style.css` を、新しい `samples/<スラッグ>/` にコピーします。
+2. `samples/<選んだ作例>/` の `sample.json` と `style.css` を、新しい `samples/<スラッグ>/` にコピーします。自分のサイトには、`README.md` と `preview-*.webp` の画像は要りません。
 3. コピーした `style.css` にある元のスラッグ（`kasumi` など）を、すべて新しいスラッグに置き換えます。
 4. コピーした `sample.json` の `slug` を新しいスラッグに変え、`name`・`category`・`summary`・`demo` をサイトの内容に書き換えます。
 5. `starter/.env` に次の2行を書きます。すでにある場合は、この2項目を書き換え、`SORUS_FIXTURE_SET` の行があれば消します。`minimal-site` のまま残っていると、記事0件の見本が開き、`demo` が出ません。
@@ -73,7 +73,9 @@ SORUS_USE_FIXTURES=1
 SORUS_SAMPLE=my-site
 ```
 
-`demo` は、SORUS につなぐ前の画面に出る言葉です。`name` が店名、`title` が扉の見出し、`lede` が紹介文で、日本語（`ja`）と英語（`en`）の両方に書きます。**`fixtures/` は書き換えません。** つないだあとは、SORUS に登録した内容に変わります。
+`demo` は、SORUS につなぐ前の画面に出る言葉です。`name` が店名、`title` が扉の見出し、`lede` が紹介文で、日本語（`ja`）と英語（`en`）の両方に書きます。**`fixtures/` は書き換えません。** 店名が分からないときは仮の名前にし、仮だと伝えます。
+
+`demo` で変わるのは店名、見出し、紹介文だけで、その下の本文、固定ページ、記事、フッターは見本のままです。これは正常で、SORUS につなぐと登録した内容に変わるので、完成を伝えるときに利用者にもそう伝えます。
 
 `npm start` を実行し、元の作例と同じ絵に自分の `demo` の言葉が出たら、複製を書き換えていきます。この `.env` は、確認が終わるまで変えません。
 
