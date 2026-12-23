@@ -1,81 +1,612 @@
 @layer tokens {
   [data-design='garou'] {
-    --canvas: oklch(.988 .002 90);
-    --surface: oklch(.962 .004 88);
-    --surface-elevated: oklch(.996 .001 90);
-    --tint: oklch(.935 .005 88);
-    --text: oklch(.145 .004 80);
-    --muted: oklch(.45 .006 80);
-    --line: oklch(.86 .005 85);
-    --accent: oklch(.22 .012 75);
-    --accent-hover: oklch(.42 .045 68);
-    --on-accent: oklch(.988 .002 90);
+    --canvas: #fafaf8;
+    --surface: #f1f1ee;
+    --surface-elevated: #fffffd;
+    --tint: #e8e7e3;
+    --text: #17171a;
+    --muted: #4b4b50;
+    --line: #d5d4cf;
+    --accent: #1f2f6b;
+    --accent-hover: #a63a22;
+    --on-accent: #fafaf8;
     --font-display: 'Instrument Serif', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
     --font-body: 'Inter', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
-    --font-mono: ui-monospace, monospace;
+    --font-mono: ui-monospace, 'Noto Sans JP', monospace;
     --radius: 0;
-    --width: 68rem;
+    --width: 72rem;
     --measure: 44rem;
+
+    /* 昼: daylight through the roof */
+    --wall: #d5d7db;
+    --wall-top: #eceef0;
+    --wall-side: #c9ccd2;
+    --ceiling: #cfd2d6;
+    --glass: #d6ecf6;
+    --glass-far: #7fb6da;
+    --wood: #cdb08a;
+    --wood-far: #dcc6a6;
+    --corner: rgb(70 72 84 / .2);
+    --ray: rgb(47 39 27); /* how much a ray brightens what it falls on */
+    --ray-floor: var(--ray);
+    --frame: #2c221c;
+    --mat: #fbfaf5;
+    --cloud: #ffffff;
+    --glow: rgb(214 176 128 / .3); /* the floor's colour, thrown back at the wall */
+    --plaster-strength: .5;
+    --grain: 1;
+    --gloss: .3;
+    --hang: 0;
+    --spots: none;
+    --dust: .9;
+    --shaft: rgb(255 253 246 / .5);
+    --sheet-tone: #ffffff;
+    --bench: var(--bench-day);
   }
 
   @media (prefers-color-scheme: dark) {
     [data-design='garou'] {
-      --canvas: oklch(.118 .002 90);
-      --surface: oklch(.162 .003 90);
-      --surface-elevated: oklch(.205 .004 90);
-      --tint: oklch(.21 .005 88);
-      --text: oklch(.935 .004 90);
-      --muted: oklch(.67 .006 88);
-      --line: oklch(.275 .004 88);
-      --accent: oklch(.88 .018 82);
-      --accent-hover: oklch(.78 .055 75);
-      --on-accent: oklch(.118 .002 90);
+      --canvas: #0e0f13;
+      --surface: #16171c;
+      --surface-elevated: #1e1f26;
+      --tint: #22232b;
+      --text: #f4efe6;
+      --muted: #b2aea8;
+      --line: #31323a;
+      --accent: #f1d9ab;
+      --accent-hover: #ffe9c4;
+      --on-accent: #17140f;
+
+      /* 夜: after closing time, two spotlights and the moon */
+      --wall: #1b1d25;
+      --wall-top: #14161d;
+      --wall-side: #17191f;
+      --ceiling: #0f1015;
+      --glass: #1c2c4d;
+      --glass-far: #0d1730;
+      --wood: #2a1e16;
+      --wood-far: #35261b;
+      --corner: rgb(0 0 0 / .42);
+      --ray: rgb(74 92 118);
+      --ray-floor: rgb(44 56 76); /* weaker: the lamp's pool is already there */
+      --frame: #120d0a;
+      --mat: #efe6d6;
+      --cloud: #2f456b;
+      --glow: rgb(120 78 44 / .16);
+      --plaster-strength: .3;
+      --grain: .5;
+      --gloss: .38;
+      --hang: 1; /* the paintings hang in front of the moonlight */
+      --spots: block;
+      --dust: .5;
+      --shaft: rgb(150 180 230 / .07);
+      --lamp: rgb(217 206 184);
+      --lamp-floor: rgb(186 176 160);
+      --sheet-tone: rgb(108 136 190 / .4);
+      --bench: var(--bench-night);
     }
+  }
+
+  /* 素材 */
+  [data-design='garou'] {
+    --boards: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='none'><path fill='%23fff' fill-opacity='0.05' d='M-126 755L-93 755L128 701L102 701ZM211 693L236 693L264 686L240 686ZM79 735L110 735L288 686L264 686ZM80 744L112 744L288 693L263 693ZM-578 958L-518 958L101 766L67 766ZM-433 932L-377 932L28 801L-11 801ZM79 810L119 810L378 715L350 715ZM314 750L347 750L481 695L456 695ZM-61 916L-7 916L343 766L308 766ZM488 693L513 693L528 686L504 686ZM-184 992L-120 992L206 844L162 844ZM128 930L184 930L413 803L374 803ZM198 992L261 992L455 856L409 856ZM636 751L669 751L724 703L698 703ZM766 688L790 688L792 686L768 686ZM515 992L579 992L697 840L653 840ZM763 755L796 755L833 698L807 698ZM833 697L858 697L864 686L840 686ZM844 948L902 948L921 804L881 804ZM881 804L921 804L931 722L903 722ZM903 722L931 722L936 686L912 686ZM896 992L960 992L960 878L911 878ZM934 702L960 702L960 686L936 686ZM960 940L1017 940L993 758L960 758ZM960 709L987 709L984 686L960 686ZM987 707L1013 707L1008 686L984 686ZM1055 744L1086 744L1056 686L1032 686ZM1066 705L1093 705L1080 686L1056 686ZM1172 774L1207 774L1157 718L1129 718ZM1129 718L1157 718L1128 686L1104 686ZM1146 706L1173 706L1152 686L1128 686ZM1468 992L1532 992L1364 848L1319 848ZM1206 691L1231 691L1224 686L1200 686ZM1622 866L1669 866L1393 724L1364 724ZM1753 910L1806 910L1547 784L1510 784ZM1424 725L1453 725L1368 686L1344 686ZM1416 696L1442 696L1416 686L1392 686ZM1485 714L1513 714L1440 686L1416 686ZM1858 790L1895 790L1600 698L1574 698ZM1644 704L1670 704L1608 686L1584 686Z'/><path fill='%23fff' fill-opacity='0.11' d='M-80 718L-51 718L96 686L72 686ZM134 706L161 706L240 686L216 686ZM-77 768L-42 768L236 693L211 693ZM237 707L264 707L336 686L312 686ZM268 733L298 733L432 686L408 686ZM-167 937L-110 937L347 750L314 750ZM308 766L343 766L513 693L488 693ZM-120 992L-56 992L154 890L104 890ZM500 710L527 710L576 686L552 686ZM244 847L289 847L523 726L494 726ZM521 727L550 727L624 686L600 686ZM342 868L390 868L610 726L580 726ZM557 760L591 760L679 698L654 698ZM596 757L629 757L720 686L696 686ZM698 703L724 703L744 686L720 686ZM683 768L718 768L790 688L766 688ZM807 698L833 698L840 686L816 686ZM706 992L769 992L810 887L760 887ZM882 702L908 702L912 686L888 686ZM924 775L960 775L960 702L934 702ZM960 992L1024 992L1017 940L960 940ZM1087 992L1151 992L1140 964L1080 964ZM1033 782L1069 782L1036 698L1011 698ZM1011 698L1036 698L1032 686L1008 686ZM1278 992L1341 992L1320 965L1260 965ZM1260 965L1320 965L1165 765L1131 765ZM1131 765L1165 765L1104 686L1080 686ZM1252 878L1301 878L1207 774L1172 774ZM1227 796L1265 796L1173 706L1146 706ZM1304 766L1338 766L1231 691L1206 691ZM1786 992L1849 992L1583 845L1539 845ZM1539 845L1583 845L1345 713L1318 713ZM1510 784L1547 784L1359 693L1334 693ZM1694 855L1740 855L1453 725L1424 725ZM1994 971L2055 971L1601 776L1565 776ZM1595 773L1630 773L1442 696L1416 696ZM1591 712L1618 712L1536 686L1512 686Z'/><path fill='%234a2408' fill-opacity='0.04' d='M-131 735L-101 735L120 686L96 686ZM-204 758L-170 758L144 686L120 686ZM75 702L101 702L168 686L144 686ZM263 693L288 693L312 686L288 686ZM67 766L101 766L360 686L336 686ZM241 732L271 732L408 686L384 686ZM-374 992L-311 992L7 869L-41 869ZM456 695L481 695L504 686L480 686ZM104 890L154 890L385 778L349 778ZM-56 992L7 992L289 847L244 847ZM374 803L413 803L550 727L521 727ZM71 992L134 992L191 958L132 958ZM585 708L612 708L648 686L624 686ZM580 726L610 726L670 687L646 687ZM646 687L670 687L672 686L648 686ZM325 992L388 992L535 866L488 866ZM488 866L535 866L669 751L636 751ZM524 922L578 922L718 768L683 768ZM720 872L768 872L834 745L802 745ZM842 729L871 729L888 686L864 686ZM833 992L896 992L902 948L844 948ZM1016 937L1073 937L1035 792L998 792ZM998 792L1035 792L1013 707L987 707ZM1080 964L1140 964L1069 782L1033 782ZM1151 992L1214 992L1148 865L1101 865ZM1101 865L1148 865L1086 744L1055 744ZM1214 992L1278 992L1270 981L1208 981ZM1208 981L1270 981L1164 816L1123 816ZM1123 816L1164 816L1093 705L1066 705ZM1319 848L1364 848L1263 761L1229 761ZM1178 688L1202 688L1200 686L1176 686ZM1334 693L1359 693L1344 686L1320 686ZM1603 727L1632 727L1512 686L1488 686ZM1613 702L1639 702L1584 686L1560 686Z'/><path fill='%234a2408' fill-opacity='0.09' d='M-142 751L-110 751L101 702L75 702ZM102 701L128 701L192 686L168 686ZM-123 771L-88 771L161 706L134 706ZM-179 804L-140 804L110 735L79 735ZM-116 809L-76 809L264 707L237 707ZM-11 801L28 801L235 734L205 734ZM205 734L235 734L384 686L360 686ZM-157 861L-111 861L271 732L241 732ZM-286 939L-229 939L119 810L79 810ZM-41 869L7 869L350 737L319 737ZM319 737L350 737L480 686L456 686ZM162 844L206 844L493 713L465 713ZM465 713L493 713L552 686L528 686ZM349 778L385 778L527 710L500 710ZM494 726L523 726L600 686L576 686ZM654 698L679 698L696 686L672 686ZM261 992L325 992L492 863L445 863ZM415 969L476 969L687 764L653 764ZM653 764L687 764L768 686L744 686ZM579 992L642 992L712 885L662 885ZM662 885L712 885L796 755L763 755ZM642 992L706 992L768 872L720 872ZM769 992L833 992L840 964L780 964ZM911 878L960 878L960 775L924 775ZM960 758L993 758L987 709L960 709ZM1229 761L1263 761L1176 686L1152 686ZM1364 848L1409 848L1270 740L1239 740ZM1239 740L1270 740L1202 688L1178 688ZM1659 992L1722 992L1593 909L1540 909ZM1540 909L1593 909L1399 783L1362 783ZM1362 783L1399 783L1285 710L1257 710ZM1257 710L1285 710L1248 686L1224 686ZM1364 724L1393 724L1320 686L1296 686ZM1636 776L1672 776L1513 714L1485 714ZM1685 768L1720 768L1488 686L1464 686ZM1574 698L1600 698L1560 686L1536 686Z'/><path fill='none' stroke='%232a1405' stroke-opacity='.24' stroke-width='1' d='M-79.6 717.7L-51.5 717.7M72 686L-1390.6 992.4M-131.3 734.9L-101 734.9M96 686L-1327.1 992.4M-203.6 757.6L-170.3 757.6M120 686L-1263.5 992.4M-142.2 751.2L-109.7 751.2M74.8 701.8L100.9 701.8M144 686L-1200 992.4M-125.5 754.9L-92.6 754.9M102.4 701.4L128.3 701.4M168 686L-1136.5 992.4M-169.1 773.5L-133.8 773.5M179 689.1L203.4 689.1M192 686L-1072.9 992.4M-122.9 770.7L-87.9 770.7M134.3 706.4L161 706.4M216 686L-1009.4 992.4M-76.6 767.8L-42 767.8M211.4 693.4L236.3 693.4M240 686L-945.9 992.4M-179.2 804.4L-139.9 804.4M79.4 735.3L109.8 735.3M264 686L-882.4 992.4M-293.9 847.1L-249.1 847.1M80.1 743.5L111.6 743.5M263.1 692.9L288 692.9M288 686L-818.8 992.4M-116 808.9L-76.2 808.9M237.3 707.4L264.1 707.4M312 686L-755.3 992.4M-577.6 958.3L-518.5 958.3M66.9 766.2L101.2 766.2M336 686L-691.8 992.4M-432.7 931.7L-377 931.7M-11.3 801.1L27.6 801.1M204.7 734.1L234.9 734.1M360 686L-628.2 992.4M-157.4 860.8L-110.8 860.8M241.4 732.1L271.3 732.1M384 686L-564.7 992.4M-162.1 878.1L-113.4 878.1M268.3 733.1L298.4 733.1M408 686L-501.2 992.4M-286.1 939L-229.4 939M79.2 810.3L119.2 810.3M349.8 715L377.5 715M432 686L-437.6 992.4M-40.6 869.3L7 869.3M319.1 736.5L349.6 736.5M456 686L-374.1 992.4M-166.6 936.5L-110.2 936.5M314.4 750.2L346.7 750.2M455.6 695.4L480.8 695.4M480 686L-310.6 992.4M-60.8 916.4L-7.1 916.4M308.3 765.8L342.6 765.8M488 692.5L512.8 692.5M504 686L-247.1 992.4M161.8 843.7L206.2 843.7M465.3 713L492.8 713M528 686L-183.5 992.4M103.8 890.3L154.2 890.3M349.3 778.4L385.2 778.4M500.3 709.6L527.3 709.6M552 686L-120 992.4M243.9 846.9L288.6 846.9M493.7 725.9L522.9 725.9M576 686L-56.5 992.4M128.3 929.7L183.8 929.7M373.6 803L412.7 803M521.1 726.8L550.4 726.8M600 686L7.1 992.4M132 958.4L191.1 958.4M374.5 824.1L416.3 824.1M584.8 707.7L611.6 707.7M624 686L70.6 992.4M342.2 868.3L389.7 868.3M580.4 726.3L609.6 726.3M646.3 687L670.4 687M648 686L134.1 992.4M408.8 856L454.7 856M557.3 760.1L590.8 760.1M653.5 697.9L679 697.9M672 686L197.6 992.4M445.4 862.5L492.2 862.5M595.6 756.7L628.7 756.7M696 686L261.2 992.4M487.7 866L534.9 866M636.4 750.8L668.7 750.8M697.9 703.1L724.1 703.1M720 686L324.7 992.4M415.2 969.2L475.7 969.2M653 764.4L687.1 764.4M744 686L388.2 992.4M523.9 922.5L578.4 922.5M683 768.3L717.7 768.3M766.1 687.8L790.3 687.8M768 686L451.8 992.4M652.6 840.3L696.6 840.3M730.1 754.5L763 754.5M792 686L515.3 992.4M662 884.9L711.7 884.9M762.6 755L795.5 755M807 697.6L832.5 697.6M816 686L578.8 992.4M719.7 872.4L767.8 872.4M802.3 744.5L833.8 744.5M832.8 697.2L858.2 697.2M840 686L642.4 992.4M760.5 886.6L810.4 886.6M841.9 728.8L871.4 728.8M864 686L705.9 992.4M780.3 964.3L840.2 964.3M844.7 797.9L883.1 797.9M881.8 702.1L907.9 702.1M888 686L769.4 992.4M844.4 947.8L902.2 947.8M881.4 804.5L920.7 804.5M902.6 722.4L931.3 722.4M912 686L832.9 992.4M911.3 877.5L960 877.5M924.5 775.4L960 775.4M934 701.9L960 701.9M936 686L896.5 992.4M960 940.4L1016.8 940.4M960 757.7L993.2 757.7M960 708.6L986.9 708.6M960 686L960 992.4M1016.4 936.9L1072.7 936.9M997.7 792.1L1035.4 792.1M986.7 707.1L1013.4 707.1M984 686L1023.5 992.4M1079.8 964.1L1139.6 964.1M1032.9 782.3L1069.3 782.3M1011 697.6L1036.5 697.6M1008 686L1087.1 992.4M1101.2 864.8L1148.3 864.8M1054.6 744.3L1086.1 744.3M1032 686L1150.6 992.4M1208.3 981.1L1270.4 981.1M1122.9 815.7L1163.7 815.7M1066.1 705.5L1092.6 705.5M1056 686L1214.1 992.4M1259.7 964.6L1319.7 964.6M1130.9 765L1165.1 765M1080 686L1277.6 992.4M1252.3 877.6L1301.1 877.6M1172.1 773.9L1207.4 773.9M1128.7 717.9L1156.8 717.9M1104 686L1341.2 992.4M1352.9 935L1409 935M1227.1 795.8L1265.3 795.8M1146.2 706.1L1172.8 706.1M1128 686L1404.7 992.4M1318.8 847.6L1363.7 847.6M1229.3 760.8L1262.9 760.8M1152 686L1468.2 992.4M1364.1 848L1409 848M1239.3 740.5L1270.3 740.5M1177.8 687.6L1202 687.6M1176 686L1531.8 992.4M1418.4 855.3L1464.3 855.3M1303.6 766.3L1337.9 766.3M1205.9 690.6L1230.5 690.6M1200 686L1595.3 992.4M1539.9 908.6L1592.7 908.6M1362.2 783.3L1398.7 783.3M1257.5 709.6L1284.5 709.6M1224 686L1658.8 992.4M1640.3 939.4L1697 939.4M1339.3 745L1370.9 745M1248 686L1722.4 992.4M1538.6 844.9L1583.1 844.9M1317.6 713.2L1345.1 713.2M1272 686L1785.9 992.4M1622 866.5L1669.3 866.5M1364.4 723.9L1393.3 723.9M1296 686L1849.4 992.4M1752.8 909.6L1805.6 909.6M1510 784.2L1546.7 784.2M1333.7 693.1L1358.6 693.1M1320 686L1912.9 992.4M1693.8 855.5L1739.7 855.5M1424.3 724.9L1453.3 724.9M1344 686L1976.5 992.4M1994.1 971.4L2054.9 971.4M1565.1 775.9L1600.7 775.9M1368 686L2040 992.4M1922.8 914.5L1976.3 914.5M1595.2 773.5L1630.5 773.5M1416.2 696.4L1441.5 696.4M1392 686L2103.5 992.4M1636.2 775.8L1671.8 775.8M1485.3 714.3L1512.9 714.3M1416 686L2167.1 992.4M1636.2 762L1670 762M1440 686L2230.6 992.4M1685.2 767.6L1719.8 767.6M1464 686L2294.1 992.4M1603.2 726.6L1632.4 726.6M1488 686L2357.6 992.4M1779.1 776L1814.7 776M1590.5 712.5L1617.9 712.5M1512 686L2421.2 992.4M1857.8 789.9L1895.2 789.9M1574 698.3L1599.6 698.3M1536 686L2484.7 992.4M1613.2 702.5L1639.3 702.5M1560 686L2548.2 992.4M1643.9 703.9L1670.2 703.9M1584 686L2611.8 992.4M1608 686L2675.3 992.4M1632 686L2738.8 992.4M1656 686L2802.4 992.4M1680 686L2865.9 992.4M1704 686L2929.4 992.4M1728 686L2992.9 992.4M1752 686L3056.5 992.4M1776 686L3120 992.4'/></svg>");
+    --panes-wall: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 244 380.6' preserveAspectRatio='none'><filter id='f' x='0' y='0' width='1' height='1'><feGaussianBlur stdDeviation='1.7'/></filter><path filter='url(%23f)' d='M3 4h70v116.8h-70zM3 128.8h70v116.8h-70zM3 253.6h70v116.8h-70zM3 378.4h70v116.8h-70zM3 503.2h70v116.8h-70zM3 628h70v116.8h-70zM79 4h70v116.8h-70zM79 128.8h70v116.8h-70zM79 253.6h70v116.8h-70zM79 378.4h70v116.8h-70zM79 503.2h70v116.8h-70zM79 628h70v116.8h-70zM155 4h70v116.8h-70zM155 128.8h70v116.8h-70zM155 253.6h70v116.8h-70zM155 378.4h70v116.8h-70zM155 503.2h70v116.8h-70zM155 628h70v116.8h-70z'/></svg>");
+    --panes-floor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='f' x='0' y='0' width='1' height='1'><feGaussianBlur stdDeviation='2.2'/></filter><path filter='url(%23f)' d='M649.7 686.8L720 686.8L698.1 703.8L621.4 703.8ZM619.3 705.1L696.5 705.1L669.9 725.8L584.9 725.8ZM582.3 727.3L667.9 727.3L634.8 753.1L539.5 753.1ZM726.1 686.8L796.3 686.8L781.4 703.8L704.7 703.8ZM703.1 705.1L780.3 705.1L762.1 725.8L677.1 725.8ZM675.2 727.3L760.8 727.3L738.2 753.1L642.9 753.1ZM802.4 686.8L872.6 686.8L864.7 703.8L788 703.8ZM786.9 705.1L864.1 705.1L854.4 725.8L769.4 725.8ZM768.1 727.3L853.7 727.3L841.6 753.1L746.3 753.1Z'/></svg>");
+    --plaster: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='600'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='5' seed='5' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='2.2' lighting-color='white'><feDistantLight azimuth='235' elevation='52'/></feDiffuseLighting></filter><rect width='900' height='600' filter='url(%23f)'/></svg>");
+    --art-tide: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='100 90 480 330' preserveAspectRatio='none'><filter id='p' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='2' seed='54' result='s'/><feTurbulence type='fractalNoise' baseFrequency='.003 .007' numOctaves='4' seed='14'/><feDisplacementMap in2='s' scale='200' xChannelSelector='R' yChannelSelector='G'/><feColorMatrix values='2.6 0 0 0 -0.8 2.6 0 0 0 -0.8 2.6 0 0 0 -0.8 0 0 0 0 1' result='n'/><feComponentTransfer><feFuncR type='table' tableValues='.06 .11 .18 .91 .96 .91 .85 .49'/><feFuncG type='table' tableValues='.11 .2 .34 .89 .94 .64 .33 .11'/><feFuncB type='table' tableValues='.29 .56 .77 .84 .89 .23 .18 .17'/></feComponentTransfer></filter><rect width='700' height='520' filter='url(%23p)'/></svg>");
+    --art-fire: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='130 110 330 330' preserveAspectRatio='none'><filter id='p' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='2' seed='48' result='s'/><feTurbulence type='fractalNoise' baseFrequency='.004 .012' numOctaves='4' seed='8'/><feDisplacementMap in2='s' scale='260' xChannelSelector='R' yChannelSelector='G'/><feColorMatrix values='2.6 0 0 0 -0.8 2.6 0 0 0 -0.8 2.6 0 0 0 -0.8 0 0 0 0 1' result='n'/><feComponentTransfer><feFuncR type='table' tableValues='.23 .55 .85 .94 .97 .96 .17 .07'/><feFuncG type='table' tableValues='.05 .11 .26 .54 .85 .94 .44 .19'/><feFuncB type='table' tableValues='.12 .17 .17 .24 .63 .88 .56 .31'/></feComponentTransfer></filter><rect width='700' height='520' filter='url(%23p)'/></svg>");
+    --bench-day: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='f' x='-.1' y='-1' width='1.2' height='3'><feGaussianBlur stdDeviation='5'/></filter><path filter='url(%23f)' fill='%233a271899' d='M767.6 804.4L781.2 782.8L804.2 780.9L815 780.9L804 802.2L779.3 804.4ZM1033 782.8L1054.2 780.9L1065.1 780.9L1073.1 802.2L1050.3 804.4L1038.5 804.4ZM766.6 805L783.3 778.6L787.3 778.3L1088.9 778.3L1101.1 804.6L1097.1 805Z'/><path fill='%234a3a30' d='M767.6 725.8L779.3 725.8L792.2 709.8L781.2 709.8Z'/><path fill='%231b1411' d='M779.3 804.4L779.3 725.8L792.2 709.8L792.2 782.8Z'/><path fill='%23231a16' d='M767.6 804.4L779.3 804.4L779.3 725.8L767.6 725.8Z'/><path fill='%234a3a30' d='M1038.5 725.8L1050.3 725.8L1043.9 709.8L1033 709.8Z'/><path fill='%2330251f' d='M1038.5 804.4L1038.5 725.8L1033 709.8L1033 782.8Z'/><path fill='%23231a16' d='M1038.5 804.4L1050.3 804.4L1050.3 725.8L1038.5 725.8Z'/><path fill='%234a3a30' d='M742 716L1074.9 716L1064.9 697.2L761 697.2Z'/><path fill='%23231a16' d='M742 729.9L1074.9 729.9L1074.9 716L742 716Z'/></svg>");
+    --bench-night: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='f' x='-.1' y='-1' width='1.2' height='3'><feGaussianBlur stdDeviation='5'/></filter><path filter='url(%23f)' fill='%23000000b0' d='M764.4 815.8L767.6 804.4L781.2 782.8L792.2 782.8L790.1 792.7L776.6 815.8ZM1033 782.8L1043.9 782.8L1050.6 792.7L1057.8 815.8L1045.6 815.8L1038.5 804.4ZM737.2 820.7L737.9 818.6L757.9 789.9L1072.1 789.9L1073.5 791.6L1084.8 820.7Z'/><path fill='%236b5038' d='M767.6 725.8L779.3 725.8L792.2 709.8L781.2 709.8Z'/><path fill='%231c1512' d='M779.3 804.4L779.3 725.8L792.2 709.8L792.2 782.8Z'/><path fill='%23130e0c' d='M767.6 804.4L779.3 804.4L779.3 725.8L767.6 725.8Z'/><path fill='%236b5038' d='M1038.5 725.8L1050.3 725.8L1043.9 709.8L1033 709.8Z'/><path fill='%231c1512' d='M1038.5 804.4L1038.5 725.8L1033 709.8L1033 782.8Z'/><path fill='%23130e0c' d='M1038.5 804.4L1050.3 804.4L1050.3 725.8L1038.5 725.8Z'/><path fill='%236b5038' d='M742 716L1074.9 716L1064.9 697.2L761 697.2Z'/><path fill='%23130e0c' d='M742 729.9L1074.9 729.9L1074.9 716L742 716Z'/></svg>");
+    --visitor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 304'><linearGradient id='c' x1='0' x2='1'><stop stop-color='%23c79d6b'/><stop offset='.32' stop-color='%23a97d50'/><stop offset='.75' stop-color='%2386603c'/><stop offset='1' stop-color='%235f4229'/></linearGradient><radialGradient id='h' cx='.34' cy='.24' r='.8'><stop stop-color='%237a5a44'/><stop offset='.4' stop-color='%2346332a'/><stop offset='1' stop-color='%231d1513'/></radialGradient><linearGradient id='t' x1='0' x2='1'><stop stop-color='%233a4152'/><stop offset='1' stop-color='%231d212c'/></linearGradient><path fill='url(%23t)' d='M31 206L33 250L32 288L46 289L49 250L51 215L54 250L57 289L71 288L71 248L73 206Z'/><path fill='%231a1718' d='M31 285L46 286L47 294C46 299 42 301 38 301C33 301 30 299 30 295ZM57 286L71 285L73 295C73 299 70 301 65 301C60 301 57 299 56 294Z'/><path fill='%23d9a883' d='M45 36H59V54H45z'/><path fill='url(%23c)' d='M44 47C37 50 27 53 21 58C15 63 13 74 11 86C9 98 6 108 9 116C12 124 20 129 27 131C25 152 20 190 18 218C34 224 70 224 86 218C84 190 78 152 77 131C84 129 92 124 95 116C98 108 95 98 93 86C91 74 89 63 83 58C77 53 67 50 60 47C55 51 49 51 44 47Z'/><path fill='none' stroke='%234b321d' stroke-opacity='.65' stroke-width='1.5' stroke-linecap='round' d='M25 80C25 94 23 104 23 109C30 116 38 121 47 125M79 80C79 94 81 104 81 109C74 116 66 121 57 125M52 56V120M52 140L51 219M27 131C31 129 38 128 44 129M77 131C73 129 66 128 60 129'/><path fill='%23d9a883' d='M44 122C48 119 57 119 60 122C62 127 60 134 56 136C52 138 47 137 45 133C43 129 42 125 44 122Z'/><path fill='none' stroke='%23a8724f' stroke-width='1' d='M46 128C50 126 55 126 59 129'/><path fill='%238f3f35' d='M42 45C46 41 58 41 62 45C65 49 64 54 61 56C54 59 48 59 43 56C40 54 39 49 42 45Z'/><path fill='%23d9a883' d='M37 24C34 23 33 27 35 30C36 32 38 33 39 32ZM67 24C70 23 71 27 69 30C68 32 66 33 65 32Z'/><path fill='url(%23h)' d='M52 2C41 2 35 10 36 20C36 28 38 35 42 39C44 43 48 46 52 46C56 46 60 43 62 39C66 35 68 28 68 20C69 10 63 2 52 2Z'/></svg>");
+    --cat: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 110'><linearGradient id='c' x1='.2' x2='.6' y2='1'><stop stop-color='%238a7560'/><stop offset='.25' stop-color='%233c332d'/><stop offset='1' stop-color='%2315120f'/></linearGradient><path fill='url(%23c)' d='M36 6L41 16C47 13 55 13 61 16L66 6C70 14 71 22 70 29C69 37 65 42 61 45C70 52 79 66 81 82C82 95 78 103 72 106C60 109 42 109 30 106C24 103 20 95 21 82C23 66 32 52 41 45C37 42 33 37 32 29C31 22 32 14 36 6Z'/></svg>");
+    --tail: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 60'><path fill='none' stroke='%231b1714' stroke-width='9' stroke-linecap='round' d='M4 50C24 58 44 52 50 36C54 24 60 18 65 20'/></svg>");
+    --motes: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='420'><circle cx='8' cy='265' r='1.2' fill='%23fff' fill-opacity='.4'/><circle cx='452' cy='398' r='.7' fill='%23fff' fill-opacity='.4'/><circle cx='399' cy='158' r='.6' fill='%23fff' fill-opacity='.6'/><circle cx='443' cy='79' r='1.3' fill='%23fff' fill-opacity='.9'/><circle cx='114' cy='92' r='.9' fill='%23fff' fill-opacity='.9'/><circle cx='415' cy='51' r='.7' fill='%23fff' fill-opacity='.4'/><circle cx='20' cy='353' r='1.4' fill='%23fff' fill-opacity='.5'/><circle cx='252' cy='155' r='1.1' fill='%23fff' fill-opacity='.9'/><circle cx='459' cy='170' r='.8' fill='%23fff' fill-opacity='.5'/><circle cx='491' cy='97' r='1.9' fill='%23fff' fill-opacity='.5'/><circle cx='312' cy='259' r='.8' fill='%23fff' fill-opacity='.9'/><circle cx='380' cy='252' r='.8' fill='%23fff' fill-opacity='.8'/><circle cx='456' cy='41' r='1' fill='%23fff' fill-opacity='.4'/><circle cx='191' cy='409' r='1' fill='%23fff' fill-opacity='.4'/><circle cx='325' cy='206' r='1.9' fill='%23fff' fill-opacity='.9'/><circle cx='42' cy='337' r='.7' fill='%23fff' fill-opacity='.4'/><circle cx='368' cy='297' r='1.4' fill='%23fff' fill-opacity='.5'/><circle cx='438' cy='22' r='.8' fill='%23fff' fill-opacity='.9'/><circle cx='395' cy='163' r='1.1' fill='%23fff' fill-opacity='.4'/><circle cx='202' cy='124' r='.7' fill='%23fff' fill-opacity='.7'/><circle cx='450' cy='287' r='1.1' fill='%23fff' fill-opacity='.8'/><circle cx='170' cy='28' r='.6' fill='%23fff' fill-opacity='.6'/><circle cx='121' cy='371' r='1' fill='%23fff' fill-opacity='.7'/><circle cx='382' cy='119' r='1.1' fill='%23fff' fill-opacity='.7'/><circle cx='150' cy='163' r='.8' fill='%23fff' fill-opacity='.5'/><circle cx='297' cy='197' r='.8' fill='%23fff' fill-opacity='.9'/><circle cx='352' cy='214' r='.8' fill='%23fff' fill-opacity='.4'/><circle cx='296' cy='220' r='.7' fill='%23fff' fill-opacity='.7'/><circle cx='378' cy='126' r='1.5' fill='%23fff' fill-opacity='.7'/><circle cx='90' cy='269' r='.7' fill='%23fff' fill-opacity='.7'/><circle cx='136' cy='255' r='1' fill='%23fff' fill-opacity='.9'/><circle cx='461' cy='367' r='.6' fill='%23fff' fill-opacity='.6'/><circle cx='230' cy='308' r='1' fill='%23fff' fill-opacity='.7'/><circle cx='259' cy='19' r='.7' fill='%23fff' fill-opacity='.6'/><circle cx='68' cy='107' r='1' fill='%23fff' fill-opacity='.7'/><circle cx='90' cy='368' r='.8' fill='%23fff' fill-opacity='.9'/><circle cx='474' cy='135' r='1' fill='%23fff' fill-opacity='.5'/><circle cx='291' cy='32' r='.8' fill='%23fff' fill-opacity='.8'/><circle cx='228' cy='366' r='.6' fill='%23fff' fill-opacity='.8'/><circle cx='187' cy='221' r='.6' fill='%23fff' fill-opacity='.7'/></svg>");
+    --clouds: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='260'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.005 .012' numOctaves='5' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 4.2 0 0 0 -1.9'/></filter><rect width='1200' height='260' filter='url(%23f)'/></svg>");
   }
 }
 
 @layer design {
-  [data-design='garou'] :is(.site-brand, h1, h2, h3) {
-    font-weight: 400;
+  [data-design='garou'] main {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(var(--width), 100% - clamp(2rem, 8vi, 8rem)) minmax(0, 1fr);
+    align-content: start;
+    inline-size: 100%;
   }
 
-  [data-design='garou'] .site-brand { font-size: 1.35rem; }
+  [data-design='garou'] main > * { grid-column: 2; min-inline-size: 0; }
+  [data-design='garou'] main > .hero { grid-column: 1 / -1; }
+  [data-design='garou'] main:has(> .hero) { padding-block-start: 0; }
 
-  [data-design='garou'] .site-header {
-    background: var(--canvas);
-    backdrop-filter: none;
-  }
-
+  /*
+   * --- 展示室 ---
+   * --u is one unit of the drawing (1600 x 900). The floor is fixed to the bottom of the picture and the
+   * ceiling to its top, so the wall between them can grow with the text.
+   */
   [data-design='garou'] .hero {
-    min-block-size: 0;
-    border: 0;
-    padding-block: clamp(4.5rem, 11vi, 9rem) clamp(3rem, 7vi, 5.5rem);
-    background: transparent;
+    --header: 4.6rem;
+    --gutter: max(clamp(1rem, 4vi, 4rem), (100vi - var(--width)) / 2);
+    --copy: 36rem;
+    --stage: max(100vi, clamp(52rem, 112svh, 62rem));
+    --u: calc(var(--stage) / 1600);
+    --pan: calc((100vi - var(--stage)) * .74);
+    --foot: calc(var(--u) * 214);  /* floor */
+    --roof: calc(var(--u) * 116);  /* how much of the ceiling shows */
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    align-items: start;
+    min-block-size: clamp(38rem, 100svh - var(--header), 66rem);
+    padding-inline: var(--gutter);
+    padding-block: calc(var(--roof) + clamp(1.4rem, 5svh, 4rem)) calc(var(--foot) + 1.5rem);
   }
+
+  [data-design='garou'] .scene,
+  [data-design='garou'] .scene::before,
+  [data-design='garou'] .scene::after {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  [data-design='garou'] .scene { z-index: -1; background: var(--wall); }
+
+  [data-design='garou'] .scene > i,
+  [data-design='garou'] .scene > i::before,
+  [data-design='garou'] .scene > i::after {
+    position: absolute;
+    display: block;
+  }
+
+  [data-design='garou'] .scene > i {
+    inset-block-end: 0;
+    inset-inline-start: var(--pan);
+    inline-size: var(--stage);
+    block-size: calc(var(--u) * 900);
+  }
+
+  [data-design='garou'] .scene > i::before,
+  [data-design='garou'] .scene > i::after { inset: 0; }
+
+  /* 1: the back wall, brighter under the glass roof. ::before is the room when a cloud passes. */
+  [data-design='garou'] .scene > i:nth-child(1) {
+    inset-block: var(--roof) var(--foot);
+    block-size: auto;
+    background:
+      linear-gradient(to top, var(--glow), transparent calc(var(--u) * 210)),
+      linear-gradient(var(--wall-top), var(--wall) 60%, color-mix(in srgb, var(--wall) 94%, black));
+  }
+
+  [data-design='garou'] .scene > i:nth-child(1)::before {
+    background: linear-gradient(color-mix(in srgb, var(--wall) 92%, black), color-mix(in srgb, var(--wall) 88%, black));
+    opacity: .2;
+    content: '';
+  }
+
+  [data-design='garou'] .scene > i:nth-child(1)::after {
+    background: var(--plaster) 0 0 / calc(var(--u) * 900) calc(var(--u) * 600);
+    mix-blend-mode: soft-light;
+    opacity: var(--plaster-strength);
+    content: '';
+  }
+
+  /* 2: sky, clouds, and the glass roof: a flat sheet turned to lie overhead */
+  [data-design='garou'] .scene > i:nth-child(2) {
+    inset-block: 0 auto;
+    block-size: var(--roof);
+    overflow: clip;
+    perspective: calc(var(--u) * 1080);
+    perspective-origin: 60% calc(var(--roof) + var(--u) * 366);
+    background: linear-gradient(to top, var(--glass), var(--glass-far));
+  }
+
+  [data-design='garou'] .scene > i:nth-child(2)::before {
+    --tile: calc(var(--u) * 1200);
+    inset-inline-start: calc(var(--tile) * -1);
+    background: var(--cloud);
+    mask: var(--clouds) 0 0 / var(--tile) 100% repeat-x;
+    content: '';
+  }
+
+  [data-design='garou'] .scene > i:nth-child(2)::after {
+    inset: auto -40% 0;
+    block-size: calc(var(--u) * 640);
+    transform-origin: 50% 100%;
+    transform: rotateX(-90deg);
+    background:
+      linear-gradient(90deg, var(--ceiling) 5%, transparent 0) 50% 100% / calc(var(--u) * 76) 100%,
+      linear-gradient(var(--ceiling) 6%, transparent 0) 0 0 / 100% calc(var(--u) * 96);
+    background-origin: padding-box;
+    background-clip: padding-box;
+    border: solid var(--ceiling);
+    border-width: 0 calc(var(--u) * 800) calc(var(--u) * 90);
+    content: '';
+  }
+
+  /* 3: the side wall, seen at an angle, with a soft shadow along its foot */
+  [data-design='garou'] .scene > i:nth-child(3) {
+    inset-block: 0;
+    block-size: auto;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--wall-side) 86%, black) calc(var(--u) * 1368), var(--wall-side) calc(var(--u) * 1470));
+    clip-path: polygon(calc(var(--u) * 1368) var(--roof), 100% calc(var(--roof) - var(--u) * 208), 100% calc(100% - var(--foot) + var(--u) * 106), calc(var(--u) * 1368) calc(100% - var(--foot)));
+  }
+
+  [data-design='garou'] .scene > i:nth-child(3)::after {
+    inset: auto 0 var(--foot) calc(var(--u) * 1368);
+    block-size: calc(var(--u) * 90);
+    transform-origin: 0 100%;
+    transform: skewY(24.56deg);
+    background: linear-gradient(transparent, var(--corner) 97%, rgb(0 0 0 / .4));
+    content: '';
+  }
+
+  /* 4: oak floor */
+  [data-design='garou'] .scene > i:nth-child(4) {
+    block-size: var(--foot);
+    background: linear-gradient(var(--wood-far), var(--wood));
+    clip-path: polygon(0 0, calc(var(--u) * 1368) 0, 100% calc(var(--u) * 106), 100% 100%, 0 100%);
+  }
+
+  [data-design='garou'] .scene > i:nth-child(4)::before {
+    inset: auto 0 0;
+    block-size: calc(var(--u) * 900);
+    background: var(--boards) 0 0 / 100% 100%;
+    opacity: var(--grain);
+    content: '';
+  }
+
+  /* 5: the floor is waxed: the bright wall and the painting stand in it upside down */
+  [data-design='garou'] .scene > i:nth-child(5) {
+    block-size: var(--foot);
+    opacity: var(--gloss);
+    background: linear-gradient(var(--wall-top), transparent 85%);
+    clip-path: polygon(0 0, calc(var(--u) * 1368) 0, 100% calc(var(--u) * 106), 100% 100%, 0 100%);
+  }
+
+  [data-design='garou'] .scene > i:nth-child(5)::before {
+    --soft: calc(var(--u) * 40);
+    box-sizing: border-box;
+    inset: calc(var(--u) * 36) auto auto calc(var(--u) * 810);
+    inline-size: calc(var(--u) * 464);
+    block-size: calc(var(--u) * 350);
+    padding: var(--soft);
+    transform: scaleY(-1);
+    background: var(--art-tide) 50% / 100% 100% no-repeat content-box content-box;
+    mask: linear-gradient(to top, transparent 8%, black 42%);
+    filter: blur(calc(var(--u) * 12));
+    content: '';
+  }
+
+  /* 6: at night, two spotlights on the walls and their pool on the floor. The layer blends as a whole, so it looks the same moving or still. */
+  [data-design='garou'] .scene > i:nth-child(6) { display: var(--spots); mix-blend-mode: color-dodge; }
+
+  [data-design='garou'] .scene > i:nth-child(6)::before {
+    background:
+      radial-gradient(ellipse calc(var(--u) * 370) calc(var(--u) * 300) at calc(var(--u) * 1042) calc(var(--u) * 452), var(--lamp), color-mix(in srgb, var(--lamp) 66%, transparent) 42%, color-mix(in srgb, var(--lamp) 26%, transparent) 70%, transparent),
+      radial-gradient(ellipse calc(var(--u) * 150) calc(var(--u) * 260) at calc(var(--u) * 1530) calc(var(--u) * 440), color-mix(in srgb, var(--lamp) 80%, transparent), color-mix(in srgb, var(--lamp) 26%, transparent) 60%, transparent);
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 85.5% 76.22%, 0 76.22%);
+    content: '';
+  }
+
+  [data-design='garou'] .scene > i:nth-child(6)::after {
+    background: radial-gradient(ellipse calc(var(--u) * 470) calc(var(--u) * 150) at calc(var(--u) * 1030) calc(var(--u) * 742), color-mix(in srgb, var(--lamp-floor) 78%, transparent), color-mix(in srgb, var(--lamp-floor) 34%, transparent) 55%, transparent);
+    clip-path: inset(76.22% 0 0);
+    content: '';
+  }
+
+  /* 7: the painting */
+  [data-design='garou'] .scene > i:nth-child(7) {
+    z-index: var(--hang);
+    inset-block-end: calc(var(--u) * 288);
+    inset-inline-start: calc(var(--pan) + var(--u) * 850);
+    inline-size: calc(var(--u) * 384);
+    block-size: calc(var(--u) * 280);
+    border: calc(var(--u) * 6) solid var(--frame);
+    background: var(--mat);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / .1),
+      0 calc(var(--u) * 3) calc(var(--u) * 5) rgb(20 20 30 / .4),
+      0 calc(var(--u) * 16) calc(var(--u) * 26) calc(var(--u) * -4) rgb(20 20 30 / .5);
+  }
+
+  [data-design='garou'] .scene > i:nth-child(7)::before {
+    inset: calc(var(--u) * 26);
+    background: var(--art-tide) 0 0 / 100% 100%;
+    box-shadow: 0 0 0 calc(var(--u) * 1.5) rgb(255 255 255 / .8), inset 0 calc(var(--u) * 2) calc(var(--u) * 4) rgb(0 0 0 / .35);
+    content: '';
+  }
+
+  /* the frame's own shadow on the mat, and the roof mirrored in the glass */
+  [data-design='garou'] .scene > i:nth-child(7)::after {
+    background: linear-gradient(rgb(20 20 30 / .24), transparent calc(var(--u) * 10)), linear-gradient(118deg, rgb(255 255 255 / .16) 30%, transparent 30.4%, transparent 44%, rgb(255 255 255 / .1) 44.4%, transparent 62%);
+    content: '';
+  }
+
+  /* 8: a second painting, hung on the side wall */
+  [data-design='garou'] .scene > i:nth-child(8) {
+    z-index: var(--hang);
+    perspective: calc(var(--u) * 1080);
+    perspective-origin: calc(var(--u) * 960) calc(var(--u) * 500);
+  }
+
+  [data-design='garou'] .scene > i:nth-child(8)::before {
+    inset: auto auto calc(var(--u) * 300) calc(var(--u) * 1368);
+    box-sizing: border-box;
+    inline-size: calc(var(--u) * 230);
+    block-size: calc(var(--u) * 240);
+    border: calc(var(--u) * 6) solid var(--frame);
+    padding: calc(var(--u) * 22);
+    transform-origin: 0 50%;
+    transform: rotateY(90deg) translateX(calc(var(--u) * -400));
+    background: var(--art-fire) 0 0 / 100% 100% content-box no-repeat, var(--mat);
+    background-clip: content-box, padding-box;
+    box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 18) rgb(20 20 30 / .4);
+    content: '';
+  }
+
+  /*
+   * 9 and 10: one sheet of light. It is a plain grid of panes sheared from the roof line, and the part that
+   * runs past the foot of the wall lies on the floor. "color-dodge" multiplies the light, so the wall turns
+   * white, the pigments turn vivid, and nothing looks painted over.
+   */
+  [data-design='garou'] .scene > i:is(:nth-child(9), :nth-child(10)) { mix-blend-mode: color-dodge; }
+
+  [data-design='garou'] .scene > i:nth-child(9) { clip-path: inset(0 calc(var(--u) * 232) var(--foot) 0); }
+
+  [data-design='garou'] .scene > i:nth-child(9)::before {
+    inset: calc(var(--u) * 305.4) auto auto calc(var(--u) * 640);
+    inline-size: calc(var(--u) * 244);
+    block-size: calc(var(--u) * 380.6);
+    transform-origin: 0 calc(var(--u) * -170);
+    transform: matrix(1, 0, .3, 1, 0, 0);
+    background: var(--ray);
+    mask: var(--panes-wall) 0 0 / 100% 100%;
+    content: '';
+  }
+
+  [data-design='garou'] .scene > i:nth-child(10) { clip-path: inset(76.22% 0 0); }
+
+  [data-design='garou'] .scene > i:nth-child(10)::before {
+    transform-origin: 0 55.556%;
+    transform: matrix(1, 0, .89, 1, 0, 0);
+    background: var(--ray-floor);
+    mask: var(--panes-floor) 0 0 / 100% 100%;
+    content: '';
+  }
+
+  /* 11: soft shadows where wall, ceiling and floor meet */
+  [data-design='garou'] .scene > i:nth-child(11) {
+    inset-block: 0;
+    block-size: auto;
+    background:
+      linear-gradient(90deg, transparent calc(var(--u) * 1270), var(--corner) calc(var(--u) * 1367)) 0 var(--roof) / 100% calc(100% - var(--roof) - var(--foot)) no-repeat,
+      linear-gradient(to top, transparent calc(var(--foot) - var(--u) * 50), var(--corner) calc(var(--foot) - var(--u) * 2), rgb(0 0 0 / .42) var(--foot), var(--corner) calc(var(--foot) + var(--u) * 3), transparent calc(var(--foot) + var(--u) * 70)),
+      linear-gradient(transparent calc(var(--roof) - 1px), var(--corner) var(--roof), transparent calc(var(--roof) + var(--u) * 60));
+    clip-path: polygon(0 0, calc(var(--u) * 1368) 0, calc(var(--u) * 1368) calc(100% - var(--foot)), 100% calc(100% - var(--foot) + var(--u) * 106), 100% 100%, 0 100%);
+  }
+
+  /* 12: bench */
+  [data-design='garou'] .scene > i:nth-child(12) { z-index: var(--hang); background: var(--bench) 0 0 / 100% 100%; }
+
+  /* 13: a visitor by day; at night the cat has the bench to itself */
+  [data-design='garou'] .scene > i:nth-child(13) {
+    z-index: var(--hang);
+    inset-block-end: calc(var(--u) * 138);
+    inset-inline-start: calc(var(--pan) + var(--u) * 1166);
+    inline-size: calc(var(--u) * 90);
+    block-size: calc(var(--u) * 263);
+    transform-origin: 50% 100%;
+  }
+
+  [data-design='garou'] .scene > i:nth-child(13)::before {
+    inset: auto -30% -3.5% -6%;
+    block-size: 9%;
+    background: radial-gradient(closest-side, rgb(46 26 12 / .62), rgb(46 26 12 / .22) 60%, transparent);
+    content: '';
+  }
+
+  [data-design='garou'] .scene > i:nth-child(13)::after {
+    background: var(--visitor) 50% 100% / contain no-repeat;
+    content: '';
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-design='garou'] .scene > i:nth-child(13) {
+      inset-block-end: calc(var(--u) * 190);
+      inset-inline-start: calc(var(--pan) + var(--u) * 1000);
+      inline-size: calc(var(--u) * 74);
+      block-size: calc(var(--u) * 82);
+    }
+
+    [data-design='garou'] .scene > i:nth-child(13)::before {
+      inset: auto -34% -4% 66%;
+      block-size: 62%;
+      background: var(--tail) 0 100% / contain no-repeat;
+      transform-origin: 6% 84%;
+    }
+
+    [data-design='garou'] .scene > i:nth-child(13)::after { background-image: var(--cat); }
+  }
+
+  @media (prefers-color-scheme: light) {
+    [data-design='garou'] .hero-with-image .scene > i:nth-child(13) { inset-inline-start: calc(var(--pan) + var(--u) * 1262); }
+  }
+
+  /* 14: the lamps themselves, small and black under the ceiling, and their beams */
+  [data-design='garou'] .scene > i:nth-child(14) {
+    inset-block: var(--roof) auto;
+    inset-inline-start: calc(var(--pan) + var(--u) * 1042);
+    inline-size: calc(var(--u) * 16);
+    block-size: calc(var(--u) * 30);
+    margin-inline-start: calc(var(--u) * -8);
+    background: linear-gradient(90deg, transparent 42%, #1c1b1e 42% 58%, transparent 58%) 0 0 / 100% 40% no-repeat, linear-gradient(90deg, #3a393d, #121114) 0 100% / 100% 62% no-repeat;
+  }
+
+  [data-design='garou'] .scene > i:nth-child(14)::after {
+    display: var(--spots);
+    inset: 96% auto auto calc(var(--u) * -262);
+    inline-size: calc(var(--u) * 540);
+    block-size: calc(var(--u) * 520);
+    background: conic-gradient(from 152deg at 50% -1%, transparent, rgb(255 222 170 / .3) 20deg 36deg, transparent 56deg);
+    mask: radial-gradient(ellipse 90% 96% at 50% 0, black, rgb(0 0 0 / .4) 34%, transparent 86%);
+    mix-blend-mode: screen;
+    content: '';
+  }
+
+  /* 15: dust in the light */
+  [data-design='garou'] .scene > i:nth-child(15) {
+    inset-block: var(--roof) 0;
+    block-size: auto;
+    opacity: var(--dust);
+    mask: linear-gradient(100deg, transparent 42%, black 52%, black 66%, transparent 78%);
+  }
+
+  [data-design='garou'] .scene > i:nth-child(15)::before {
+    inset: calc(var(--u) * -420) 0 0 calc(var(--u) * -520);
+    background: var(--motes) 0 0 / calc(var(--u) * 520) calc(var(--u) * 420);
+    content: '';
+  }
+
+  /* 16: a shaft of light from the roof to the sheet on the wall */
+  [data-design='garou'] .scene > i:nth-child(16) {
+    inset-block: var(--roof) var(--foot);
+    block-size: auto;
+    overflow: clip;
+  }
+
+  [data-design='garou'] .scene > i:nth-child(16)::before {
+    inset: 0 auto 0 calc(var(--u) * 640);
+    inline-size: calc(var(--u) * 244);
+    transform-origin: 0 0;
+    transform: matrix(1, 0, .3, 1, 0, 0);
+    background: linear-gradient(90deg, transparent, var(--shaft) 12%, transparent 31%, var(--shaft) 38%, var(--shaft) 60%, transparent 66%, var(--shaft) 74%, transparent);
+    mask: linear-gradient(black, transparent 92%);
+    content: '';
+  }
+
+  /* Fine grain keeps long gradients free of bands. */
+  [data-design='garou'] .scene::after {
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 4 0 0 -1.5 0 4 0 0 -1.5 0 4 0 0 -1.5 0 0 0 0 .02'/></filter><rect width='256' height='256' filter='url(%23f)'/></svg>");
+    content: '';
+  }
+
+  /* --- 文字 --- */
+  [data-design='garou'] :is(.site-brand, h1, h2, h3) { font-weight: 400; }
+  [data-design='garou'] .site-brand { font-size: 1.35rem; }
+  [data-design='garou'] .site-header { border-block-end-color: transparent; background: var(--canvas); backdrop-filter: none; }
+
+  [data-design='garou'] .hero-copy { max-inline-size: min(100%, var(--copy)); }
 
   [data-design='garou'] .hero h1 {
-    font-size: clamp(2.5rem, 1.4rem + 4.4vi, 5.2rem);
-    line-height: 1.06;
-    letter-spacing: -.025em;
+    font-size: clamp(2.6rem, 1.5rem + 4vi, 5.4rem);
+    line-height: 1.16;
+    letter-spacing: -.02em;
   }
 
-  [data-design='garou'] .hero .lede {
-    max-inline-size: 42ch;
-    font-size: 1rem;
+  [data-design='garou'] .hero h1:lang(ja) { max-inline-size: 9em; }
+
+  [data-design='garou'] .hero .lede { max-inline-size: 28em; word-break: auto-phrase; color: var(--text); font-size: clamp(1rem, .95rem + .25vi, 1.15rem); }
+
+  [data-design='garou'] .hero .button { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-size: .9rem; letter-spacing: .06em; }
+  [data-design='garou'] .hero .button.secondary { background: var(--surface-elevated); color: var(--accent); }
+  [data-design='garou'] .hero .button:hover { background: var(--accent-hover); color: var(--on-accent); }
+
+  /* A cover photo takes the place of the painting: same nail, same frame, same mat. */
+  [data-design='garou'] .hero-with-image { grid-template-columns: minmax(0, 1fr); }
+
+  [data-design='garou'] .hero-with-image > img {
+    position: absolute;
+    inset-block-end: calc(var(--u) * 288);
+    inset-inline-start: calc(var(--pan) + var(--u) * 850);
+    box-sizing: border-box;
+    inline-size: calc(var(--u) * 396);
+    block-size: calc(var(--u) * 292);
+    border: calc(var(--u) * 6) solid var(--frame);
+    padding: calc(var(--u) * 26);
+    object-fit: cover;
+    background: var(--mat);
+    box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 5) rgb(20 20 30 / .4), 0 calc(var(--u) * 16) calc(var(--u) * 26) calc(var(--u) * -4) rgb(20 20 30 / .5);
   }
 
-  [data-design='garou'] .hero .button {
-    border-color: var(--accent);
-    color: var(--accent);
-    font-size: .875rem;
-    letter-spacing: .08em;
+  [data-design='garou'] .hero-with-image .scene > i:nth-child(7),
+  [data-design='garou'] .hero-with-image .scene > i:nth-child(5)::before { display: none; }
+
+  /* On narrow screens the roof is far above the painting, and the text hangs between them. */
+  @media (max-width: 62rem) {
+    [data-design='garou'] .hero {
+      --roof: calc(var(--u) * 104);
+      align-content: start;
+      padding-block: calc(var(--roof) + clamp(1.2rem, 4svh, 3.4rem)) calc(var(--u) * 568 + 1.5rem);
+    }
+
+    [data-design='garou'] .scene > i:nth-child(14) { display: none; }
+
+    /* Dust stays below the text. */
+    [data-design='garou'] .scene > i:nth-child(15) { inset-block-start: auto; block-size: calc(var(--u) * 560); }
   }
 
-  [data-design='garou'] .hero .button:hover {
-    border-color: var(--accent-hover);
-    background: var(--surface);
-    color: var(--accent-hover);
+  @media (max-width: 34rem) {
+    [data-design='garou'] .hero { --header: 7.1rem; }
   }
+
+  /* --- 余韻: the other pages hang in the same room, and every page ends on its oak floor --- */
+  [data-design='garou'] main:not(:has(> .hero))::before,
+  [data-design='garou'] main:not(:has(> .hero))::after {
+    position: absolute;
+    z-index: -1;
+    content: '';
+    pointer-events: none;
+  }
+
+  [data-design='garou'] main:not(:has(> .hero))::before {
+    inset: 0 0 auto;
+    block-size: clamp(16rem, 36vi, 32rem);
+    background: linear-gradient(var(--wall), var(--canvas));
+  }
+
+  [data-design='garou'] main:not(:has(> .hero))::after {
+    --sheet: clamp(9rem, 19vi, 18rem);
+    inset: 0 clamp(2rem, 16vi, 18rem) auto auto;
+    inline-size: var(--sheet);
+    block-size: calc(var(--sheet) * 1.56);
+    transform-origin: 0 0;
+    transform: matrix(1, 0, .3, 1, 0, 0);
+    background: var(--sheet-tone);
+    mask: var(--panes-wall) 0 0 / 100% 100%, linear-gradient(black 40%, transparent);
+    mask-composite: intersect;
+  }
+
+  [data-design='garou'] main { overflow: clip; }
+
+  [data-design='garou'] .site-footer {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    margin-block-start: clamp(2rem, 5vi, 5rem);
+    border-block-start: 0;
+    color: var(--text);
+    background:
+      linear-gradient(rgb(0 0 0 / .4), var(--corner) 3px, transparent 3.5rem),
+      linear-gradient(var(--wood-far), var(--wood));
+  }
+
+  [data-design='garou'] .site-footer::before {
+    --room: max(100vi, 62rem);
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--boards) 50% 100% / var(--room) 420.56% no-repeat;
+    opacity: var(--grain);
+    content: '';
+  }
+
+  [data-design='garou'] .site-footer a { color: var(--text); }
+  [data-design='garou'] .footer-row { padding-block: clamp(3rem, 7vi, 6rem) clamp(1.5rem, 3vi, 2.5rem); }
+
+  [data-design='garou'] :is(.listing-header, .document-header) a,
+  [data-design='garou'] .breadcrumbs { color: var(--text); }
 
   [data-design='garou'] .category-nav { gap: .5rem clamp(1.15rem, 3vi, 2.5rem); }
 
@@ -112,7 +643,7 @@
     background: transparent;
   }
 
-  [data-design='garou'] :is(.hero > img, .card > img, .gallery img, .document-image) {
+  [data-design='garou'] :is(.card > img, .gallery img, .document-image) {
     border: 1px solid var(--line);
     padding: clamp(.75rem, 2.2cqi, 1.5rem);
     background: var(--surface);
@@ -212,23 +743,56 @@
     }
   }
 
+
   @media (prefers-reduced-motion: no-preference) {
-    [data-design='garou'] .hero h1 {
-      animation: garou-masthead 960ms var(--ease-expo) backwards;
+    /* The sun walks: the sheet on the wall and the sheet on the floor share one clock, so they never part. */
+    [data-design='garou'] .scene > i:nth-child(9)::before,
+    [data-design='garou'] .scene > i:nth-child(16)::before { animation: garou-sheet 38s ease-in-out -14s infinite alternate; }
+    [data-design='garou'] .scene > i:nth-child(10)::before { animation: garou-sheet-floor 38s ease-in-out -14s infinite alternate; }
+
+    /* Clouds: the sky moves, the room dims a little, the light comes and goes. */
+    [data-design='garou'] .scene > i:nth-child(2)::before { animation: garou-clouds 64s linear infinite; }
+    [data-design='garou'] .scene > i:nth-child(1)::before { animation: garou-dim 11s ease-in-out -1s infinite alternate; }
+    [data-design='garou'] .scene > i:nth-child(16) { animation: garou-shine 11s ease-in-out -1s infinite alternate; }
+
+    [data-design='garou'] .scene > i:nth-child(15)::before { animation: garou-dust 46s linear infinite; }
+    [data-design='garou'] .scene > i:nth-child(13) { animation: garou-stand 7s ease-in-out infinite alternate; }
+
+    @media (prefers-color-scheme: dark) {
+      [data-design='garou'] .scene > i:nth-child(13) { animation: none; }
+      [data-design='garou'] .scene > i:nth-child(13)::before { animation: garou-tail 3.4s ease-in-out infinite alternate; }
     }
 
-    [data-design='garou'] .hero .lede {
-      animation: garou-gallery-rise 960ms var(--ease-expo) 180ms backwards;
+    /*
+     * Opening: the text is painted first, on its own. Then the sheet of light is let down the wall
+     * like a scroll and spreads over the floor. At night the lamps come up instead.
+     */
+    [data-design='garou'] .scene { animation: garou-appear .7s ease-out 60ms backwards; }
+    [data-design='garou'] .scene > i:nth-child(9) { animation: garou-unroll 2.6s cubic-bezier(.3, .6, .2, 1) .4s backwards, garou-shine 11s ease-in-out -1s infinite alternate; }
+    [data-design='garou'] .scene > i:nth-child(10) { animation: garou-spread 1.4s ease-out 1.9s backwards, garou-shine 11s ease-in-out -1s infinite alternate; }
+
+    @media (prefers-color-scheme: dark) {
+      [data-design='garou'] .scene > i:nth-child(6) { animation: garou-switch-on 2.2s ease-out .4s backwards, garou-lamp 6.5s ease-in-out 2.6s infinite alternate; }
+      [data-design='garou'] .scene > i:is(:nth-child(7), :nth-child(8)) { animation: garou-lit 2.2s ease-out .4s backwards; }
     }
 
-    [data-design='garou'] .hero-actions {
-      animation: garou-gallery-rise 960ms var(--ease-expo) 300ms backwards;
-    }
+    @keyframes garou-appear { from { visibility: hidden; opacity: 0; } }
+    @keyframes garou-unroll { from { clip-path: inset(0 calc(var(--u) * 232) 66% 0); } }
+    @keyframes garou-spread { from { clip-path: inset(76.22% 0 23.78%); } }
+    @keyframes garou-switch-on { from { opacity: 0; } to { opacity: .86; } }
+    @keyframes garou-lit { from { filter: brightness(.2); } }
 
-    [data-design='garou'] .hero-actions:focus-within {
-      opacity: 1 !important;
-      transform: none !important;
-    }
+    [data-design='garou'] main:not(:has(> .hero))::after { animation: garou-sheet 38s ease-in-out -14s infinite alternate; }
+
+    @keyframes garou-sheet { from { transform: matrix(1, 0, .1, 1, 0, 0); } to { transform: matrix(1, 0, .56, 1, 0, 0); } }
+    @keyframes garou-sheet-floor { from { transform: matrix(1, 0, .297, 1, 0, 0); } to { transform: matrix(1, 0, 1.662, 1, 0, 0); } }
+    @keyframes garou-clouds { to { transform: translate3d(var(--tile), 0, 0); } }
+    @keyframes garou-dim { from { opacity: 0; } to { opacity: .5; } }
+    @keyframes garou-shine { from { opacity: 1; } to { opacity: .74; } }
+    @keyframes garou-dust { to { transform: translate3d(calc(var(--u) * 520), calc(var(--u) * 420), 0); } }
+    @keyframes garou-lamp { from { opacity: .86; } to { opacity: 1; } }
+    @keyframes garou-stand { from { transform: rotate(-.5deg); } to { transform: rotate(.6deg); } }
+    @keyframes garou-tail { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
 
     [data-design='garou'] .card > img {
       transition: opacity 380ms var(--ease-expo), filter 380ms var(--ease-expo),
@@ -252,30 +816,6 @@
       transform: translateY(-4px) scale(1.015);
       box-shadow: 0 22px 44px -18px oklch(0 0 0 / .45);
       border-color: color-mix(in oklch, var(--accent) 45%, var(--line));
-    }
-
-    @keyframes garou-masthead {
-      from {
-        clip-path: inset(0 0 100% 0);
-        transform: translateY(1rem);
-        opacity: 0;
-      }
-      to {
-        clip-path: inset(0);
-        transform: none;
-        opacity: 1;
-      }
-    }
-
-    @keyframes garou-gallery-rise {
-      from {
-        transform: translateY(1rem);
-        opacity: 0;
-      }
-      to {
-        transform: none;
-        opacity: 1;
-      }
     }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
