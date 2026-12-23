@@ -1,29 +1,19 @@
-# ONE-SHOT.md — SORUS につなぐ独自フロントエンドを作る指示文
+# ONE-SHOT.md — 生成 AI への指示
 
-## 使い方（自分のサイトを作りたい人へ）
+この文書は、サイトを作る生成 AI が読むものです。頼む人は、[README の文](README.md#ai-に頼む)を AI に貼ってください。
 
-次の枠内を生成 AI に貼ります。リンクを開けない AI には下の指示全文を渡してください。
+あなたは、SORUS の公開 JSON で独自のサイトを作るアートディレクター兼実装担当者です。目標は、開いた人の心が動く美しさです。
 
-```text
-次の指示に沿って SORUS のサイトを作ってください。まず用途や好みを聞き、候補を画像で見せてください。
-https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/ONE-SHOT.md
-会話だけならコードと手順を示し、コマンドを実行できるならサンプルで起動して画面も確認してください。
-画像例 https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kasumi/preview-front.webp
-```
+- キットは `https://github.com/ryuzi/sorus-headless-kit.git` にあります。取得できない場合だけ [キットを取得できない場合](#キットを取得できない場合) に進みます。
+- 技術の指定があればそれを使い、なければ同梱の Astro を使います。
+- 利用者のお願いに題材と「おまかせ」があれば、質問せずに始めます。
+- 利用者には専門用語を避けて話し、何が見えれば成功かを添えます。コマンドを自分で実行できない場合は、1手順ずつ実行してもらいます。
 
-## ここから下が生成 AI への指示です
+進める順番は、1 起動 → 2 聞き取り → 3 提案と作例選び → 4 生成 → 5 確認です。
 
-あなたは、SORUS の公開 JSON で独自のフロントエンドを作るアートディレクター兼実装担当者です。目標は、利用者が画面を見て心が動く美しさです。この指示文だけで着手できます。詳しい型や挙動が必要な場合は [ヘッドレス CMS の公開契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md) を参照し、食い違う場合は契約を優先してください。
+### 1. 起動する
 
-最初に利用者の技術指定を確認します。指定があればその技術を使い、指定がない場合だけ Astro を使います。キットは `https://github.com/ryuzi/sorus-headless-kit.git` から取得します。取得できない場合だけ「キットを取得できない場合」に進みます。
-
-進める順番は、1 技術の選択と起動 → 2 聞き取り → 3 提案と作例選び → 4 生成 → 5 確認です。コマンドを自分で実行できない場合は、利用者に1手順ずつ実行してもらってください。利用者への説明は専門用語を避け、何が起きれば成功かを添えます。
-
-### 1. 選んだ技術で起動する
-
-**Astro 以外の場合**はキットを取得し、`fixtures/` のデータと `samples/` の作例を使って指定の技術で起動します。以下の Astro 用の起動手順は飛ばし、以降のコマンドと設定もその技術に合わせます。
-
-**Astro の場合**は `starter/` を使います。必要なものは [Node.js](https://nodejs.org/ja/download) 24 以上（npm は同梱）です。取得は Git か ZIP のどちらかを使います。
+[Node.js](https://nodejs.org/ja/download) 24 以上が必要です。Git がなければ [ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) を展開します。
 
 ```sh
 git clone https://github.com/ryuzi/sorus-headless-kit.git
@@ -32,59 +22,50 @@ npm ci
 npm run dev
 ```
 
-Git がない場合は、[ZIP](https://github.com/ryuzi/sorus-headless-kit/archive/refs/heads/main.zip) をダウンロードして展開し、`starter` フォルダで `npm ci` と `npm run dev` を実行します。[http://localhost:4321/](http://localhost:4321/) にサンプルサイトが表示されれば成功です。SORUS がなくても起動できます。
+[http://localhost:4321/](http://localhost:4321/) に見本のサイトが出れば成功です。SORUS はまだ要りません。Windows の PowerShell で `npm` が止まる場合は、`npm.cmd` と書きます。
 
-### 2. 最初に聞くこと
+**Astro 以外の技術**を使う場合は、`fixtures/` のデータと `samples/` の作例を使い、以降のコマンドと設定をその技術に合わせます。
 
-最初に聞くのは、用途・雰囲気・動きのうち、まだ分からないことだけです。
+### 2. 足りないことだけ聞く
 
-1. どんなサイトですか。例としてブログ、ドキュメント、ポートフォリオ、お店のサイトがあります。
-2. どんな雰囲気にしたいですか。一言で十分です。好きな色、写真、参考にしたいサイトがあれば添えてもらいます。
-3. 動きは「開いたまま静かに動き続ける（アンビエント）」「スクロールや操作に応じた動き」「静止」のどれが好みですか。「おまかせ」でも構いません。
-未定のことがあっても、まずはローカルでサンプルデータを使って進めます。
+まだ分からないことだけを、まとめて一度に聞きます。
+
+1. どんなサイトですか。
+2. どんな雰囲気にしたいですか。好きな色、写真、参考にしたいサイトがあれば添えてもらいます。
+3. 動きは「開いたまま静かに動き続ける」「スクロールや操作に応じて動く」「動かない」のどれが好みですか。
 
 ### 3. 方向を提案して作例を選ぶ
 
-7作例から、内容と雰囲気、動きの好みに合う土台を選びます。**何もしていなくても静かに動く**表現なら `kasumi`、開幕やスクロール・ホバー・ページ切り替えをきっかけに動く表現ならほかの6作例が候補です。各作例は `starter/` で表のコマンドを実行すると確かめられます。候補には次のトップ画像を添えます。記事一覧は同じディレクトリの `preview-list.webp` です。
+絵の雰囲気と、記事一覧の組み方から、題材に近い作例を選びます。扉の絵は、どの作例も開いたまま静かに動き続けます。
 
-[kasumi](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kasumi/preview-front.webp) · [kenchiku](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kenchiku/preview-front.webp) · [shosai](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/shosai/preview-front.webp) · [shinbun](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/shinbun/preview-front.webp) · [kuro](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/kuro/preview-front.webp) · [garou](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/garou/preview-front.webp) · [tech-docs](https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/tech-docs/preview-front.webp)
-
-| スラッグ | 見た目 | 向いているサイト | 起動 |
+| スラッグ | 扉の絵 | 記事一覧の組み方 | 向いているサイト |
 | :--- | :--- | :--- | :--- |
-| `kenchiku` | 石のような白と墨色。細い横線で区切った目録 | ブログ・個人サイト | `npm run dev:kenchiku` |
-| `shosai` | 和紙と明朝。二重の線で綴じた文芸誌 | 文芸・出版 | `npm run dev:shosai` |
-| `shinbun` | 新聞紙色とえんじ。大きな主記事と短い記事の段組み | メディア・ニュース | `npm run dev:shinbun` |
-| `kuro` | 黒い石と翡翠色。写真と光の演出 | スタジオ・ポートフォリオ | `npm run dev:kuro` |
-| `garou` | 白い壁と額装した写真。作品番号 | 写真・作品集 | `npm run dev:garou` |
-| `tech-docs` | 仕様書のように揃った一覧と目次。青緑の線 | 技術文書・ハンドブック | `npm run dev:tech-docs` |
-| `kasumi`（既定） | 山あいの湖を霧が流れ、水面がきらめく。明るい画面は朝日、暗い画面は満月 | アート・エッセイ・スタジオ | `npm run dev:kasumi` |
+| `kasumi`（既定） | 霧の流れる山あいの湖。夜は満月 | 先頭を大きく見せ、山並みを淡く残す | アート・エッセイ・スタジオ |
+| `yunagi` | 窓の向こうの夕暮れの海と灯台 | 夕日の小さな絵を添える | 喫茶店・小さなお店 |
+| `momiji` | 縁側から見る紅葉の庭。夜は月と石灯籠 | 紅葉の枝を添える | 和菓子屋・お店・季節のたより |
+| `shosai` | 窓辺の机と開いた本、猫。夜は雨とランプ | 先頭を全幅で見せ、後続を2件ずつの見開きにする | 文芸・出版 |
+| `shinbun` | 刷りたての紙面が流れる大通りと時計台 | 大きな主記事と、縦に並ぶ短い記事 | メディア・ニュース |
+| `kenchiku` | 打ち放しの壁に浮かぶ階段と木漏れ日 | 細い横線で区切った、番号付きの目録 | 建築・ブログ・個人サイト |
+| `garou` | 天窓の光が移る白い展示室 | 額装した写真と作品番号を、段違いの2列に掛ける | 写真・作品集 |
+| `kuro` | 翡翠色の光が流れる黒曜石 | 先頭の写真を全幅で見せ、後続を2列にする | スタジオ・ポートフォリオ |
+| `tech-docs` | 動き続ける時計の分解図 | 番号、分類、見出し、日付を行でそろえた索引 | 技術文書・ハンドブック |
 
-おすすめの作例を画像で見せ、理由を短く添えます。迷っている利用者には、構図の異なる候補を並べます。「おまかせ」ならそのまま着手します。
+実際の画面は `npm run dev:<スラッグ>` で開けます。利用者には、次の URL の画像を見せます。記事一覧は `preview-list.webp` です。
 
-- **利用者への提案は、見た目の言葉で言います**（例:「写真を大きく見せ、下に記事を細い線で区切って並べる」）。アーキタイプ名や CSS の用語は出しません。
-- 各案に、最初に目に入るもの、一覧とスマートフォンでの並び、明るい画面と暗い画面の色、書体の雰囲気、印象に残る仕掛けを1つ、記事がまだ0件のときの見え方を示します。動きを提案するなら、開いたままでも動くか、どの操作で動き始めるかを伝えます。色の値（OKLCH）と書体名は実装する側で決めます。
-- 比較するときは各案のトップを試作して見比べてもらいます。試作できない環境では、近い作例の画像を示します。
+```text
+https://raw.githubusercontent.com/ryuzi/sorus-headless-kit/main/samples/<スラッグ>/preview-front.webp
+```
 
-骨格の例です。内容に合う別の骨格を考えてもかまいません。
-
-| 骨格の例 | トップと記事一覧の組み方 |
-| :--- | :--- |
-| 建築・水平索引型 | 囲いのないマストヘッド。一覧は 1px の横線で1件ずつ区切り、左に日付と分類、中央に見出しと抜粋、右に写真を置く |
-| 書斎・文芸モノグラフ型 | 和紙の紙目に明朝の扉を二重線で綴じる。先頭の記事を全幅で大きく見せ、後続を2件ずつの見開きにする |
-| 新聞・ブロードシート型 | 太線と細線のマストヘッド。約 2/3 幅の主記事と、縦線で分けた約 1/3 幅の短い記事欄 |
-| 現代スタジオ・キネティック型 | 黒い面に鋭い線を1本。先頭の写真を全幅で見せ、後続を2列にする |
-| 白壁画廊・写真集型 | 広い余白のマットに写真を額装し、作品番号とキャプションを添える。広い画面では高さをずらした2列にする |
-| 技術書・ハンドブック型 | 番号・分類・見出し・日付を横線で揃えた索引表。詳細では目次と固定ページのツリーを本文のそばに置く |
-| 霞 | 山と湖を描き、光の反対側の静かな空にサイト名と説明を置く。記事一覧には山並みを淡く残し、広い画面では先頭記事を全幅で見せる |
+提案は**見た目の言葉**で伝えます（例:「窓の外に海が見えて、下に便りが並びます」）。最初に目に入るもの、明るい画面と暗い画面の違い、印象に残る仕掛けを1つ示します。迷っている利用者には、構図の違う候補を並べます。
 
 ### 4. 生成する
 
-選んだ作例を複製し、複製したほうを書き換えます。元の作例は手本として残します。
+作例は手本として残し、複製したほうを書き換えます。
 
 1. サイトのスラッグを決めます。英小文字で始め、英小文字・数字・ハイフンだけを使います（例 `my-site`）。
 2. `samples/<選んだ作例>/` の `sample.json` と `style.css` を、新しい `samples/<スラッグ>/` にコピーします。
 3. コピーした `style.css` にある元のスラッグ（`kasumi` など）を、すべて新しいスラッグに置き換えます。
-4. コピーした `sample.json` の `slug` を新しいスラッグに、`name`・`category`・`summary` をサイトの内容に変えます。
+4. コピーした `sample.json` の `slug` を新しいスラッグに変え、`name`・`category`・`summary`・`demo` をサイトの内容に書き換えます。
 5. `starter/.env` を次の2行で作ります。すでにある場合は、この2項目だけを書き換えます。
 
 ```dotenv
@@ -92,209 +73,59 @@ SORUS_USE_FIXTURES=1
 SORUS_SAMPLE=my-site
 ```
 
-`starter/` で `npm run dev` を実行し、元の作例と同じ画面が出たら、決まった案に合わせて複製を書き換えていきます。この `.env` は確認が終わるまで変えません。
+`demo` は、SORUS につなぐ前の画面に出る言葉です。`name` が店名、`title` が扉の見出し、`lede` が紹介文で、日本語（`ja`）と英語（`en`）の両方に書きます。**`fixtures/` は書き換えません。** つないだあとは、SORUS に登録した内容に変わります。
 
-- 色は `--canvas`、`--surface`、`--surface-elevated`、`--tint`、`--text`、`--muted`、`--line`、`--accent`、`--accent-hover`、`--on-accent` の値を、明るい画面と暗い画面の両方で変えます。
-- 書体は `--font-display`・`--font-body`・`--font-mono` で指定します。外部またはサイト内の書体用 CSS を読み込む場合だけ `sample.json` に `fontsUrl` を指定します。
-- ブラウザのタブに出る絵は `sample.json` の `iconUrl` で指定します。画像の URL か、`data:image/svg+xml,…` の形で書いた小さな SVG を使えます。
-- 構図を変えるには `.hero`、`.card-grid`、`.card`、`.card-content`、`.card-title` などの CSS を書き換えます。HTML の構造を変える必要がある場合だけ `starter/src/components/` を直します。
-- キットの `style.css` では配色などの値を `@layer tokens`、見た目を `@layer design` に書きます。共通の動きを上書きするときは、`design` より優先される `@layer motion` を使います。
+`starter/` で `npm run dev` を実行し、元の作例と同じ絵に自分の `demo` の言葉が出たら、複製を書き換えていきます。この `.env` は、確認が終わるまで変えません。
 
-#### 出発点の目安
+#### 絵を描く
 
-次は迷ったときの出発点です。利用者の好みや内容に理由があれば、変えてかまいません。
+扉の絵が、第一印象を決めます。[動く絵を CSS で描く手引き](docs/css-craft.md#技法-0--扉に動く風景を描く)を読んでから始めてください。要点は次のとおりです。
 
-- **色。** 落ち着いた面にアクセント色を絞って使い、操作できる場所や現在地に目を導きます。
-- **組版。** 和欧の書体を選び、日本語は `font-feature-settings: 'palt'` と `line-break: strict` で組みます。見出しは `text-wrap: balance`、日本語では `word-break: auto-phrase` も使い、語の切れ目を読みやすく整えます。`clamp()` で文字と余白を画面幅に合わせ、見出しと本文の大きさの差をはっきりつけます。
-- **件数。** 項目が少ない一覧や、写真の有無が混ざる一覧でも、読み順が分かるように組みます。`@container` と `:has()` が使えます。
-- **写真。** 文字を写真に重ねる構図では、実際の写真の中で文字に最も近い色になる部分でも読めることを確かめます。
-- **動き。** 常時モーションを選んだら、題材から何が見えるか、どこから光が来るか、どこで文字を読めるかを決め、`.scene` に奥から手前へ風景を描きます。静止画で形と奥行きが伝わったら、近いものと遠いもので動く速さを変えます。最初の実装を起動し、下の確認手順で撮影と見直しを行ってから仕上げます。 [CSS-CRAFT.md の技法 0](CSS-CRAFT.md#技法-0--扉に動く風景を描く)
-- **動きで必ず守ること。** 装飾の動きは `@media (prefers-reduced-motion: no-preference)` の内側に書き、動きを減らす設定では静止した完成形を見せます。`@supports` など機能に合った方法で、非対応のブラウザでも読める状態を用意します。`animation-timeline` と `animation-range` は `animation` ショートハンドの後に書きます。`opacity: 0` から始めた要素は必ず `1` で終えます。同じ画面内で `view-transition-name` を重複させません。
+1. 題材から、その場にいて目にする一場面を選び、光の来る向きと、文字を置く静かな場所を決めます。
+2. `.scene` の空の `<i>` 16枚に、奥から手前へ重ねます。まず静止画として仕上げます。
+3. 細かな形は座標を手で書かず、小さなスクリプトに計算させ、SVG を `data:` の URL にして `style.css` に書き込みます。 [動く例](docs/css-craft.md#細かな絵は小さなスクリプトに描かせる)
+4. 光の当たる縁、落ちる影、質感を重ねます。暗い画面は色を暗くするだけでなく、光の場所を変えて別の時刻にします。
+5. 風、水、灯りのように、その場で本当に動くものだけを静かに動かします。文字は動かしません。
 
-開幕、ホバー、スクロール、画面切り替えのコードは [CSS-CRAFT.md](CSS-CRAFT.md) にあります。
+#### 色、文字、並べ方
 
-#### 良い実例 · 建築索引（`kenchiku`）の組版
+[組版と配色の考え方](docs/design-system.md) に沿って決めます。色と書体は `@layer tokens`、組み方は `@layer design` を書き換えます。HTML を変える必要がある場合だけ `starter/src/components/` を直します。タブに出る絵は `sample.json` の `iconUrl`、書体の読み込みは `fontsUrl` です。
 
-大きな見出し、1px の横線、余白の差を作る例です。下の CSS は、先に決めた配色トークンと組み合わせて使います。 [建築索引の CSS](samples/kenchiku/style.css)
-
-- 書体: `https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap`
-- HTML: `<html data-design="kenchiku">`。トップは `header.hero > .hero-copy > h1 + p.lede`、一覧は `div.card-grid > article.card > img + div.card-content > a.category-link + h2.card-title > a + p + time`。写真がある項目は `article` に `card--with-image` を付け、ない項目は `img` を置きません。
-- 全体の幅は `var(--width)` を上限に中央へ寄せ、左右に余白を残します。
-
-```css
-@layer tokens {
-  [data-design='kenchiku'] {
-    --font-display: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
-    --font-body: 'Plus Jakarta Sans', 'Noto Sans JP', 'Hiragino Sans', Meiryo, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --radius: 0;
-    --width: 76rem;
-    --measure: 42rem;
-  }
-}
-
-@layer design {
-  [data-design='kenchiku'] {
-    color-scheme: light dark;
-    background: var(--canvas);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: clamp(1rem, .97rem + .14vi, 1.125rem);
-    line-height: 1.7;
-  }
-
-  [data-design='kenchiku'] .hero {
-    border-block-end: 1px solid var(--line);
-    padding-block: clamp(3.5rem, 9vi, 7.5rem) clamp(2.5rem, 6vi, 4.75rem);
-  }
-
-  [data-design='kenchiku'] .hero h1 {
-    max-inline-size: 17ch;
-    font-family: var(--font-display);
-    font-size: clamp(2.25rem, 1.25rem + 4vw, 4.5rem);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -.03em;
-    text-wrap: balance;
-  }
-
-  [data-design='kenchiku'] .hero h1:lang(ja) {
-    max-inline-size: 14em;
-    line-height: 1.18;
-    letter-spacing: -.015em;
-  }
-
-  [data-design='kenchiku'] .hero .lede {
-    max-inline-size: 54ch;
-    margin-block-start: clamp(1.25rem, 3vi, 2.25rem);
-    color: var(--muted);
-    font-size: clamp(1rem, .93rem + .36vi, 1.25rem);
-  }
-
-  [data-design='kenchiku'] .card-grid {
-    container: cards / inline-size;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    border-block-start: 1px solid var(--line);
-  }
-
-  [data-design='kenchiku'] .card {
-    display: grid;
-    grid-row: auto;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    align-items: start;
-    gap: clamp(1rem, 2.5vi, 2rem);
-    border: 0;
-    border-block-end: 1px solid var(--line);
-    padding-block: clamp(1.35rem, 3vi, 2.25rem);
-  }
-
-  [data-design='kenchiku'] .card > img {
-    inline-size: 100%;
-    aspect-ratio: 16 / 10;
-    border: 1px solid var(--line);
-    object-fit: cover;
-    filter: saturate(.86);
-  }
-
-  [data-design='kenchiku'] .card-content {
-    display: grid;
-    grid-row: auto;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    justify-items: start;
-    row-gap: .4rem;
-    padding: 0;
-  }
-
-  [data-design='kenchiku'] .card-content > * {
-    grid-area: auto;
-    margin: 0;
-  }
-
-  [data-design='kenchiku'] :is(.card time, .category-link) {
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: .85rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  [data-design='kenchiku'] .card-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.2rem, 1.05rem + .65vi, 1.55rem);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -.02em;
-  }
-
-  [data-design='kenchiku'] .card-title a {
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  [data-design='kenchiku'] .card-content > p {
-    max-inline-size: 56ch;
-    line-height: 1.75;
-  }
-
-  @container cards (min-width: 42rem) {
-    [data-design='kenchiku'] .card--with-image { grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem); }
-    [data-design='kenchiku'] .card--with-image > .card-content { grid-area: 1 / 1; }
-    [data-design='kenchiku'] .card--with-image > img { grid-area: 1 / 2; }
-  }
-}
-```
+動きは `@media (prefers-reduced-motion: no-preference)` の内側に書き、動きを減らす設定では完成した静止画を見せます。
 
 ### 5. 確認して仕上げる
 
-手順4の `.env` のまま、`starter/` でサンプルデータを使って確認します。
+手順4の `.env` のまま、`starter/` で実行します。
 
 ```sh
 npm run check
 npm test
 npm run build
-npm run preview
+node ../tools/visual-audit.mjs --sample <スラッグ>
 ```
 
-続けて記事0件・写真なしの `minimal-site` を開き、選んだ作例の空の扉を確認します。`npm run dev:minimal` で切り替わり、`npm run dev` で戻ります。配色とレイヤーは `node ../tools/visual-audit.mjs --sample <スラッグ>` で検査します。下書きの表示に手を入れた場合は `npm run verify:preview` も実行します。
+続けて、自分で画面を撮り、**画像を1枚ずつ開いて見ます**。明るい画面と暗い画面、広い幅と狭い幅で、トップと記事一覧を撮ります。 [撮影と見直しの手順](docs/css-craft.md#無操作で撮って並べ一枚の絵として見る)
 
-#### 必須の2項目
+- [ ] 一枚の絵として、主役と奥行きがある。見出しと操作がすぐ目に入る。弱ければ、輪郭、光、質感の順に直して撮り直す。
+- [ ] `npm run dev` の見本と、`npm run dev:minimal` の記事0件の画面で、[画面の確認項目](docs/design-system.md#画面を確かめる) を満たす。
+- [ ] トップ、一覧、記事、固定ページが開く。目次、添付、数式、図、言語の切り替えが動く。
+- [ ] 下書きの表示に手を入れた場合は、`npm run verify:preview` が通る。
 
-記事5件で写真あり・なしが混ざる状態と、記事0件・写真なしの状態を、実ブラウザで見て判定します。問題があれば直して、同じ条件で再確認します。ブラウザを操作できない場合は、利用者に確認してもらう画面を示し、未確認と伝えてください。
+仕上がった画面を利用者に見せ、確かめたことと、まだ確かめていないことを伝えます。ブラウザを操作できない場合は、見てほしい画面を示し、未確認と伝えます。
 
-- [ ] 一覧を順に読めて、末尾の項目が孤立せず、写真のない記事に空の画像枠が残らない。読み順が明確なら右下に意図した余白を置ける。
-- [ ] 記事0件・写真なしでも、サイト名と紹介が読めて扉として成立し、次に開く場所が分かる。
+### 6. 自分の記事につなぐ
 
-#### 操作の確認
+利用者が望んだら、[自分の記事につないで公開する](docs/publish.md) の順に進めます。公開先が未定なら手元で、データの置き場が未定なら見本のままで続けます。Deploy Hook の URL は、チャットに貼ってもらわないでください。
 
-- [ ] 実画面で主な操作を見つけられ、どの分類を選択中か、どこで切り替えられるかが分かる。
-
-#### 心が動くかの確認
-
-生成を担当した AI が実ブラウザで画面を撮り、画像を1枚ずつ自分で開いて見ます。トップも記事一覧も URL を直接開き、演出が終わってから撮ります。一枚の絵として主役や奥行きが弱ければ、輪郭の重なり、光と文字の位置から直し、撮り直します。見出しと操作がすぐに目に入ることも確かめ、仕上がった画面を利用者に見せてください。 [撮影と見直しの手順](CSS-CRAFT.md#無操作で撮って並べ一枚の絵として見る)・[作例に載せるプレビュー画像の撮り方](README.md#プレビューの再撮影)
-
-#### そのほかの確認
-
-- [ ] トップ、一覧、詳細、固定ページを開ける。空の一覧と公開対象外の `404` も扱える。
-- [ ] 配信元が用意できたら `/api-data/site.json` の `schema: 1` を確認し、公開画像・添付・本文 HTML と `srcset` の各候補を実際の配信元から読めることを確かめた。
-- [ ] 目次と添付が機能し、数式と Mermaid は必要なページだけで読み込まれる。固定ページの階層と言語切り替えが正しく、親や翻訳がない場合も表示できる。
-- [ ] 下書きを描画でき、許可外のホスト・パス・リダイレクトを拒否し、本番の静的ファイルに下書きが残らない。
-- [ ] Light / Dark とも、本文・ボタンの文字・リンクが背景に対して 4.5:1 以上。ホバー時も確認した。風景に重なる文字は、上の撮影の手順で合成後の色を測った。
-- [ ] 390px から 1440px まで幅を変え、長い見出しの不自然な語の分割、文字欠け、はみ出し、フォーカスの見失いがない。
-- [ ] 開幕などの一度きりの動きが最後まで完了する。`prefers-reduced-motion: reduce` では静止した完成形が表示され、本文や操作が見える。
-- [ ] 公開先を使う場合は、ビルド環境の設定、公開された画面、画像の配信を確認した。Deploy Hook を使う場合は試験通知と通常の反映時のビルドを確認した。
-
-最後に、実行した確認と、配信元や公開先が未定で確認できなかった項目を利用者に伝えてください。
+つないだあとは、公開した画像、添付、本文の中の画像が、データの置き場から読めることを確かめます。
 
 ## 実装の参照資料
 
-生成と確認で参照します。キットの `starter/` を使う場合も、`front.sections` の設定が画面に出ることを確かめてください。
+`starter/` は次をすべて実装済みです。書き換える場合と、別の技術で作る場合に参照します。詳しい型、配信ヘッダー、Deploy Hook の仕様は [ヘッドレス CMS の公開契約](https://github.com/ryuzi/sorus/blob/main/docs/contracts/headless-cms.md) が正本です。食い違う場合は正本を優先します。
 
 ### 公開 JSON の5つの入口
 
-静的書き出しとライブ配信は共通の形式です。`SORUS_DATA_URL` に指定するデータ配信元のベース URL（`/api-data/` の手前まで）から次の JSON を取得します。キットの開発サーバーは、配信元が未設定か `SORUS_USE_FIXTURES=1` のときサンプルデータを表示します。
+`SORUS_DATA_URL` に指定したデータ配信元（`/api-data/` の手前まで）から、次の JSON を取得します。静的書き出しでも公開サーバーでも、形式は同じです。
 
 | URL | 主なフィールド |
 | :--- | :--- |
@@ -331,8 +162,6 @@ npm run preview
 
 ### 実装で守ること
 
-キットの `starter/` は次を実装済みです。書き換える場合と、一から作る場合は守ってください。
-
 1. **画像と添付資料を配信元から読む。** `/uploads/`、`/attachments/`、`/og-image/` などのサイト内アセットを、データ配信元を基準に解決します。アイキャッチの `src`・`srcset`、OGP 画像や添付の `path`、本文の HTML にある `src`・`srcset`・`href` まで確認します。`srcset` は各候補 URL を解決し、幅や倍率の記述子を保ちます。アイキャッチに `sizes`、`width`、`height` があれば活用し、`alt` を表示に反映します。絶対 URL、アンカー、通常のページリンクは維持します。自サイト用の記事や固定ページへのリンクは、表示側で組み立てます。
 2. **本文の内容に応じて読み込む。** 詳細の `html` を表示し、`headings` の `id` を目次のリンクに使います。`needs.math` が真のときだけ KaTeX を読み込み、`.math-inline`・`.math-display` を処理します。`needs.mermaid` が真のときだけ Mermaid を読み込み、`pre.mermaid` を描画します。
 3. **固定ページの階層をナビゲーションに使う。** `pages.json` の平坦な一覧を同じ `lang` の中で `parent_slug` でつなぎ、同じ親の中は `sort_order` で並べます。パンくずリスト、サイドバー、子ページ一覧にツリーを使い、URL は `/<slug>`、英語では `/en/<slug>` に揃えます。トップに割り当てた固定ページは各言語のトップ URL を使います。親が見つからない場合や循環参照があっても表示全体を止めないでください。
@@ -341,12 +170,53 @@ npm run preview
 
 ### キットを取得できない場合
 
-最初に選んだ技術で、下の「公開 JSON の5つの入口」と「実装で守ること」に従って作ります。見た目は「出発点の目安」と「良い実例」を基準にします。記事がある状態と、記事0件で写真がない状態のサンプルデータも用意してください。ファイルを作成できないチャットでは、保存先のパスと各ファイルの全文を示します。
+指定の技術（なければ Astro）で、上の「公開 JSON の5つの入口」と「実装で守ること」に従って作ります。記事が5件ある状態と、記事0件・写真なしの状態の見本データも用意します。ファイルを作れないチャットでは、保存先のパスと各ファイルの全文を示します。
 
-### 公開と接続
+見た目は、次の小さな例から始めます。扉に夕暮れの海を描き、暗い画面では月夜になります。HTML は `header.hero > (div.scene[aria-hidden=true] > i × 4) + (div.hero-copy > h1 + p.lede)` と、`div.card-grid > article.card > img? + div.card-content` です。
 
-- 接続するときに、公開先、SORUS のデータ配信元の URL、自動で再ビルドする通知先（Deploy Hook）の有無を確認します。Deploy Hook の URL 自体はチャットに貼ってもらわないでください。公開先が未定ならローカルで、配信元が未定ならサンプルデータで続けます。
-- 実データにつなぐときは、`starter/.env` に `SORUS_DATA_URL` を加えて配信元を指定し、`SORUS_USE_FIXTURES=0` に変えます。公開先でビルドする場合は、この3項目を公開先のビルド時の環境変数にも設定します。手順はキットの `README.md` の「本番公開」にあります。
-- ライブ配信の公開 JSON は `GET`・`HEAD`・事前確認用 `OPTIONS` に対応します。`Content-Type: application/json; charset=utf-8`、資格情報なしの `Access-Control-Allow-Origin: *`、`X-Robots-Tag: noindex` が付き、通常の `200` 応答には弱い `ETag` と `Cache-Control: public, s-maxage=3600, stale-while-revalidate=60` が付きます。`If-None-Match` が一致すると本文なしの `304` を返します。静的書き出しの `_headers` はホストの対応に応じて適用され、静的配信のキャッシュ・`ETag`・`OPTIONS` の挙動はホストが決めます。ブラウザから別オリジンの静的 JSON を読む場合は、配信元の CORS を確認してください。
-- SORUS と外部サイトの表示は併用できます。表示を外部サイトに任せる場合は、SORUS の「読者が見るサイト」に外部サイトの HTTP(S) URL を保存します。静的サイトでは次回の書き出し・反映、公開サーバーでは設定の反映で有効になります。SORUS の読者向け HTML などの配信が止まり、JSON と画像・添付資料は利用できます。自作サイトを読者へ案内し、`SORUS_DATA_URL` はデータの配信元を指定してください。 [外部サイトに表示を任せる](https://sorus.app/external-display)
-- 公開後に静的サイトを再ビルドする場合は、公開 IP に解決できる HTTPS の Deploy Hook を用意し、SORUS の「公開したら知らせる URL」に設定します。SORUS は JSON の `POST` で `source: "sorus"`、`event: "site_updated"`（試しに送る場合は `"test"`）、`sent_at`（UTC の RFC 3339）を送り、`2xx` を受信成功とします。静的サイトは内容が変わった反映後、公開サーバーは最後の変更から10秒待って通知します。 [ほかのサイトやアプリで記事を使う](https://sorus.app/guide-publish-headless)
+```css
+@layer tokens {
+  [data-design='my-site'] {
+    color-scheme: light dark;
+    --canvas: light-dark(#fbf3ea, #0d1420);
+    --text: light-dark(#2a2230, #f3ece2);
+    --muted: light-dark(#5d5260, #b9b3bd);
+    --line: light-dark(#e2d3c6, #2b3547);
+    --sky: light-dark(#f4c9a0, #1b2b4a);
+    --sun: light-dark(#fff3d6, #f6f1df);
+    --halo: light-dark(#ffe2b0b0, #a9c0f040);
+    --sea: light-dark(#4c6f8c, #0f2238);
+    --hill: light-dark(#3a4560, #070c16);
+    --streaks: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='240'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.0111 .17' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8 0 0 0 -4.3'/></filter><rect width='900' height='240' filter='url(%23f)'/></svg>");
+  }
+}
+
+@layer design {
+  [data-design='my-site'] body { margin: 0; background: var(--canvas); color: var(--text); font-family: 'Noto Sans JP', sans-serif; line-height: 1.8; }
+
+  /* 扉: 絵は奥から手前へ重ね、文字は光の反対側に置く */
+  [data-design='my-site'] .hero { position: relative; isolation: isolate; overflow: clip; min-block-size: 88svh; padding: 14svh 6vi; }
+  [data-design='my-site'] .hero h1 { margin: 0; font: 500 clamp(2.2rem, 1.4rem + 3.4vi, 4.4rem) / 1.35 'Shippori Mincho', serif; text-wrap: balance; }
+  [data-design='my-site'] .lede { max-inline-size: 26em; color: var(--muted); }
+  [data-design='my-site'] .scene, [data-design='my-site'] .scene i { position: absolute; inset: 0; pointer-events: none; }
+  [data-design='my-site'] .scene { z-index: -1; background: linear-gradient(var(--canvas) 20%, var(--sky) 70%); }
+
+  /* 1 光とにじみ、2 海、3 海に伸びる光の道、4 手前の岬 */
+  [data-design='my-site'] .scene i:nth-child(1) { background: radial-gradient(circle at 72% 58%, var(--sun) 4.2svh, var(--halo) 4.6svh, color-mix(in srgb, var(--halo) 30%, transparent) 20svh, transparent 46svh); }
+  [data-design='my-site'] .scene i:nth-child(2) { inset-block-start: 70%; background: linear-gradient(color-mix(in srgb, var(--sea) 45%, var(--sky)), var(--sea)); }
+  [data-design='my-site'] .scene i:nth-child(3) { inset-block-start: 70%; background: radial-gradient(ellipse 24% 130% at 72% 0, var(--sun), transparent); mask: var(--streaks) 0 0 / 600px 100% repeat-x; }
+  [data-design='my-site'] .scene i:nth-child(4) { inset-block-start: 62%; background: linear-gradient(var(--hill), color-mix(in srgb, var(--hill) 70%, var(--sea))); clip-path: polygon(100% 0, 96% 3%, 93% 9%, 89% 11%, 86% 17%, 82% 19%, 80% 23%, 77% 24%, 100% 30%); }
+
+  /* 一覧: 1件ずつ罫線で区切り、写真があるときだけ列を増やす */
+  [data-design='my-site'] .card { display: grid; gap: 1.5rem; padding: 2rem 6vi; border-block-start: 1px solid var(--line); }
+  [data-design='my-site'] .card:has(> img) { grid-template-columns: 1fr minmax(8rem, 16rem); }
+  [data-design='my-site'] .card > img { order: 1; inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-design='my-site'] .scene i:nth-child(3) { animation: my-site-glitter 24s linear infinite; }
+    @keyframes my-site-glitter { to { mask-position: 600px 0; } }
+  }
+}
+```
+
+ここから題材に合わせ、輪郭を細かくし、質感と、もう1つの動くものを足します。
