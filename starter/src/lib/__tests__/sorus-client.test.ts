@@ -8,9 +8,9 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { assertBuildDataSource, createSorusClient, resolveFixtureSet } from '../sorus-client.ts';
 import { getSampleDemo } from '../sorus-design.ts';
-import { localizeFrontSection } from '../sorus-front-section.ts';
+import { getFrontDescription, localizeFrontSection } from '../sorus-front-section.ts';
 import { assertSchema1, isArticle } from '../sorus-types.ts';
-import type { Article, Page } from '../sorus-types.ts';
+import type { Article, Page, SiteData } from '../sorus-types.ts';
 import { resolveAssetUrl, resolveHtmlAssets } from '../sorus-url.ts';
 import { unreadableDataUrls, unreadableMessage } from './unreadable-data-urls.ts';
 
@@ -140,6 +140,19 @@ test('localizeFrontSection supplies localized labels only for links with empty l
   assert.equal(localizeFrontSection({ type: 'hero', link_url: '/guide', link_label: 'Existing' }, 'en').link_label, 'Existing');
 });
 
+test('getFrontDescription falls back from the excerpt to the language and then the site description', () => {
+  const site = {
+    site: { description: 'Site' },
+    languages: [{ lang: 'ja', name: 'Japanese' }, { lang: 'en', name: 'English', description: 'In English' }],
+  } as SiteData;
+  assert.equal(getFrontDescription(site, 'en', { excerpt: 'Excerpt' }), 'Excerpt');
+  assert.equal(getFrontDescription(site, 'en', { excerpt: '' }), 'In English');
+  assert.equal(getFrontDescription(site, 'en'), 'In English');
+  assert.equal(getFrontDescription(site, 'ja'), 'Site');
+  site.languages[1].description = '';
+  assert.equal(getFrontDescription(site, 'en'), 'Site');
+});
+
 test('fixture client reads a Japanese-only minimal site with no articles', async (t) => {
   useFixtureSet(t, 'minimal-site');
   const client = createSorusClient({ useFixtures: true });
@@ -182,6 +195,7 @@ test('demo localizes sample-site copy and preserves the published and preview do
   const localSite = await local.getSite();
   assert.equal(localSite.site.name, demo.ja.name);
   assert.deepEqual(localSite.languages.map(({ name }) => name), [demo.ja.name, demo.en.name]);
+  assert.deepEqual(localSite.languages.map(({ description }) => description), [demo.ja.lede, demo.en.lede]);
   assert.deepEqual(await publicSite.getSite(), await raw.getSite());
 
   const pages = await local.getPages();
@@ -252,6 +266,19 @@ test('getSite identifies missing and invalid fields in site.json', async (t) => 
   };
   await assert.rejects(client.getSite(), {
     message: 'SORUS /api-data/site.json has missing or invalid fields: menu, footer_menu, front.',
+  });
+
+  site = {
+    schema: 1,
+    site: { name: 'Example', description: '', image: {} },
+    languages: [{ lang: 'ja', name: 'Example', description: 123 }],
+    menu: [],
+    footer_menu: [],
+    front: { pages: [], sections: [] },
+    categories: [],
+  };
+  await assert.rejects(client.getSite(), {
+    message: 'SORUS /api-data/site.json has missing or invalid fields: languages.',
   });
 });
 

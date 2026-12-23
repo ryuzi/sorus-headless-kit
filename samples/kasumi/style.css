@@ -480,6 +480,11 @@
   [data-design='kasumi'] .listing-header h1 { font-size: clamp(2.65rem, 1.7rem + 3.5vi, 5rem); }
   [data-design='kasumi'] .category-nav a { border-block-end-width: 1px; }
 
+  /* The list rearranges by its own width, so its section is the container. */
+  [data-design='kasumi'] section:has(> .card-grid) {
+    container: cards / inline-size;
+  }
+
   [data-design='kasumi'] .card-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 3.4vi, 3rem);
@@ -514,7 +519,7 @@
     line-height: 1.16;
   }
 
-  @media (min-width: 48rem) {
+  @container cards (min-width: 42rem) {
     [data-design='kasumi'] .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     [data-design='kasumi'] .front-section .card-grid > .card:last-child:nth-child(odd),

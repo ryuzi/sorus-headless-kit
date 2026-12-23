@@ -5,7 +5,7 @@ import { getDesignMeta, getDesignPreset, hasMatchingLeadingHeading } from '../li
 import { buildArticlePath, buildPagePath, filterArticlesByTag, getLangPrefix, isFrontPage } from '../lib/sorus-tree.ts';
 import type { ArticleItem, FrontSection, Page, PageItem, SiteData } from '../lib/sorus-types.ts';
 import { resolveFeaturedImage } from '../lib/sorus-url.ts';
-import { localizeFrontSection } from '../lib/sorus-front-section.ts';
+import { getFrontDescription, localizeFrontSection } from '../lib/sorus-front-section.ts';
 
 interface Props {
   site: SiteData;
@@ -23,7 +23,7 @@ const language = site.languages.find((entry) => entry.lang === lang);
 const localizedSections = site.front.sections.map((section) => localizeFrontSection(section, lang));
 const hero = localizedSections.find((section) => section.type === 'hero');
 const title = front?.title ?? language?.name ?? site.site.name;
-const lede = front?.excerpt || site.site.description;
+const lede = getFrontDescription(site, lang, front);
 const showTitle = !front || !hasMatchingLeadingHeading(front.html, title);
 const revealSections = getDesignMeta(getDesignPreset()).sectionReveal;
 const sections: FrontSection[] = site.front.sections.length
@@ -80,7 +80,7 @@ const galleryImages = [...new Map(
     return images.length > 0 && (
       <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <div class="section-heading">
-          <h2>{section.title || (japanese ? 'ギャラリー' : 'Gallery')}</h2>
+          <h2>{section.title || (japanese ? 'フォトギャラリー' : 'Photo Gallery')}</h2>
           {section.link_url && <a href={section.link_url} rel={externalRel(section.link_url)}>{section.link_label}</a>}
         </div>
         <div class:list={['gallery', { 'gallery-masonry': section.layout === 'masonry' }]}>
@@ -99,7 +99,7 @@ const galleryImages = [...new Map(
     return (
       <section class:list={['front-section', { 'reveal-in': revealSections }]}>
         <div class="section-heading">
-          <h2>{section.title || (japanese ? '最新の記事' : 'Recent articles')}</h2>
+          <h2>{section.title || (japanese ? '新着記事' : 'Latest Articles')}</h2>
           <a href={articleIndex}>{articlesLabel}</a>
         </div>
         <div class="card-grid">

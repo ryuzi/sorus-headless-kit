@@ -13,17 +13,20 @@ const japanese = lang === 'ja';
 const allLabel = japanese ? 'すべての記事' : 'All articles';
 const title = active?.name ?? (japanese ? '記事一覧' : 'Articles');
 const { items } = await client.getArticles();
-const articles = items.filter((item) => item.lang === lang && (!active || item.category?.slug === active.slug));
+const localized = items.filter((item) => item.lang === lang);
+const articles = localized.filter((item) => !active || item.category?.slug === active.slug);
+// site.categories also holds linked empty categories. As in SORUS, list only those with articles, and the open one.
+const listed = categories.filter((category) => category === active || localized.some((item) => item.category?.slug === category.slug));
 const assetOrigin = client.getDataOrigin();
 ---
 <BaseLayout {lang} {site} {title} description={active?.description}>
   <header class="listing-header">
     <h1>{title}</h1>
     {active?.description && <p class="lede">{active.description}</p>}
-    {categories.length > 0 && (
+    {listed.length > 0 && (
       <nav class="category-nav" aria-label={japanese ? 'カテゴリ' : 'Categories'}>
         <a href={`${getLangPrefix(lang)}/articles`} aria-current={!active ? 'page' : undefined}>{allLabel}</a>
-        {categories.map((category) => (
+        {listed.map((category) => (
           <a href={buildCategoryPath(lang, category.slug)} aria-current={category === active ? 'page' : undefined}>{category.name}</a>
         ))}
       </nav>

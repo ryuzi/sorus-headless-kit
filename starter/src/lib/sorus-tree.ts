@@ -3,7 +3,7 @@ import type { ArticleItem, PageItem, SiteData } from './sorus-types.ts';
 export function filterArticlesByTag(articles: ArticleItem[], tag?: string): ArticleItem[] {
   const wanted = tag?.trim();
   if (!wanted) return articles;
-  return articles.filter((article) => article.category?.name === wanted || article.category?.slug === wanted);
+  return articles.filter((article) => article.category?.slug === wanted);
 }
 
 export type PageTreeNode = {
