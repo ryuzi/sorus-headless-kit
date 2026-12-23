@@ -197,6 +197,7 @@
     --header: 4.6rem;
     --gutter: max(clamp(1rem, 4vi, 4rem), (100% - var(--width)) / 2);
     --copy: 36rem;
+    --lane: 46.5vi; /* where the picture starts: the words end before it */
     --stage: max(100vi, 62rem);
     --a: calc(var(--stage) / 1600);
     --pan: calc((100% - var(--stage)) * .82);
@@ -459,6 +460,7 @@
   /* On narrow screens the text sits on bare paper above the window. */
   @media (max-width: 62rem) {
     [data-design='shosai'] .hero {
+      --lane: 100vi; /* the picture sits below */
       --calm: 92%;
       --melt-from: 14.5rem;
       --melt-to: 25rem;
@@ -478,7 +480,7 @@
     backdrop-filter: none;
   }
 
-  [data-design='shosai'] .hero-copy { max-inline-size: min(100%, var(--copy)); }
+  [data-design='shosai'] .hero-copy { max-inline-size: min(100%, var(--copy), var(--lane) - var(--gutter)); }
 
   [data-design='shosai'] .hero h1 {
     font-size: clamp(2.5rem, 1.45rem + 3.4vi, 5rem);
@@ -507,6 +509,10 @@
 
   @media (max-width: 62rem) {
     [data-design='shosai'] .hero-with-image { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (min-width: 48rem) {
+    [data-design='shosai'] .hero .lede:lang(ja) { word-break: auto-phrase; } /* no word splits in the narrower column */
   }
 
   /* The paragraph carries its own quiet patch, so long text stays legible where it meets the window. */

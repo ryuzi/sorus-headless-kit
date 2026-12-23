@@ -345,6 +345,40 @@ async function build(preset, fixture, dist) {
   if (code !== 0) throw new Error(preset + ' build failed: ' + code);
 }
 
+// A visitor's own site brings a long title and a cover photo. The words must stay clear of the photo while they share a row.
+async function auditOpening(page) {
+  await page.evaluate(() => {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    hero.classList.replace('hero--typographic', 'hero-with-image');
+    hero.querySelector('h1').textContent = '東京現代美術館所蔵作品展特別企画二〇二六年十二月開催記念特設展示室御案内';
+    const lede = hero.querySelector('.lede');
+    if (lede) lede.textContent = '現代美術の展覧会と常設作品を展示する小さな美術館のご案内です。お近くにお越しの際はぜひお立ち寄りください。';
+    if (hero.querySelector(':scope > img')) return;
+    const photo = new Image(1200, 675);
+    photo.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675"/>');
+    hero.append(photo);
+  });
+  const issues = [];
+  for (const width of [700, 800, 900, 1000, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    const covered = await page.evaluate(async () => {
+      const photo = document.querySelector('.hero > img');
+      if (!photo) return [];
+      await photo.decode();
+      const frame = photo.getBoundingClientRect();
+      return [...document.querySelectorAll('.hero :is(h1, .lede)')].filter(element => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return [...text.getClientRects()].some(line => line.left < frame.right && line.right > frame.left &&
+          line.top < frame.bottom && line.bottom > frame.top);
+      }).map(element => element.localName === 'h1' ? 'title' : 'introduction');
+    });
+    if (covered.length) issues.push(`long ${covered.join(' and ')} meets the cover photo at ${width}px`);
+  }
+  return issues;
+}
+
 async function auditBuilds(browser, preset, previews) {
   const issues = [];
   for (const fixture of fixtures) {
@@ -362,6 +396,7 @@ async function auditBuilds(browser, preset, previews) {
             const mismatch = await page.locator('.front-section').evaluateAll((sections, expected) =>
               sections.some(section => section.classList.contains('reveal-in') !== expected), reveal);
             if (mismatch) issues.push(label + ' sectionReveal does not match the manifest');
+            if (fixture === 'sample-site') issues.push(...(await auditOpening(page)).map(issue => label + ' ' + issue));
           }
         }
         if (previews && fixture === 'sample-site') await capture(browser, preset, dist);
@@ -421,6 +456,12 @@ async function selfTest(browser) {
   console.log('Expected failure:', failure);
   const motion = await check('motion', '@keyframes spin { to { rotate: 1turn } } body { animation: spin 1s infinite }');
   assert.ok(motion.some(issue => issue.includes('motion under reduce: spin')));
+  const opening = css => page.setContent(`<style>.hero { position:relative } .hero > img { position:absolute; inset:0 0 auto auto; width:40% } ${css}</style>
+    <header class="hero hero--typographic"><div class="hero-copy"><h1>Sample</h1><p class="lede">Sample</p></div></header>`);
+  await opening('.hero-copy { max-width:55% }');
+  assert.deepEqual(await auditOpening(page), []);
+  await opening('');
+  assert.ok((await auditOpening(page)).some(issue => issue.includes('title and introduction meets the cover photo at 1000px')));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setContent(`<style>
     @keyframes enter { from { opacity:0 } } @keyframes drift { to { translate:9px } }

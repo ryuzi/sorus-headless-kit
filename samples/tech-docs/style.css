@@ -127,6 +127,7 @@
     --header: 3.9rem;
     --gutter: max(clamp(1rem, 4vi, 4rem), (100% - var(--width)) / 2);
     --copy: 34rem;
+    --lane: 48vi; /* where the picture starts: the words end before it */
     --tilt: .4; /* 1 looks straight down, 0 from the side. The sheet is drawn for .4 */
     --stage: clamp(36rem, min(56.5vi, 101svh - var(--header)), 64rem);
     --left: calc(100% - var(--gutter) * .6 - var(--stage) * .95);
@@ -292,6 +293,7 @@
   /* On narrow screens the text sits above, and the drawing fills the sheet below it. */
   @media (max-width: 62rem) {
     [data-design='tech-docs'] .hero {
+      --lane: 100vi; /* the picture sits below */
       --stage: clamp(31rem, 56svh, 46rem);
       --left: calc(45% - var(--stage) * .5);
       --top: calc(100% - var(--stage) * 1.07);
@@ -342,7 +344,7 @@
 
   [data-design='tech-docs'] .hero-copy {
     position: relative;
-    max-inline-size: min(100%, var(--copy));
+    max-inline-size: min(100%, var(--copy), var(--lane) - var(--gutter));
   }
 
   /* The text carries its own patch of clean sheet: it grows with the lines. */

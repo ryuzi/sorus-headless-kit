@@ -139,6 +139,7 @@
     --header: 4.6rem;
     --gutter: max(clamp(1rem, 4vi, 4rem), (100% - var(--width)) / 2);
     --copy: 36rem;
+    --lane: 52vi; /* where the picture starts: the words end before it */
     --shore: clamp(11rem, 27svh, 19rem);
     --deck: clamp(3.4rem, 8svh, 6rem);
     --stage: max(100%, 64rem);
@@ -519,7 +520,7 @@
     content: '';
   }
 
-  [data-design='momiji'] .hero-copy { max-inline-size: min(100%, var(--copy)); }
+  [data-design='momiji'] .hero-copy { max-inline-size: min(100%, var(--copy), var(--lane) - var(--gutter)); }
 
   [data-design='momiji'] .hero h1 {
     font-size: clamp(2.4rem, 1.4rem + 3.3vi, 4.8rem);
@@ -574,6 +575,7 @@
   /* On narrow screens the text comes first and the garden sits below it. */
   @media (max-width: 62rem) {
     [data-design='momiji'] .hero {
+      --lane: max(24rem, 66vi); /* the branch hangs over the right */
       --calm: 0%;
       --shore: clamp(9rem, 20svh, 13rem);
       --orb-x: .73;

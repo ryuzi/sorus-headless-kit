@@ -128,6 +128,7 @@
     --header: 4.6rem;
     --gutter: max(clamp(1rem, 4vi, 4rem), (100vi - var(--width)) / 2);
     --copy: 36rem;
+    --lane: 48vi; /* where the picture starts: the words end before it */
     --stage: max(100vi, clamp(52rem, 112svh, 62rem));
     --u: calc(var(--stage) / 1600);
     --pan: calc((100vi - var(--stage)) * .74);
@@ -497,7 +498,7 @@
   [data-design='garou'] .site-brand { font-size: 1.35rem; }
   [data-design='garou'] .site-header { border-block-end-color: transparent; background: var(--canvas); backdrop-filter: none; }
 
-  [data-design='garou'] .hero-copy { max-inline-size: min(100%, var(--copy)); }
+  [data-design='garou'] .hero-copy { max-inline-size: min(100%, var(--copy), var(--lane) - var(--gutter)); }
 
   [data-design='garou'] .hero h1 {
     font-size: clamp(2.6rem, 1.5rem + 4vi, 5.4rem);
@@ -536,6 +537,7 @@
   /* On narrow screens the roof is far above the painting, and the text hangs between them. */
   @media (max-width: 62rem) {
     [data-design='garou'] .hero {
+      --lane: 100vi; /* the picture sits below */
       --roof: calc(var(--u) * 104);
       align-content: start;
       padding-block: calc(var(--roof) + clamp(1.2rem, 4svh, 3.4rem)) calc(var(--u) * 568 + 1.5rem);

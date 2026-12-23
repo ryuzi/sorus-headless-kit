@@ -144,6 +144,7 @@
     --header: 4.6rem;
     --gutter: max(clamp(1rem, 4vi, 4rem), (100% - var(--width)) / 2);
     --copy: 36rem;
+    --lane: 52vi; /* where the picture starts: the words end before it */
     --stage: clamp(46rem, 78vi, 92rem);
     --left: calc(100% - var(--stage) * .9);
     --top: calc(50% - var(--stage) * .575);
@@ -313,6 +314,7 @@
   /* On narrow screens the text sits above, and the stone crosses the whole width below it. */
   @media (max-width: 62rem) {
     [data-design='kuro'] .hero {
+      --lane: 100vi; /* the picture sits below */
       --stage: clamp(40rem, 118vi, 62rem);
       --left: calc(50% - var(--stage) * .42);
       --top: calc(100% - var(--stage) * .98);
@@ -347,7 +349,7 @@
   /* --- 文字 --- */
   [data-design='kuro'] .hero-copy {
     position: relative;
-    max-inline-size: min(100%, var(--copy));
+    max-inline-size: min(100%, var(--copy), var(--lane) - var(--gutter));
   }
 
   /* The text carries its own calm patch: it grows with the lines and deepens as they reach the stone. */
@@ -384,7 +386,7 @@
   }
 
   [data-design='kuro'] .hero .lede {
-    max-inline-size: min(100%, 30em);
+    max-inline-size: min(100%, 28em);
     font-family: var(--font-mono);
     font-size: clamp(.875rem, .82rem + .23vw, 1rem);
     overflow-wrap: anywhere;

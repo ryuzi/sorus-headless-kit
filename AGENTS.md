@@ -12,7 +12,7 @@
 - `starter/src/lib/sorus-design.ts` は `SORUS_SAMPLE` による作例選択と書体設定を扱う。未設定か空なら `kasumi` が既定となる。`starter/src/styles/` の共通レイヤー順は `@layer reset, tokens, base, layout, components, design, motion;`。
 - `samples/<slug>/` は作例。`sample.json`、`style.css`、`README.md` を置き、実ブラウザで撮影した `preview-front.webp` と `preview-list.webp` を添える。`sample.json` の `demo` は、SORUS につなぐ前に出る日英の店名・見出し・紹介文。作例の各セレクタはカンマで区切った枝ごとに `[data-design='<slug>']` で始め、ネストでは親のスコープを引き継ぐ。単独の `:root` は使わない。利用者のサイトを作るときは作例を上書きせず、複製して書き換える。 [作例を複製する手順](ONE-SHOT.md#4-生成する)・[作例を足す手順](docs/samples.md#キットに作例を足す)
 - `starter/src/pages/preview.astro` はデスクトップ版の下書きプレビュー。公開サイトは Astro の `output: 'static'` を維持する。
-- `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。`tools/visual-audit.mjs` は作例カタログ・配色・CSS レイヤー・モーションガードを検査し、すべての作例を2つのフィクスチャでビルドする。作例の画像と README の帯の画像も、このスクリプトで撮る。
+- `.env.example` と `starter/.env.example` は環境変数の例。`.navigator/verify.sh` は統合検証の入口。`tools/visual-audit.mjs` は作例カタログ・配色・CSS レイヤー・モーションガード・長い文と写真の重なりを検査し、すべての作例を2つのフィクスチャでビルドする。作例の画像と README の帯の画像も、このスクリプトで撮る。
 
 ## 契約を守る
 
@@ -46,7 +46,7 @@
 | `npm run check` | `starter/` | Astro と TypeScript の型検査 |
 | `npm test` | `starter/` | データ取得・URL 解決・ツリー構築の単体テスト |
 | `npm run verify:preview` | `starter/` | ローカルの下書き描画と SSRF 防止の自動検証 |
-| `npm run audit:design` | `starter/` | 作例カタログ、WCAG AA の文字コントラスト、CSS レイヤー、モーションガード、全作例の静的ビルド |
+| `npm run audit:design` | `starter/` | 作例カタログ、WCAG AA の文字コントラスト、CSS レイヤー、モーションガード、長い文と写真の重なり、全作例の静的ビルド |
 | `node tools/visual-audit.mjs` | リポジトリのルート | 同じデザイン監査をルートから実行。`--sample <slug>` で1作例に絞る |
 | `node tools/visual-audit.mjs --previews` | リポジトリのルート | 監査と、作例の画像の撮り直し（`sharp` が必要） |
 | `node tools/visual-audit.mjs --banner` | リポジトリのルート | README の帯の画像の作り直し（`sharp` が必要） |

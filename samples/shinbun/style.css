@@ -128,6 +128,7 @@
     --header: 4.6rem;
     --gutter: max(clamp(1rem, 4vi, 4rem), (100% - var(--width)) / 2);
     --copy: 37rem;
+    --lane: 45.5vi; /* where the picture starts: the words end before it */
     --stage: max(100vi, 62rem);
     --a: calc(var(--stage) / 1600);
     --pan: calc((100% - var(--stage)) * .82);
@@ -344,6 +345,7 @@
 
   @media (max-width: 62rem) {
     [data-design='shinbun'] .hero {
+      --lane: 100vi; /* the picture sits below */
       --calm: 94%;
       --stage: max(100vi, clamp(56rem, 110svh, 62rem));
       --clear: linear-gradient(white 32%, transparent 56%);
@@ -407,7 +409,7 @@
   }
 
   /* --- 文字 --- */
-  [data-design='shinbun'] .hero-copy { max-inline-size: min(100%, var(--copy)); }
+  [data-design='shinbun'] .hero-copy { max-inline-size: min(100%, var(--copy), var(--lane) - var(--gutter)); }
 
   [data-design='shinbun'] .hero h1 {
     font-size: clamp(2.4rem, 1.3rem + 3.9vi, 5.2rem);
@@ -420,6 +422,10 @@
     position: relative;
     max-inline-size: 28em;
     margin-block-start: clamp(.9rem, 1.6vi, 1.4rem);
+  }
+
+  @media (min-width: 48rem) {
+    [data-design='shinbun'] .hero .lede:lang(ja) { word-break: auto-phrase; } /* no word splits in the narrower column */
   }
 
   /* The paragraph carries its own quiet patch, so long text stays legible over the rooftops. */
