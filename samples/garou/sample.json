@@ -2,13 +2,12 @@
   "slug": "garou",
   "name": "白壁画廊 (Garou)",
   "category": "写真・作品集",
-  "summary": "白壁と漆黒の組版で写真を額装し、作品番号を添える画廊風",
+  "summary": "天窓の光が一枚、白い壁を静かに移っていく展示室。閉館後は、灯りと猫が残る",
   "fontsUrl": "https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;700&display=swap",
+  "sectionReveal": false,
   "capture": {
     "scheme": "light",
-    "focus": ".gallery",
-    "width": 1200,
-    "offset": 190
+    "width": 1280
   },
   "demo": {
     "ja": {
