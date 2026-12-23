@@ -8,10 +8,12 @@
       "excerpt": "方眼を基準に見出しと本文の位置をそろえ、広い画面でも読み進めやすい誌面を組みます。",
       "path": "/articles/architectural-grid-notes",
       "image": {
-        "src": "/uploads/architectural-grid.png",
-        "width": 960,
-        "height": 540,
-        "alt": "生成りの方眼紙に、藍色の矩形と細い朱色の基準線を重ねた構図"
+        "src": "/uploads/movable-type-800.webp",
+        "srcset": "/uploads/movable-type-400.webp 400w, /uploads/movable-type-800.webp 800w, /uploads/movable-type-1200.webp 1200w",
+        "sizes": "(max-width: 1200px) 100vw, 1200px",
+        "width": 1200,
+        "height": 675,
+        "alt": "斜めの光が差す方眼紙に、漢字の活字と真鍮の定規、赤い鉛筆を置いた静物"
       },
       "published_at": "2026-12-21T09:00:00Z",
       "updated_at": "2026-12-21T09:00:00Z",
@@ -42,10 +44,12 @@
       "excerpt": "色の役割をライトとダークでそろえ、OKLCH の軸と color-mix() を使って配色の調整箇所を絞ります。",
       "path": "/articles/oklch-color-system",
       "image": {
-        "src": "/uploads/oklch-palette.png",
-        "width": 960,
-        "height": 540,
-        "alt": "明るい面と暗い面に、青、青緑、朱色の色見本を並べた配色図"
+        "src": "/uploads/colored-glass-800.webp",
+        "srcset": "/uploads/colored-glass-400.webp 400w, /uploads/colored-glass-800.webp 800w, /uploads/colored-glass-1200.webp 1200w",
+        "sizes": "(max-width: 1200px) 100vw, 1200px",
+        "width": 1200,
+        "height": 675,
+        "alt": "方眼紙に立てた7枚の色ガラスを日差しが通り抜け、赤から紫までの色の影が重なって混ざる様子"
       },
       "published_at": "2026-12-19T09:00:00Z",
       "updated_at": "2026-12-19T09:00:00Z",
@@ -76,12 +80,12 @@
       "excerpt": "Render an article with equations, a Mermaid diagram, and a downloadable attachment using SORUS public data.",
       "path": "/en/articles/headless-workflow-en",
       "image": {
-        "src": "/uploads/headless-workflow-800.webp",
-        "srcset": "/uploads/headless-workflow-400.webp 400w, /uploads/headless-workflow-800.webp 800w, /uploads/headless-workflow-1200.webp 960w",
-        "sizes": "(max-width: 960px) 100vw, 960px",
-        "width": 960,
-        "height": 540,
-        "alt": "Publish SORUS content to a static site"
+        "src": "/uploads/pages-to-light-800.webp",
+        "srcset": "/uploads/pages-to-light-400.webp 400w, /uploads/pages-to-light-800.webp 800w, /uploads/pages-to-light-1200.webp 1200w",
+        "sizes": "(max-width: 1200px) 100vw, 1200px",
+        "width": 1200,
+        "height": 675,
+        "alt": "Manuscript pages rise from a desk at dusk, drift out of the open window and scatter as points of light over a town"
       },
       "published_at": "2026-12-18T09:00:00Z",
       "updated_at": "2026-12-18T09:00:00Z",
@@ -98,12 +102,12 @@
       "excerpt": "数式・Mermaid・添付資料を含む記事を、SORUS の公開データで表示する例です。",
       "path": "/articles/headless-workflow",
       "image": {
-        "src": "/uploads/headless-workflow-800.webp",
-        "srcset": "/uploads/headless-workflow-400.webp 400w, /uploads/headless-workflow-800.webp 800w, /uploads/headless-workflow-1200.webp 960w",
-        "sizes": "(max-width: 960px) 100vw, 960px",
-        "width": 960,
-        "height": 540,
-        "alt": "静的サイトに SORUS の記事を届ける"
+        "src": "/uploads/pages-to-light-800.webp",
+        "srcset": "/uploads/pages-to-light-400.webp 400w, /uploads/pages-to-light-800.webp 800w, /uploads/pages-to-light-1200.webp 1200w",
+        "sizes": "(max-width: 1200px) 100vw, 1200px",
+        "width": 1200,
+        "height": 675,
+        "alt": "夕暮れの机から原稿用紙が舞い上がり、開いた窓の外で光の粒になって町へ広がる情景"
       },
       "published_at": "2026-12-17T09:00:00Z",
       "updated_at": "2026-12-19T09:00:00Z",

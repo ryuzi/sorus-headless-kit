@@ -6,12 +6,12 @@
   "excerpt": "数式・Mermaid・添付資料を含む記事を、SORUS の公開データで表示する例です。",
   "path": "/articles/headless-workflow",
   "image": {
-    "src": "/uploads/headless-workflow-800.webp",
-    "srcset": "/uploads/headless-workflow-400.webp 400w, /uploads/headless-workflow-800.webp 800w, /uploads/headless-workflow-1200.webp 960w",
-    "sizes": "(max-width: 960px) 100vw, 960px",
-    "width": 960,
-    "height": 540,
-    "alt": "静的サイトに SORUS の記事を届ける"
+    "src": "/uploads/pages-to-light-800.webp",
+    "srcset": "/uploads/pages-to-light-400.webp 400w, /uploads/pages-to-light-800.webp 800w, /uploads/pages-to-light-1200.webp 1200w",
+    "sizes": "(max-width: 1200px) 100vw, 1200px",
+    "width": 1200,
+    "height": 675,
+    "alt": "夕暮れの机から原稿用紙が舞い上がり、開いた窓の外で光の粒になって町へ広がる情景"
   },
   "published_at": "2026-12-17T09:00:00Z",
   "updated_at": "2026-12-19T09:00:00Z",
@@ -33,7 +33,7 @@
       "Ren Sato"
     ]
   },
-  "html": "<p>数式・Mermaid・添付資料を含む記事を、SORUS の公開データで表示する例です。</p>\n<h2 id=\"equations\">数式</h2>\n<p><span class=\"math-inline\">\\(E=mc^2\\)</span></p>\n<span class=\"math-display\">\\[\\sum_{n=1}^{3} n = 6\\]</span>\n<h2 id=\"data-flow\">データの流れ</h2>\n<pre class=\"mermaid\">flowchart LR\n  A[SORUS] --&gt; B[\"/api-data/*.json\"]\n  B --&gt; C[Webサイト]\n</pre>\n<p><img src=\"/uploads/headless-workflow-800.webp\" srcset=\"/uploads/headless-workflow-400.webp 400w, /uploads/headless-workflow-800.webp 800w, /uploads/headless-workflow-1200.webp 960w\" sizes=\"(max-width: 960px) 100vw, 960px\" width=\"960\" height=\"540\" alt=\"静的サイトに SORUS の記事を届ける\" loading=\"lazy\" decoding=\"async\"></p>\n<h2 id=\"checklist\">公開チェックリスト</h2>\n<p><a href=\"/attachments/headless-checklist.txt\">チェックリストをダウンロード</a></p>\n",
+  "html": "<p>数式・Mermaid・添付資料を含む記事を、SORUS の公開データで表示する例です。</p>\n<h2 id=\"equations\">数式</h2>\n<p><span class=\"math-inline\">\\(E=mc^2\\)</span></p>\n<span class=\"math-display\">\\[\\sum_{n=1}^{3} n = 6\\]</span>\n<h2 id=\"data-flow\">データの流れ</h2>\n<pre class=\"mermaid\">flowchart LR\n  A[SORUS] --&gt; B[\"/api-data/*.json\"]\n  B --&gt; C[Webサイト]\n</pre>\n<p><img src=\"/uploads/pages-to-light-800.webp\" srcset=\"/uploads/pages-to-light-400.webp 400w, /uploads/pages-to-light-800.webp 800w, /uploads/pages-to-light-1200.webp 1200w\" sizes=\"(max-width: 1200px) 100vw, 1200px\" width=\"1200\" height=\"675\" alt=\"夕暮れの机から原稿用紙が舞い上がり、開いた窓の外で光の粒になって町へ広がる情景\" loading=\"lazy\" decoding=\"async\"></p>\n<h2 id=\"checklist\">公開チェックリスト</h2>\n<p><a href=\"/attachments/headless-checklist.txt\">チェックリストをダウンロード</a></p>\n",
   "headings": [
     {
       "level": 2,
@@ -74,7 +74,7 @@
   "seo": {
     "description": "数式・Mermaid・添付資料を含む記事を、SORUS の公開データで表示する例です。",
     "image": {
-      "path": "/uploads/headless-workflow-1200.webp"
+      "path": "/uploads/pages-to-light-1200.webp"
     }
   }
 }
