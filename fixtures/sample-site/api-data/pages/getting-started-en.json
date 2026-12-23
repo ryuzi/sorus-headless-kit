@@ -2,21 +2,15 @@
   "schema": 1,
   "slug": "getting-started-en",
   "lang": "en",
-  "title": "Getting started",
-  "excerpt": "Read the site and list endpoints, then fetch each detail by slug.",
+  "title": "How articles get here",
+  "excerpt": "How an article written in SORUS finds its way to this site.",
   "path": "/en/getting-started-en",
   "published_at": "2026-12-16T09:00:00Z",
   "updated_at": "2026-12-16T09:00:00Z",
   "parent_slug": "guide-en",
   "sort_order": 20,
-  "html": "<h2 id=\"overview\">Getting started</h2>\n<p>Read the site and list endpoints, then fetch each detail by slug.</p>\n",
-  "headings": [
-    {
-      "level": 2,
-      "text": "Getting started",
-      "id": "overview"
-    }
-  ],
+  "html": "<p>How an article written in SORUS finds its way to this site.</p>\n<ol>\n  <li>Write an article in SORUS and add a photograph.</li>\n  <li>Read it over, then publish.</li>\n  <li>This site picks up the new article and puts it at the top of the list.</li>\n</ol>\n",
+  "headings": [],
   "needs": {
     "math": false,
     "mermaid": false
@@ -26,12 +20,12 @@
     {
       "lang": "ja",
       "slug": "getting-started",
-      "title": "はじめ方",
+      "title": "記事が届くまで",
       "path": "/getting-started"
     }
   ],
   "seo": {
-    "description": "Read the site and list endpoints, then fetch each detail by slug.",
+    "description": "How an article written in SORUS finds its way to this site.",
     "image": {
       "path": "/og-image/site.png"
     }

@@ -2,18 +2,23 @@
   "schema": 1,
   "slug": "guide",
   "lang": "ja",
-  "title": "導入ガイド",
-  "excerpt": "公開データを取得して、記事と固定ページを表示する手順を紹介します。",
+  "title": "このサイトについて",
+  "excerpt": "文章と写真で組み立てた、小さな見本のサイトです。",
   "path": "/guide",
   "published_at": "2026-12-16T09:00:00Z",
   "updated_at": "2026-12-16T09:00:00Z",
   "sort_order": 10,
-  "html": "<h2 id=\"overview\">導入ガイド</h2>\n<p>公開データを取得して、記事と固定ページを表示する手順を紹介します。</p>\n",
+  "html": "<p>文章と写真で組み立てた、小さな見本のサイトです。ページの雰囲気や読み心地を、公開する前にゆっくり確かめられます。</p>\n<h2 id=\"look-around\">見てまわる</h2>\n<p><a href=\"/articles\">記事一覧</a>から気になる題名を開いてみてください。分類で絞り込んだり、英語に切り替えたりもできます。</p>\n<h2 id=\"your-words\">自分のサイトにする</h2>\n<p>SORUS につなぐと、見本の代わりに、自分で書いた記事と写真が並びます。</p>\n",
   "headings": [
     {
       "level": 2,
-      "text": "導入ガイド",
-      "id": "overview"
+      "text": "見てまわる",
+      "id": "look-around"
+    },
+    {
+      "level": 2,
+      "text": "自分のサイトにする",
+      "id": "your-words"
     }
   ],
   "needs": {
@@ -25,12 +30,12 @@
     {
       "lang": "en",
       "slug": "guide-en",
-      "title": "Setup guide",
+      "title": "About this site",
       "path": "/en/guide-en"
     }
   ],
   "seo": {
-    "description": "公開データを取得して、記事と固定ページを表示する手順を紹介します。",
+    "description": "文章と写真で組み立てた、小さな見本のサイトです。",
     "image": {
       "path": "/og-image/site.png"
     }

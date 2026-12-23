@@ -2,18 +2,23 @@
   "schema": 1,
   "slug": "guide-en",
   "lang": "en",
-  "title": "Setup guide",
-  "excerpt": "Fetch public data and render articles and pages from it.",
+  "title": "About this site",
+  "excerpt": "A small sample site made of words and photographs.",
   "path": "/en/guide-en",
   "published_at": "2026-12-16T09:00:00Z",
   "updated_at": "2026-12-16T09:00:00Z",
   "sort_order": 10,
-  "html": "<h2 id=\"overview\">Setup guide</h2>\n<p>Fetch public data and render articles and pages from it.</p>\n",
+  "html": "<p>This is a small sample site made of words and photographs. Take your time to see how it looks and reads before anything goes live.</p>\n<h2 id=\"look-around\">Look around</h2>\n<p>Open a title that catches your eye in the <a href=\"/en/articles\">article list</a>. You can also browse by category or switch to Japanese.</p>\n<h2 id=\"your-words\">Make it yours</h2>\n<p>Once you connect SORUS, your own articles and photographs take the place of the samples.</p>\n",
   "headings": [
     {
       "level": 2,
-      "text": "Setup guide",
-      "id": "overview"
+      "text": "Look around",
+      "id": "look-around"
+    },
+    {
+      "level": 2,
+      "text": "Make it yours",
+      "id": "your-words"
     }
   ],
   "needs": {
@@ -25,12 +30,12 @@
     {
       "lang": "ja",
       "slug": "guide",
-      "title": "導入ガイド",
+      "title": "このサイトについて",
       "path": "/guide"
     }
   ],
   "seo": {
-    "description": "Fetch public data and render articles and pages from it.",
+    "description": "A small sample site made of words and photographs.",
     "image": {
       "path": "/og-image/site.png"
     }

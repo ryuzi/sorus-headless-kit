@@ -31,11 +31,11 @@
       "label": "ガイド",
       "children": [
         {
-          "label": "導入ガイド",
+          "label": "このサイトについて",
           "path": "/guide"
         },
         {
-          "label": "はじめ方",
+          "label": "記事が届くまで",
           "path": "/getting-started"
         }
       ]
@@ -55,11 +55,11 @@
       "label": "Guide",
       "children": [
         {
-          "label": "Setup guide",
+          "label": "About this site",
           "path": "/en/guide-en"
         },
         {
-          "label": "Getting started",
+          "label": "How articles get here",
           "path": "/en/getting-started-en"
         }
       ]
